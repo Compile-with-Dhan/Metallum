@@ -11,6 +11,8 @@ const PUBLIC_COMING_SOON_PATHS = new Set([
   "/privacy",
   "/admin-login",
   "/auth/callback",
+  "/icon",
+  "/opengraph-image",
 ]);
 
 export async function proxy(request: NextRequest) {
