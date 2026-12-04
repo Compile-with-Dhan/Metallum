@@ -32,9 +32,17 @@ export const eventsContent = {
     prize: "Prize",
     eligibility: "Eligibility",
     coordinator: "Coordinator",
+    registerHeading: "Register",
     registerClosed: "Registration opens soon",
     registerNote:
       "Sign-in and individual event registration will be enabled once schedules are finalised.",
+    registerSignInPrompt: "Sign in with Google to register for this event.",
+    registerAlreadyDone: "You are registered for this event.",
+    viewProfileLabel: "View my registrations",
+    phoneLabel: "Phone number (10 digits)",
+    collegeLabel: "College / Institution",
+    submitLabel: "Register for event",
+    submittingLabel: "Registering...",
   },
   items: [
     {

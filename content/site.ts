@@ -100,6 +100,37 @@ export interface SiteConfig {
     details: DetailRow[];
     formPlaceholderHeading: string;
     formPlaceholderText: string;
+    signInPrompt: string;
+    phoneLabel: string;
+    collegeLabel: string;
+    checkInLabel: string;
+    checkOutLabel: string;
+    submitLabel: string;
+    submittingLabel: string;
+    existingHeading: string;
+    statusLabel: string;
+    datesLabel: string;
+    viewProfileLabel: string;
+  };
+  profile: {
+    heading: string;
+    signInHeading: string;
+    signInText: string;
+    unavailableText: string;
+    accountHeading: string;
+    nameLabel: string;
+    emailLabel: string;
+    registrationsHeading: string;
+    noRegistrations: string;
+    browseEventsLabel: string;
+    accommodationHeading: string;
+    noAccommodation: string;
+    requestAccommodationLabel: string;
+    statusLabels: {
+      pending: string;
+      approved: string;
+      rejected: string;
+    };
   };
   adminLogin: {
     title: string;
@@ -224,6 +255,37 @@ export const siteContent: SiteConfig = {
     formPlaceholderHeading: "Accommodation request",
     formPlaceholderText:
       "Accommodation requests require Google sign-in and will open once dates and charges are confirmed.",
+    signInPrompt: "Sign in with Google to submit an accommodation request.",
+    phoneLabel: "Phone number (10 digits)",
+    collegeLabel: "College / Institution",
+    checkInLabel: "Check-in date",
+    checkOutLabel: "Check-out date",
+    submitLabel: "Submit request",
+    submittingLabel: "Submitting...",
+    existingHeading: "Your accommodation request",
+    statusLabel: "Status",
+    datesLabel: "Requested dates",
+    viewProfileLabel: "View profile",
+  },
+  profile: {
+    heading: "Profile",
+    signInHeading: "Sign in required",
+    signInText: "Sign in with Google to view your event registrations and accommodation status.",
+    unavailableText: "Google sign-in is not configured yet.",
+    accountHeading: "Account",
+    nameLabel: "Name",
+    emailLabel: "Email",
+    registrationsHeading: "Event registrations",
+    noRegistrations: "You have not registered for any events yet.",
+    browseEventsLabel: "Browse events",
+    accommodationHeading: "Accommodation request",
+    noAccommodation: "You have not requested accommodation yet.",
+    requestAccommodationLabel: "Request accommodation",
+    statusLabels: {
+      pending: "Pending review",
+      approved: "Approved",
+      rejected: "Rejected",
+    },
   },
   adminLogin: {
     title: "Admin login",

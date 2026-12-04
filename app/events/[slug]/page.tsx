@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EventRegistrationForm } from "@/components/EventRegistrationForm";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { eventsContent, getEventBySlug } from "@/content/events";
+import { siteContent } from "@/content/site";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
 export function generateStaticParams() {
   return eventsContent.items.map((event) => ({ slug: event.slug }));
@@ -16,6 +21,36 @@ export default async function EventDetailPage({
 
   if (!event) {
     notFound();
+  }
+
+  const supabaseConfigured = getSupabaseConfig() !== null;
+  const supabase = supabaseConfigured ? await createClient() : null;
+  const authUser = supabase ? await getAuthenticatedUser() : null;
+
+  let isRegistrationOpen = event.registrationOpen;
+  let alreadyRegistered = false;
+
+  if (supabase) {
+    const { data: eventRow } = await supabase
+      .from("events")
+      .select("registration_open")
+      .eq("slug", slug)
+      .maybeSingle();
+
+    if (eventRow && typeof eventRow.registration_open === "boolean") {
+      isRegistrationOpen = eventRow.registration_open;
+    }
+
+    if (authUser) {
+      const { data: existingReg } = await supabase
+        .from("registrations")
+        .select("id")
+        .eq("event_slug", slug)
+        .eq("user_id", authUser.id)
+        .maybeSingle();
+
+      alreadyRegistered = Boolean(existingReg);
+    }
   }
 
   const metadataRows = [
@@ -85,17 +120,52 @@ export default async function EventDetailPage({
         </ul>
       </section>
 
-      <section className="space-y-3 border-t border-[var(--color-border)] pt-6">
-        <button
-          type="button"
-          disabled
-          className="cursor-not-allowed rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-muted)]"
-        >
-          {eventsContent.detailLabels.registerClosed}
-        </button>
-        <p className="text-[14px] text-[var(--color-muted)]">
-          {eventsContent.detailLabels.registerNote}
-        </p>
+      <section className="space-y-4 border-t border-[var(--color-border)] pt-6">
+        <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+          {eventsContent.detailLabels.registerHeading}
+        </h2>
+
+        {alreadyRegistered ? (
+          <div className="space-y-3 rounded-[6px] border border-[var(--color-border)] p-4">
+            <p className="text-[16px] font-semibold text-[var(--color-text)]">
+              {eventsContent.detailLabels.registerAlreadyDone}
+            </p>
+            <Link
+              href="/profile"
+              className="inline-block text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+            >
+              {eventsContent.detailLabels.viewProfileLabel}
+            </Link>
+          </div>
+        ) : !supabaseConfigured || !isRegistrationOpen ? (
+          <div className="space-y-3">
+            <button
+              type="button"
+              disabled
+              className="cursor-not-allowed rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-muted)]"
+            >
+              {eventsContent.detailLabels.registerClosed}
+            </button>
+            <p className="text-[14px] text-[var(--color-muted)]">
+              {eventsContent.detailLabels.registerNote}
+            </p>
+          </div>
+        ) : !authUser ? (
+          <div className="space-y-3 rounded-[6px] border border-[var(--color-border)] p-4">
+            <p className="text-[14px] text-[var(--color-muted)]">
+              {eventsContent.detailLabels.registerSignInPrompt}
+            </p>
+            <GoogleSignInButton label={siteContent.labels.signIn} />
+          </div>
+        ) : (
+          <EventRegistrationForm
+            eventSlug={event.slug}
+            phoneLabel={eventsContent.detailLabels.phoneLabel}
+            collegeLabel={eventsContent.detailLabels.collegeLabel}
+            submitLabel={eventsContent.detailLabels.submitLabel}
+            submittingLabel={eventsContent.detailLabels.submittingLabel}
+          />
+        )}
       </section>
     </article>
   );
