@@ -1,0 +1,102 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { eventsContent, getEventBySlug } from "@/content/events";
+
+export function generateStaticParams() {
+  return eventsContent.items.map((event) => ({ slug: event.slug }));
+}
+
+export default async function EventDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const event = getEventBySlug(slug);
+
+  if (!event) {
+    notFound();
+  }
+
+  const metadataRows = [
+    { label: eventsContent.detailLabels.dateTime, value: event.dateTime },
+    { label: eventsContent.detailLabels.venue, value: event.venue },
+    { label: eventsContent.detailLabels.teamSize, value: event.teamSize },
+    { label: eventsContent.detailLabels.fee, value: event.fee },
+    { label: eventsContent.detailLabels.prize, value: event.prize },
+    { label: eventsContent.detailLabels.eligibility, value: event.eligibility },
+    { label: eventsContent.detailLabels.coordinator, value: event.coordinator },
+  ];
+
+  return (
+    <article className="max-w-[780px] space-y-10">
+      <div>
+        <Link
+          href="/events"
+          className="text-[14px] font-semibold text-[var(--color-muted)] underline-offset-4 hover:text-[var(--color-text)] hover:underline"
+        >
+          ← {eventsContent.backLinkLabel}
+        </Link>
+      </div>
+
+      <header className="space-y-3">
+        <p className="text-[14px] font-semibold text-[var(--color-accent)]">
+          {event.category}
+        </p>
+        <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
+          {event.name}
+        </h1>
+        <p className="text-[16px] text-[var(--color-muted)]">{event.summary}</p>
+      </header>
+
+      <section className="grid gap-4 sm:grid-cols-2">
+        {metadataRows.map((row) => (
+          <div
+            key={row.label}
+            className="rounded-[6px] border border-[var(--color-border)] p-4"
+          >
+            <p className="text-[14px] font-semibold text-[var(--color-text)]">
+              {row.label}
+            </p>
+            <p className="mt-1 text-[14px] text-[var(--color-muted)]">
+              {row.value}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      <section className="space-y-2 border-t border-[var(--color-border)] pt-6">
+        <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+          {eventsContent.detailLabels.description}
+        </h2>
+        <p className="text-[16px] text-[var(--color-muted)]">
+          {event.description}
+        </p>
+      </section>
+
+      <section className="space-y-2 border-t border-[var(--color-border)] pt-6">
+        <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+          {eventsContent.detailLabels.rules}
+        </h2>
+        <ul className="list-disc space-y-1 pl-5 text-[16px] text-[var(--color-muted)]">
+          {event.rules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="space-y-3 border-t border-[var(--color-border)] pt-6">
+        <button
+          type="button"
+          disabled
+          className="cursor-not-allowed rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-muted)]"
+        >
+          {eventsContent.detailLabels.registerClosed}
+        </button>
+        <p className="text-[14px] text-[var(--color-muted)]">
+          {eventsContent.detailLabels.registerNote}
+        </p>
+      </section>
+    </article>
+  );
+}

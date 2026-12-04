@@ -13,11 +13,14 @@ export interface PrivacySection {
   body: string;
 }
 
-export interface EventHighlight {
-  name: string;
-  slug: string;
-  category: string;
-  summary: string;
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface DetailRow {
+  label: string;
+  value: string;
 }
 
 export interface SiteConfig {
@@ -34,7 +37,6 @@ export interface SiteConfig {
   contactPhone: string;
   navItems: NavItem[];
   socialLinks: SocialLink[];
-  eventHighlights: EventHighlight[];
   labels: {
     skipToContent: string;
     signIn: string;
@@ -63,13 +65,34 @@ export interface SiteConfig {
     minutes: string;
     seconds: string;
   };
-  preview: {
+  home: {
     bannerTitle: string;
     bannerText: string;
     eventsHeading: string;
     eventsNote: string;
+    viewAllEventsLabel: string;
+    aboutHeading: string;
+    aboutLinkLabel: string;
+    accommodationHeading: string;
+    accommodationSummary: string;
+    accommodationLinkLabel: string;
     sponsorsHeading: string;
     sponsorsValue: string;
+    sponsorsLinkLabel: string;
+  };
+  about: {
+    heading: string;
+    intro: string;
+    sections: DetailRow[];
+    faqHeading: string;
+    faqs: FaqItem[];
+  };
+  accommodation: {
+    heading: string;
+    intro: string;
+    details: DetailRow[];
+    formPlaceholderHeading: string;
+    formPlaceholderText: string;
   };
   adminLogin: {
     title: string;
@@ -113,32 +136,6 @@ export const siteContent: SiteConfig = {
     { label: "Instagram", href: "" },
     { label: "LinkedIn", href: "" },
   ],
-  eventHighlights: [
-    {
-      name: "Metalloscope",
-      slug: "metalloscope",
-      category: "TBA",
-      summary: "TBA",
-    },
-    {
-      name: "Dr. A. K. Seal Memorial Quiz",
-      slug: "dr-a-k-seal-memorial-quiz",
-      category: "TBA",
-      summary: "TBA",
-    },
-    {
-      name: "VALORANT",
-      slug: "valorant",
-      category: "TBA",
-      summary: "TBA",
-    },
-    {
-      name: "BGMI",
-      slug: "bgmi",
-      category: "TBA",
-      summary: "TBA",
-    },
-  ],
   labels: {
     skipToContent: "Skip to content",
     signIn: "Sign in",
@@ -167,14 +164,52 @@ export const siteContent: SiteConfig = {
     minutes: "Minutes",
     seconds: "Seconds",
   },
-  preview: {
+  home: {
     bannerTitle: "Admin preview active",
     bannerText:
       "Public visitors currently see the coming-soon waiting page. You are viewing the main panel as an admin.",
     eventsHeading: "Events",
     eventsNote: "Event schedule, rules, fees, and prizes: TBA",
+    viewAllEventsLabel: "View all events",
+    aboutHeading: "About Metallum",
+    aboutLinkLabel: "Read about the event and organisers",
+    accommodationHeading: "Accommodation",
+    accommodationSummary: "Hostel stay details, charges, and rules: TBA",
+    accommodationLinkLabel: "View accommodation details",
     sponsorsHeading: "Sponsors",
     sponsorsValue: "TBA",
+    sponsorsLinkLabel: "View sponsors",
+  },
+  about: {
+    heading: "About",
+    intro: "Details about Metallum, the organising body, and the host college.",
+    sections: [
+      { label: "About the event", value: "TBA" },
+      { label: "Organising society / department", value: "TBA" },
+      { label: "College", value: "TBA" },
+      { label: "Past editions", value: "TBA" },
+    ],
+    faqHeading: "Frequently asked questions",
+    faqs: [{ question: "FAQs", answer: "TBA" }],
+  },
+  accommodation: {
+    heading: "Accommodation",
+    intro:
+      "Campus stay information for visiting participants. Online requests will open once registration begins.",
+    details: [
+      { label: "Available for", value: "TBA" },
+      { label: "Location", value: "TBA" },
+      { label: "Charges per night", value: "TBA" },
+      { label: "What is included", value: "TBA" },
+      { label: "Check-in and check-out times", value: "TBA" },
+      { label: "Rules and documents required", value: "TBA" },
+      { label: "Last date to request", value: "TBA" },
+      { label: "How and when payment is collected", value: "TBA" },
+      { label: "Contact person", value: "TBA" },
+    ],
+    formPlaceholderHeading: "Accommodation request",
+    formPlaceholderText:
+      "Accommodation requests require Google sign-in and will open once dates and charges are confirmed.",
   },
   adminLogin: {
     title: "Admin login",

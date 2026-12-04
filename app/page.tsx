@@ -1,5 +1,8 @@
+import Link from "next/link";
 import { adminSignOut } from "@/app/actions/admin-auth";
 import { Countdown } from "@/components/Countdown";
+import { EventCard } from "@/components/EventCard";
+import { eventsContent } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { getSiteMode } from "@/lib/admin-auth";
 import { isAdminAuthenticated } from "@/lib/admin-session";
@@ -97,10 +100,10 @@ export default async function HomePage() {
         <aside className="flex flex-col justify-between gap-4 rounded-[6px] border border-[var(--color-border)] p-4 sm:flex-row sm:items-center">
           <div className="space-y-1">
             <p className="text-[14px] font-semibold text-[var(--color-accent)]">
-              {siteContent.preview.bannerTitle}
+              {siteContent.home.bannerTitle}
             </p>
             <p className="text-[14px] text-[var(--color-muted)]">
-              {siteContent.preview.bannerText}
+              {siteContent.home.bannerText}
             </p>
           </div>
           <form action={adminSignOut}>
@@ -160,42 +163,81 @@ export default async function HomePage() {
       </section>
 
       <section className="space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-            {siteContent.preview.eventsHeading}
-          </h2>
-          <p className="text-[14px] text-[var(--color-muted)]">
-            {siteContent.preview.eventsNote}
-          </p>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div className="space-y-1">
+            <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+              {siteContent.home.eventsHeading}
+            </h2>
+            <p className="text-[14px] text-[var(--color-muted)]">
+              {siteContent.home.eventsNote}
+            </p>
+          </div>
+          <Link
+            href="/events"
+            className="text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+          >
+            {siteContent.home.viewAllEventsLabel}
+          </Link>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          {siteContent.eventHighlights.map((item) => (
-            <div
-              key={item.slug}
-              className="rounded-[6px] border border-[var(--color-border)] p-4"
-            >
-              <p className="text-[14px] text-[var(--color-accent)]">
-                {item.category}
-              </p>
-              <h3 className="mt-1 text-[16px] font-semibold text-[var(--color-text)]">
-                {item.name}
-              </h3>
-              <p className="mt-1 text-[14px] text-[var(--color-muted)]">
-                {item.summary}
-              </p>
-            </div>
+          {eventsContent.items.map((event) => (
+            <EventCard
+              key={event.slug}
+              event={event}
+              linkLabel={eventsContent.cardLinkLabel}
+            />
           ))}
         </div>
       </section>
 
-      <section className="space-y-2 border-t border-[var(--color-border)] pt-6">
-        <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-          {siteContent.preview.sponsorsHeading}
-        </h2>
-        <p className="text-[14px] text-[var(--color-muted)]">
-          {siteContent.preview.sponsorsValue}
-        </p>
+      <section className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] p-5">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+            {siteContent.home.aboutHeading}
+          </h2>
+          <p className="text-[14px] text-[var(--color-muted)]">
+            {siteContent.organiser} · {siteContent.college}
+          </p>
+          <Link
+            href="/about"
+            className="inline-block pt-1 text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+          >
+            {siteContent.home.aboutLinkLabel}
+          </Link>
+        </div>
+
+        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] p-5">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+            {siteContent.home.accommodationHeading}
+          </h2>
+          <p className="text-[14px] text-[var(--color-muted)]">
+            {siteContent.home.accommodationSummary}
+          </p>
+          <Link
+            href="/accommodation"
+            className="inline-block pt-1 text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+          >
+            {siteContent.home.accommodationLinkLabel}
+          </Link>
+        </div>
+      </section>
+
+      <section className="flex flex-wrap items-baseline justify-between gap-2 border-t border-[var(--color-border)] pt-6">
+        <div className="space-y-1">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+            {siteContent.home.sponsorsHeading}
+          </h2>
+          <p className="text-[14px] text-[var(--color-muted)]">
+            {siteContent.home.sponsorsValue}
+          </p>
+        </div>
+        <Link
+          href="/sponsors"
+          className="text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+        >
+          {siteContent.home.sponsorsLinkLabel}
+        </Link>
       </section>
     </div>
   );
