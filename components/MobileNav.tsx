@@ -6,16 +6,26 @@ import type { NavItem } from "@/content/site";
 
 interface MobileNavProps {
   navItems: NavItem[];
+  showFullNav: boolean;
+  isAdmin: boolean;
   signInLabel: string;
+  adminLoginLabel: string;
+  adminSignOutLabel: string;
   openMenuLabel: string;
   closeMenuLabel: string;
+  adminSignOutAction: () => Promise<void>;
 }
 
 export function MobileNav({
   navItems,
+  showFullNav,
+  isAdmin,
   signInLabel,
+  adminLoginLabel,
+  adminSignOutLabel,
   openMenuLabel,
   closeMenuLabel,
+  adminSignOutAction,
 }: MobileNavProps) {
   const [open, setOpen] = useState(false);
 
@@ -74,29 +84,59 @@ export function MobileNav({
           id="mobile-navigation"
           className="absolute inset-x-0 top-full z-20 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-4"
         >
-          <nav aria-label="Mobile navigation">
-            <ul className="flex flex-col gap-2">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-[6px] px-3 py-2 text-[16px] font-normal text-[var(--color-text)] hover:bg-[var(--color-border)]/40"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="mt-4 border-t border-[var(--color-border)] pt-4">
-            <button
-              type="button"
-              disabled
-              className="w-full cursor-not-allowed rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-muted)]"
-            >
-              {signInLabel}
-            </button>
+          {showFullNav ? (
+            <nav aria-label="Mobile navigation">
+              <ul className="flex flex-col gap-2">
+                {navItems.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className="block rounded-[6px] px-3 py-2 text-[16px] font-normal text-[var(--color-text)] hover:bg-[var(--color-border)]/40"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
+
+          <div
+            className={
+              showFullNav
+                ? "mt-4 flex flex-col gap-2 border-t border-[var(--color-border)] pt-4"
+                : "flex flex-col gap-2"
+            }
+          >
+            {showFullNav ? (
+              <button
+                type="button"
+                disabled
+                className="w-full cursor-not-allowed rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-muted)]"
+              >
+                {signInLabel}
+              </button>
+            ) : null}
+
+            {isAdmin ? (
+              <form action={adminSignOutAction}>
+                <button
+                  type="submit"
+                  className="w-full rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+                >
+                  {adminSignOutLabel}
+                </button>
+              </form>
+            ) : (
+              <Link
+                href="/admin-login"
+                onClick={() => setOpen(false)}
+                className="block w-full rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-center text-[14px] font-semibold text-[var(--color-text)]"
+              >
+                {adminLoginLabel}
+              </Link>
+            )}
           </div>
         </div>
       ) : null}
