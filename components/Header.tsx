@@ -3,12 +3,17 @@ import { adminSignOut } from "@/app/actions/admin-auth";
 import { siteContent } from "@/content/site";
 import { getSiteMode } from "@/lib/admin-auth";
 import { isAdminAuthenticated } from "@/lib/admin-session";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { AuthControls } from "./AuthControls";
 import { MobileNav } from "./MobileNav";
 
 export async function Header() {
   const siteMode = getSiteMode();
   const isAdmin = await isAdminAuthenticated();
   const showFullNav = siteMode === "live" || isAdmin;
+  const supabaseConfigured = getSupabaseConfig() !== null;
+  const authUser = showFullNav ? await getAuthenticatedUser() : null;
 
   return (
     <header className="relative border-b border-[var(--color-border)] bg-[var(--color-bg)]">
@@ -46,13 +51,14 @@ export async function Header() {
 
         <div className="hidden items-center gap-2 md:flex">
           {showFullNav ? (
-            <button
-              type="button"
-              disabled
-              className="cursor-not-allowed rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-muted)]"
-            >
-              {siteContent.labels.signIn}
-            </button>
+            <AuthControls
+              userEmail={authUser?.email ?? (authUser ? siteContent.labels.profile : null)}
+              isConfigured={supabaseConfigured}
+              signInLabel={siteContent.labels.signIn}
+              signOutLabel={siteContent.labels.signOut}
+              profileLabel={siteContent.labels.profile}
+              unavailableLabel={siteContent.auth.notConfigured}
+            />
           ) : null}
 
           {isAdmin ? (
@@ -78,7 +84,12 @@ export async function Header() {
           navItems={siteContent.navItems}
           showFullNav={showFullNav}
           isAdmin={isAdmin}
+          userEmail={authUser?.email ?? (authUser ? siteContent.labels.profile : null)}
+          supabaseConfigured={supabaseConfigured}
           signInLabel={siteContent.labels.signIn}
+          signOutLabel={siteContent.labels.signOut}
+          profileLabel={siteContent.labels.profile}
+          authUnavailableLabel={siteContent.auth.notConfigured}
           adminLoginLabel={siteContent.labels.adminLogin}
           adminSignOutLabel={siteContent.labels.adminSignOut}
           openMenuLabel={siteContent.labels.openMenu}

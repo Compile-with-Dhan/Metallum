@@ -40,6 +40,8 @@ export interface SiteConfig {
   labels: {
     skipToContent: string;
     signIn: string;
+    signOut: string;
+    profile: string;
     adminLogin: string;
     adminPreviewBadge: string;
     adminSignOut: string;
@@ -53,6 +55,11 @@ export interface SiteConfig {
     privacyLink: string;
     openMenu: string;
     closeMenu: string;
+  };
+  auth: {
+    callbackError: string;
+    retryLabel: string;
+    notConfigured: string;
   };
   waiting: {
     statusBadge: string;
@@ -138,7 +145,9 @@ export const siteContent: SiteConfig = {
   ],
   labels: {
     skipToContent: "Skip to content",
-    signIn: "Sign in",
+    signIn: "Sign in with Google",
+    signOut: "Sign out",
+    profile: "Profile",
     adminLogin: "Admin login",
     adminPreviewBadge: "Admin preview",
     adminSignOut: "Admin sign out",
@@ -152,6 +161,11 @@ export const siteContent: SiteConfig = {
     privacyLink: "Privacy",
     openMenu: "Open navigation menu",
     closeMenu: "Close navigation menu",
+  },
+  auth: {
+    callbackError: "Sign in could not be completed. Please try again.",
+    retryLabel: "Retry Google sign in",
+    notConfigured: "Google sign-in is not configured yet.",
   },
   waiting: {
     statusBadge: "Coming soon",

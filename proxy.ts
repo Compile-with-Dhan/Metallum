@@ -1,29 +1,30 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import {
   ADMIN_COOKIE_NAME,
   getSiteMode,
   verifyAdminSessionToken,
 } from "@/lib/admin-auth";
+import { updateSession } from "@/lib/supabase/proxy";
 
-const PUBLIC_COMING_SOON_PATHS = new Set(["/", "/privacy", "/admin-login"]);
+const PUBLIC_COMING_SOON_PATHS = new Set([
+  "/",
+  "/privacy",
+  "/admin-login",
+  "/auth/callback",
+]);
 
-export function proxy(request: NextRequest) {
-  if (getSiteMode() === "live") {
-    return NextResponse.next();
+export async function proxy(request: NextRequest) {
+  if (getSiteMode() === "coming-soon") {
+    const { pathname } = request.nextUrl;
+    const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+    const isAdmin = verifyAdminSessionToken(token);
+
+    if (!isAdmin && !PUBLIC_COMING_SOON_PATHS.has(pathname)) {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
   }
 
-  const { pathname } = request.nextUrl;
-  if (PUBLIC_COMING_SOON_PATHS.has(pathname)) {
-    return NextResponse.next();
-  }
-
-  const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
-  if (verifyAdminSessionToken(token)) {
-    return NextResponse.next();
-  }
-
-  return NextResponse.redirect(new URL("/", request.url));
+  return updateSession(request);
 }
 
 export const config = {

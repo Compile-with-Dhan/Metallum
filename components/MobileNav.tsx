@@ -3,12 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { NavItem } from "@/content/site";
+import { AuthControls } from "./AuthControls";
 
 interface MobileNavProps {
   navItems: NavItem[];
   showFullNav: boolean;
   isAdmin: boolean;
+  userEmail: string | null;
+  supabaseConfigured: boolean;
   signInLabel: string;
+  signOutLabel: string;
+  profileLabel: string;
+  authUnavailableLabel: string;
   adminLoginLabel: string;
   adminSignOutLabel: string;
   openMenuLabel: string;
@@ -20,7 +26,12 @@ export function MobileNav({
   navItems,
   showFullNav,
   isAdmin,
+  userEmail,
+  supabaseConfigured,
   signInLabel,
+  signOutLabel,
+  profileLabel,
+  authUnavailableLabel,
   adminLoginLabel,
   adminSignOutLabel,
   openMenuLabel,
@@ -110,13 +121,16 @@ export function MobileNav({
             }
           >
             {showFullNav ? (
-              <button
-                type="button"
-                disabled
-                className="w-full cursor-not-allowed rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-muted)]"
-              >
-                {signInLabel}
-              </button>
+              <AuthControls
+                userEmail={userEmail}
+                isConfigured={supabaseConfigured}
+                signInLabel={signInLabel}
+                signOutLabel={signOutLabel}
+                profileLabel={profileLabel}
+                unavailableLabel={authUnavailableLabel}
+                fullWidth
+                onAction={() => setOpen(false)}
+              />
             ) : null}
 
             {isAdmin ? (

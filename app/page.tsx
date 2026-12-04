@@ -1,16 +1,24 @@
 import Link from "next/link";
 import { adminSignOut } from "@/app/actions/admin-auth";
+import { AuthErrorBanner } from "@/components/AuthErrorBanner";
 import { Countdown } from "@/components/Countdown";
 import { EventCard } from "@/components/EventCard";
 import { eventsContent } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { getSiteMode } from "@/lib/admin-auth";
 import { isAdminAuthenticated } from "@/lib/admin-session";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ authError?: string }>;
+}) {
+  const { authError } = await searchParams;
   const siteMode = getSiteMode();
   const isAdmin = await isAdminAuthenticated();
   const isComingSoonPublic = siteMode === "coming-soon" && !isAdmin;
+  const supabaseConfigured = getSupabaseConfig() !== null;
 
   const activeSocials = siteContent.socialLinks.filter(
     (item) => item.href.trim().length > 0
@@ -19,6 +27,14 @@ export default async function HomePage() {
   if (isComingSoonPublic) {
     return (
       <div className="space-y-10 md:space-y-16">
+        {authError === "1" ? (
+          <AuthErrorBanner
+            message={siteContent.auth.callbackError}
+            retryLabel={siteContent.auth.retryLabel}
+            isConfigured={supabaseConfigured}
+          />
+        ) : null}
+
         <section className="space-y-4">
           <p className="inline-block rounded-[6px] border border-[var(--color-border)] px-3 py-1 text-[14px] font-semibold text-[var(--color-accent)]">
             {siteContent.waiting.statusBadge}
@@ -96,6 +112,14 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-10 md:space-y-16">
+      {authError === "1" ? (
+        <AuthErrorBanner
+          message={siteContent.auth.callbackError}
+          retryLabel={siteContent.auth.retryLabel}
+          isConfigured={supabaseConfigured}
+        />
+      ) : null}
+
       {siteMode === "coming-soon" && isAdmin ? (
         <aside className="flex flex-col justify-between gap-4 rounded-[6px] border border-[var(--color-border)] p-4 sm:flex-row sm:items-center">
           <div className="space-y-1">
