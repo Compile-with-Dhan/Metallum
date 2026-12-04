@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import type { NavItem } from "@/content/site";
+
+interface MobileNavProps {
+  navItems: NavItem[];
+  signInLabel: string;
+  openMenuLabel: string;
+  closeMenuLabel: string;
+}
+
+export function MobileNav({
+  navItems,
+  signInLabel,
+  openMenuLabel,
+  closeMenuLabel,
+}: MobileNavProps) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
+
+  return (
+    <div className="md:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-controls="mobile-navigation"
+        aria-label={open ? closeMenuLabel : openMenuLabel}
+        className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
+      >
+        {open ? (
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+          >
+            <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+          </svg>
+        ) : (
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+          >
+            <path d="M3 5h14M3 10h14M3 15h14" strokeLinecap="round" />
+          </svg>
+        )}
+      </button>
+
+      {open ? (
+        <div
+          id="mobile-navigation"
+          className="absolute inset-x-0 top-full z-20 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-4"
+        >
+          <nav aria-label="Mobile navigation">
+            <ul className="flex flex-col gap-2">
+              {navItems.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="block rounded-[6px] px-3 py-2 text-[16px] font-normal text-[var(--color-text)] hover:bg-[var(--color-border)]/40"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="mt-4 border-t border-[var(--color-border)] pt-4">
+            <button
+              type="button"
+              disabled
+              className="w-full cursor-not-allowed rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-muted)]"
+            >
+              {signInLabel}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { siteContent } from "@/content/site";
+
+export function Footer() {
+  const activeSocials = siteContent.socialLinks.filter(
+    (item) => item.href.trim().length > 0
+  );
+
+  return (
+    <footer className="border-t border-[var(--color-border)] bg-[var(--color-bg)]">
+      <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 py-8 md:flex-row md:items-start md:justify-between">
+        <div className="space-y-1">
+          <p className="text-[16px] font-semibold text-[var(--color-text)]">
+            {siteContent.eventName}
+          </p>
+          <p className="text-[14px] text-[var(--color-muted)]">
+            {siteContent.organiser} · {siteContent.college}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-4 text-[14px] sm:flex-row sm:gap-8">
+          <div className="space-y-1">
+            <p className="font-semibold text-[var(--color-text)]">
+              {siteContent.labels.contactHeading}
+            </p>
+            <p className="text-[var(--color-muted)]">
+              {siteContent.labels.emailPrefix}: {siteContent.contactEmail}
+            </p>
+            <p className="text-[var(--color-muted)]">
+              {siteContent.labels.phonePrefix}: {siteContent.contactPhone}
+            </p>
+          </div>
+
+          <div className="space-y-1">
+            <p className="font-semibold text-[var(--color-text)]">
+              {siteContent.labels.linksHeading}
+            </p>
+            <ul className="space-y-1">
+              {activeSocials.length > 0 ? (
+                activeSocials.map((item) => (
+                  <li key={item.label}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[var(--color-muted)] underline-offset-4 hover:text-[var(--color-text)] hover:underline"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))
+              ) : (
+                <li className="text-[var(--color-muted)]">
+                  {siteContent.labels.socialTba}
+                </li>
+              )}
+              <li>
+                <Link
+                  href="/privacy"
+                  className="text-[var(--color-muted)] underline-offset-4 hover:text-[var(--color-text)] hover:underline"
+                >
+                  {siteContent.labels.privacyLink}
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
