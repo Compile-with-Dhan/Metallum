@@ -6,12 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 interface AuthErrorBannerProps {
   message: string;
   retryLabel: string;
+  hint: string;
   isConfigured: boolean;
 }
 
 export function AuthErrorBanner({
   message,
   retryLabel,
+  hint,
   isConfigured,
 }: AuthErrorBannerProps) {
   const [busy, setBusy] = useState(false);
@@ -37,13 +39,18 @@ export function AuthErrorBanner({
       role="alert"
       className="flex flex-col justify-between gap-4 rounded-[6px] border border-[var(--color-accent)] p-4 sm:flex-row sm:items-center"
     >
-      <p className="text-[14px] text-[var(--color-text)]">{message}</p>
+      <div className="space-y-1">
+        <p className="text-[14px] font-semibold text-[var(--color-text)]">
+          {message}
+        </p>
+        <p className="text-[14px] text-[var(--color-muted)]">{hint}</p>
+      </div>
       {isConfigured ? (
         <button
           type="button"
           onClick={handleRetry}
           disabled={busy}
-          className="rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] disabled:opacity-60"
+          className="min-h-11 shrink-0 rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] disabled:opacity-60"
         >
           {retryLabel}
         </button>

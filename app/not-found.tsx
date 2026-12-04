@@ -1,0 +1,23 @@
+import Link from "next/link";
+import { siteContent } from "@/content/site";
+
+export default function NotFound() {
+  return (
+    <section className="max-w-[560px] space-y-4">
+      <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
+        {siteContent.errors.notFoundTitle}
+      </h1>
+      <p className="text-[16px] text-[var(--color-muted)]">
+        {siteContent.errors.notFoundText}
+      </p>
+      <div>
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
+        >
+          {siteContent.errors.backHomeLabel}
+        </Link>
+      </div>
+    </section>
+  );
+}

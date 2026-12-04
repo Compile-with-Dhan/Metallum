@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AccommodationForm } from "@/components/AccommodationForm";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { siteContent } from "@/content/site";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: siteContent.accommodation.heading,
+  description: siteContent.accommodation.intro,
+};
 
 type RequestStatus = "pending" | "approved" | "rejected";
 

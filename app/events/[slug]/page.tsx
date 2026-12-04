@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventRegistrationForm } from "@/components/EventRegistrationForm";
@@ -6,6 +7,22 @@ import { eventsContent, getEventBySlug } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const event = getEventBySlug(slug);
+  if (!event) {
+    return { title: eventsContent.heading };
+  }
+  return {
+    title: event.name,
+    description: `${event.name} — ${siteContent.eventName}`,
+  };
+}
 
 export function generateStaticParams() {
   return eventsContent.items.map((event) => ({ slug: event.slug }));

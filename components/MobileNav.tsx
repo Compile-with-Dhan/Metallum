@@ -61,7 +61,7 @@ export function MobileNav({
         aria-expanded={open}
         aria-controls="mobile-navigation"
         aria-label={open ? closeMenuLabel : openMenuLabel}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]"
       >
         {open ? (
           <svg

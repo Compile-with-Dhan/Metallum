@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { siteContent } from "@/content/site";
+
+export const metadata: Metadata = {
+  title: siteContent.privacy.title,
+  description: siteContent.privacy.intro,
+};
 
 export default function PrivacyPage() {
   return (

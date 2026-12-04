@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { EventCard } from "@/components/EventCard";
 import { eventsContent } from "@/content/events";
+
+export const metadata: Metadata = {
+  title: eventsContent.heading,
+  description: eventsContent.intro,
+};
 
 export default function EventsPage() {
   return (

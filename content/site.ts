@@ -60,6 +60,15 @@ export interface SiteConfig {
     callbackError: string;
     retryLabel: string;
     notConfigured: string;
+    inAppBrowserHint: string;
+  };
+  errors: {
+    notFoundTitle: string;
+    notFoundText: string;
+    errorTitle: string;
+    errorText: string;
+    retryActionLabel: string;
+    backHomeLabel: string;
   };
   waiting: {
     statusBadge: string;
@@ -197,6 +206,16 @@ export const siteContent: SiteConfig = {
     callbackError: "Sign in could not be completed. Please try again.",
     retryLabel: "Retry Google sign in",
     notConfigured: "Google sign-in is not configured yet.",
+    inAppBrowserHint:
+      "If Google sign-in is blocked inside Instagram or WhatsApp, open this link in Chrome or Safari.",
+  },
+  errors: {
+    notFoundTitle: "Page not found",
+    notFoundText: "The page you requested does not exist.",
+    errorTitle: "Something went wrong",
+    errorText: "We could not load this page. Please try again.",
+    retryActionLabel: "Try again",
+    backHomeLabel: "Back to home",
   },
   waiting: {
     statusBadge: "Coming soon",

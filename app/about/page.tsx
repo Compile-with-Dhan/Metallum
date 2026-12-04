@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { siteContent } from "@/content/site";
+
+export const metadata: Metadata = {
+  title: siteContent.about.heading,
+  description: siteContent.about.intro,
+};
 
 export default function AboutPage() {
   return (

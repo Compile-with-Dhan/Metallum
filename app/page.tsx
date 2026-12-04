@@ -31,6 +31,7 @@ export default async function HomePage({
           <AuthErrorBanner
             message={siteContent.auth.callbackError}
             retryLabel={siteContent.auth.retryLabel}
+            hint={siteContent.auth.inAppBrowserHint}
             isConfigured={supabaseConfigured}
           />
         ) : null}
@@ -116,6 +117,7 @@ export default async function HomePage({
         <AuthErrorBanner
           message={siteContent.auth.callbackError}
           retryLabel={siteContent.auth.retryLabel}
+          hint={siteContent.auth.inAppBrowserHint}
           isConfigured={supabaseConfigured}
         />
       ) : null}

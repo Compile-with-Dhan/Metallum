@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { teamContent } from "@/content/team";
+
+export const metadata: Metadata = {
+  title: teamContent.heading,
+  description: teamContent.intro,
+};
 
 export default function TeamPage() {
   const publishedMembers = teamContent.members.filter(

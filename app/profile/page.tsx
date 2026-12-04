@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { eventsContent, getEventBySlug } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: siteContent.profile.heading,
+  description: siteContent.profile.signInText,
+  robots: { index: false, follow: false },
+};
 
 function formatStatus(status: string): string {
   if (status === "approved") return siteContent.profile.statusLabels.approved;

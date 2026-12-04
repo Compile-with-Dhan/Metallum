@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { adminSignOut } from "@/app/actions/admin-auth";
 import { AdminLoginForm } from "@/components/AdminLoginForm";
 import { siteContent } from "@/content/site";
 import { isAdminAuthenticated } from "@/lib/admin-session";
+
+export const metadata: Metadata = {
+  title: siteContent.adminLogin.title,
+  description: siteContent.adminLogin.description,
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminLoginPage() {
   const isAdmin = await isAdminAuthenticated();

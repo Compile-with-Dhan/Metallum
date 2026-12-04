@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { sponsorsContent, type SponsorItem } from "@/content/sponsors";
+
+export const metadata: Metadata = {
+  title: sponsorsContent.heading,
+  description: sponsorsContent.intro,
+};
 
 function groupByTier(items: SponsorItem[]): Array<[string, SponsorItem[]]> {
   const groups = new Map<string, SponsorItem[]>();

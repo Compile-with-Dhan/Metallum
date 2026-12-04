@@ -48,10 +48,12 @@ export function EventRegistrationForm({
           type="tel"
           inputMode="numeric"
           pattern="[0-9]{10}"
+          maxLength={10}
+          autoComplete="tel-national"
           required
           aria-invalid={Boolean(phoneError)}
           aria-describedby={phoneError ? "reg-phone-error" : undefined}
-          className="w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+          className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
         />
         {phoneError ? (
           <p
@@ -76,10 +78,11 @@ export function EventRegistrationForm({
           type="text"
           minLength={2}
           maxLength={120}
+          autoComplete="organization"
           required
           aria-invalid={Boolean(collegeError)}
           aria-describedby={collegeError ? "reg-college-error" : undefined}
-          className="w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+          className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
         />
         {collegeError ? (
           <p
@@ -93,7 +96,8 @@ export function EventRegistrationForm({
 
       {state.message ? (
         <p
-          role="alert"
+          role={state.ok ? "status" : "alert"}
+          aria-live={state.ok ? "polite" : "assertive"}
           className={
             state.ok
               ? "text-[14px] font-semibold text-[var(--color-text)]"
@@ -107,7 +111,7 @@ export function EventRegistrationForm({
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] disabled:opacity-60"
+        className="min-h-11 rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] disabled:opacity-60"
       >
         {isPending ? submittingLabel : submitLabel}
       </button>

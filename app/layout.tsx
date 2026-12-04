@@ -4,8 +4,14 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { siteContent } from "@/content/site";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: siteContent.eventName,
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: siteContent.eventName,
+    template: `%s | ${siteContent.eventName}`,
+  },
   description: `${siteContent.eventName} — ${siteContent.college}`,
 };
 
@@ -26,7 +32,8 @@ export default function RootLayout({
         <Header />
         <main
           id="main-content"
-          className="mx-auto w-full max-w-[1100px] flex-1 px-4 py-10 md:py-16"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1100px] flex-1 px-4 py-10 outline-none md:py-16"
         >
           {children}
         </main>
