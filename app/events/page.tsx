@@ -86,11 +86,21 @@ export default async function EventsPage({
           ))}
         </section>
       ) : (
-        <p className="text-[16px] text-[var(--color-muted)]">
-          {eventsContent.items.length === 0
-            ? eventsContent.emptyMessage
-            : eventsContent.noCategoryMatches}
-        </p>
+        <div className="space-y-3">
+          <p className="text-[16px] text-[var(--color-muted)]">
+            {eventsContent.items.length === 0
+              ? eventsContent.emptyMessage
+              : eventsContent.noCategoryMatches}
+          </p>
+          {eventsContent.items.length > 0 && activeCategory ? (
+            <Link
+              href="/events"
+              className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
+            >
+              {eventsContent.allCategoriesLabel}
+            </Link>
+          ) : null}
+        </div>
       )}
     </div>
   );
