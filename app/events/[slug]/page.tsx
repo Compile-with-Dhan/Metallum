@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CopyEventLinkButton } from "@/components/CopyEventLinkButton";
 import { EventRegistrationForm } from "@/components/EventRegistrationForm";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { eventsContent, getEventBySlug } from "@/content/events";
@@ -83,13 +84,17 @@ export default async function EventDetailPage({
 
   return (
     <article className="max-w-[780px] space-y-10">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/events"
           className="text-[14px] font-semibold text-[var(--color-muted)] underline-offset-4 hover:text-[var(--color-text)] hover:underline"
         >
           ← {eventsContent.backLinkLabel}
         </Link>
+        <CopyEventLinkButton
+          label={eventsContent.copyLinkLabel}
+          copiedLabel={eventsContent.copiedLinkLabel}
+        />
       </div>
 
       <header className="space-y-3">

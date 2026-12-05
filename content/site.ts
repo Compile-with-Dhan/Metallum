@@ -192,16 +192,34 @@ export const siteContent: SiteConfig = {
   ],
   socialLinks: [
     {
-      label: "Instagram",
-      href: "https://www.instagram.com/",
-      platform: "instagram",
-      handleText: "instagram.com",
+      label: "LinkedIn",
+      href: "https://in.linkedin.com/company/ssmiiests",
+      platform: "linkedin",
+      handleText: "ssmiiests",
     },
     {
-      label: "LinkedIn",
-      href: "https://www.linkedin.com/",
-      platform: "linkedin",
-      handleText: "linkedin.com",
+      label: "Instagram",
+      href: "https://www.instagram.com/ssm.iiests/",
+      platform: "instagram",
+      handleText: "@ssm.iiests",
+    },
+    {
+      label: "YouTube",
+      href: "https://www.youtube.com/@ssm-iiests",
+      platform: "youtube",
+      handleText: "@ssm-iiests",
+    },
+    {
+      label: "Facebook",
+      href: "https://www.facebook.com/ssmiiests/",
+      platform: "facebook",
+      handleText: "ssmiiests",
+    },
+    {
+      label: "Website",
+      href: "https://www.iiests.ac.in/",
+      platform: "globe",
+      handleText: "iiests.ac.in",
     },
   ],
   labels: {

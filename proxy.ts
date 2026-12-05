@@ -13,6 +13,8 @@ const PUBLIC_COMING_SOON_PATHS = new Set([
   "/auth/callback",
   "/icon",
   "/opengraph-image",
+  "/robots.txt",
+  "/sitemap.xml",
 ]);
 
 function normalizePath(pathname: string): string {

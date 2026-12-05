@@ -21,9 +21,14 @@ export const eventsContent = {
   heading: "Events",
   intro:
     "Competitions, quizzes, and tournaments at Metallum. Detailed schedules, rules, and prizes will be updated here.",
+  allCategoriesLabel: "All",
+  filterLabel: "Filter by category",
+  noCategoryMatches: "No events found in this category.",
   emptyMessage: "Events: TBA",
   cardLinkLabel: "View details",
   backLinkLabel: "All events",
+  copyLinkLabel: "Copy event link",
+  copiedLinkLabel: "Link copied",
   detailLabels: {
     description: "Overview",
     rules: "Rules",
