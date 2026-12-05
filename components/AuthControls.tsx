@@ -78,8 +78,8 @@ export function AuthControls({
           onClick={onAction}
           className={
             fullWidth
-              ? "block w-full rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-center text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)] hover:bg-[var(--color-surface)]"
-              : "inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] px-3 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-text)] hover:bg-[var(--color-surface)]"
+              ? "btn-3d-secondary block w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-center text-[14px] font-semibold text-[var(--color-text)]"
+              : "btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[14px] font-semibold text-[var(--color-text)]"
           }
         >
           {profileLabel}
@@ -90,8 +90,8 @@ export function AuthControls({
           disabled={busy}
           className={
             fullWidth
-              ? "min-h-11 w-full rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)] hover:bg-[var(--color-surface)] disabled:opacity-60"
-              : "min-h-11 rounded-[6px] border border-[var(--color-border)] px-3 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-text)] hover:bg-[var(--color-surface)] disabled:opacity-60"
+              ? "btn-3d-secondary min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] disabled:opacity-60"
+              : "btn-3d-secondary min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[14px] font-semibold text-[var(--color-text)] disabled:opacity-60"
           }
         >
           {signOutLabel}
@@ -124,8 +124,8 @@ export function AuthControls({
       disabled={busy}
       className={
         fullWidth
-          ? "min-h-11 w-full rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] hover:opacity-90 disabled:opacity-60"
-          : "min-h-11 rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] hover:-translate-y-0.5 hover:opacity-90 disabled:opacity-60"
+          ? "btn-3d-primary min-h-11 w-full rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] disabled:opacity-60"
+          : "btn-3d-primary min-h-11 rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] disabled:opacity-60"
       }
     >
       {signInLabel}

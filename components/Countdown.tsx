@@ -114,8 +114,8 @@ export function Countdown({
               key={unit.label}
               className={
                 unit.primary
-                  ? "rounded-[6px] border border-[var(--color-border)] border-t-2 border-t-[var(--color-accent)] bg-[var(--color-surface)] px-2 py-4 text-center transition-colors duration-150 hover:border-[var(--color-text)] sm:px-3"
-                  : "rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-4 text-center transition-colors duration-150 hover:border-[var(--color-text)] sm:px-3"
+                  ? "card-3d rounded-[6px] border border-[var(--color-border)] border-t-2 border-t-[var(--color-accent)] bg-[var(--color-surface)] px-2 py-4 text-center sm:px-3"
+                  : "card-3d rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-4 text-center sm:px-3"
               }
             >
               <p className="text-[24px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[28px]">

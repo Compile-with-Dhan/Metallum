@@ -3,8 +3,10 @@ import Link from "next/link";
 import { adminSignOut } from "@/app/actions/admin-auth";
 import { AuthErrorBanner } from "@/components/AuthErrorBanner";
 import { Countdown } from "@/components/Countdown";
+import { CrystalCube3D } from "@/components/CrystalCube3D";
 import { EventCard } from "@/components/EventCard";
 import { SocialIcon } from "@/components/SocialIcon";
+import { TiltCard } from "@/components/TiltCard";
 import { eventsContent } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { getSiteMode } from "@/lib/admin-auth";
@@ -67,7 +69,7 @@ export default async function HomePage({
           />
         ) : null}
 
-        <section className="relative overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10">
+        <section className="card-3d relative overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10">
           <Image
             src={siteContent.heroImage}
             alt=""
@@ -81,16 +83,19 @@ export default async function HomePage({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[#FAFAF9]/80 dark:bg-[#1C1917]/82"
           />
-          <div className="relative z-10 max-w-[680px] space-y-4">
-            <p className="inline-block rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1 text-[14px] font-semibold text-[var(--color-accent)]">
-              {siteContent.waiting.statusBadge}
-            </p>
-            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-[var(--color-text)] md:text-[40px]">
-              {siteContent.eventName}
-            </h1>
-            <p className="max-w-[60ch] text-[16px] text-[var(--color-muted)]">
-              {siteContent.shortIntro}
-            </p>
+          <div className="relative z-10 flex items-center justify-between gap-8">
+            <div className="max-w-[640px] space-y-4">
+              <p className="inline-block rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1 text-[14px] font-semibold text-[var(--color-accent)]">
+                {siteContent.waiting.statusBadge}
+              </p>
+              <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-[var(--color-text)] md:text-[40px]">
+                {siteContent.eventName}
+              </h1>
+              <p className="max-w-[60ch] text-[16px] text-[var(--color-muted)]">
+                {siteContent.shortIntro}
+              </p>
+            </div>
+            <CrystalCube3D />
           </div>
         </section>
 
@@ -117,39 +122,38 @@ export default async function HomePage({
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {eventsContent.items.map((event) => (
-              <div
-                key={event.slug}
-                className="group flex items-center gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-3 transition-[transform,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-[var(--color-text)]"
-              >
-                <div
-                  className={
-                    event.imageFit === "contain"
-                      ? "relative h-[63px] w-[112px] shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[#1C1917]"
-                      : "relative h-[63px] w-[112px] shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]"
-                  }
-                >
-                  <Image
-                    src={event.image}
-                    alt={event.imageAlt}
-                    fill
-                    sizes="112px"
-                    unoptimized={event.image.endsWith(".svg")}
+              <TiltCard key={event.slug}>
+                <div className="card-3d group flex items-center gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
+                  <div
                     className={
                       event.imageFit === "contain"
-                        ? "object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                        : "object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                        ? "relative h-[63px] w-[112px] shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[#1C1917]"
+                        : "relative h-[63px] w-[112px] shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]"
                     }
-                  />
+                  >
+                    <Image
+                      src={event.image}
+                      alt={event.imageAlt}
+                      fill
+                      sizes="112px"
+                      unoptimized={event.image.endsWith(".svg")}
+                      className={
+                        event.imageFit === "contain"
+                          ? "object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                          : "object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                      }
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[16px] font-semibold text-[var(--color-text)]">
+                      {event.name}
+                    </p>
+                    <p className="mt-0.5 text-[14px] text-[var(--color-muted)]">
+                      {event.summary}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-[16px] font-semibold text-[var(--color-text)]">
-                    {event.name}
-                  </p>
-                  <p className="mt-0.5 text-[14px] text-[var(--color-muted)]">
-                    {event.summary}
-                  </p>
-                </div>
-              </div>
+              </TiltCard>
             ))}
           </div>
         </section>
@@ -166,7 +170,7 @@ export default async function HomePage({
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 font-semibold text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-text)] hover:bg-[var(--color-surface)]"
+                    className="btn-3d-secondary inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 font-semibold text-[var(--color-text)]"
                   >
                     <SocialIcon platform={item.platform} />
                     <span>{item.label}</span>
@@ -219,7 +223,7 @@ export default async function HomePage({
         </aside>
       ) : null}
 
-      <section className="relative overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10">
+      <section className="card-3d relative overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10">
         <Image
           src={siteContent.heroImage}
           alt=""
@@ -233,30 +237,33 @@ export default async function HomePage({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[#FAFAF9]/80 dark:bg-[#1C1917]/82"
         />
-        <div className="relative z-10 max-w-[680px] space-y-4">
-          <p className="border-l-2 border-[var(--color-accent)] pl-3 text-[14px] font-semibold text-[var(--color-accent)]">
-            {siteContent.edition}
-          </p>
-          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-[var(--color-text)] md:text-[40px]">
-            {siteContent.eventName}
-          </h1>
-          <p className="max-w-[60ch] text-[16px] text-[var(--color-muted)]">
-            {siteContent.shortIntro}
-          </p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link
-              href="/events"
-              className="inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] hover:-translate-y-0.5 hover:opacity-90"
-            >
-              {siteContent.home.viewAllEventsLabel}
-            </Link>
-            <Link
-              href="/accommodation"
-              className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-text)] hover:bg-[var(--color-surface)]"
-            >
-              {siteContent.home.accommodationHeading}
-            </Link>
+        <div className="relative z-10 flex items-center justify-between gap-8">
+          <div className="max-w-[640px] space-y-4">
+            <p className="border-l-2 border-[var(--color-accent)] pl-3 text-[14px] font-semibold text-[var(--color-accent)]">
+              {siteContent.edition}
+            </p>
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-[var(--color-text)] md:text-[40px]">
+              {siteContent.eventName}
+            </h1>
+            <p className="max-w-[60ch] text-[16px] text-[var(--color-muted)]">
+              {siteContent.shortIntro}
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                href="/events"
+                className="btn-3d-primary inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
+              >
+                {siteContent.home.viewAllEventsLabel}
+              </Link>
+              <Link
+                href="/accommodation"
+                className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+              >
+                {siteContent.home.accommodationHeading}
+              </Link>
+            </div>
           </div>
+          <CrystalCube3D />
         </div>
       </section>
 
@@ -307,35 +314,39 @@ export default async function HomePage({
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors duration-150 hover:border-[var(--color-text)]">
-          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-            {siteContent.home.aboutHeading}
-          </h2>
-          <p className="text-[14px] text-[var(--color-muted)]">
-            {siteContent.organiser} · {siteContent.college}
-          </p>
-          <Link
-            href="/about"
-            className="inline-block pt-1 text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
-          >
-            {siteContent.home.aboutLinkLabel}
-          </Link>
-        </div>
+        <TiltCard>
+          <div className="card-3d h-full space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+            <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+              {siteContent.home.aboutHeading}
+            </h2>
+            <p className="text-[14px] text-[var(--color-muted)]">
+              {siteContent.organiser} · {siteContent.college}
+            </p>
+            <Link
+              href="/about"
+              className="inline-block pt-1 text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+            >
+              {siteContent.home.aboutLinkLabel}
+            </Link>
+          </div>
+        </TiltCard>
 
-        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors duration-150 hover:border-[var(--color-text)]">
-          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-            {siteContent.home.accommodationHeading}
-          </h2>
-          <p className="text-[14px] text-[var(--color-muted)]">
-            {siteContent.home.accommodationSummary}
-          </p>
-          <Link
-            href="/accommodation"
-            className="inline-block pt-1 text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
-          >
-            {siteContent.home.accommodationLinkLabel}
-          </Link>
-        </div>
+        <TiltCard>
+          <div className="card-3d h-full space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+            <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+              {siteContent.home.accommodationHeading}
+            </h2>
+            <p className="text-[14px] text-[var(--color-muted)]">
+              {siteContent.home.accommodationSummary}
+            </p>
+            <Link
+              href="/accommodation"
+              className="inline-block pt-1 text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+            >
+              {siteContent.home.accommodationLinkLabel}
+            </Link>
+          </div>
+        </TiltCard>
       </section>
 
       <section className="flex flex-wrap items-baseline justify-between gap-2 border-t border-[var(--color-border)] pt-6">
