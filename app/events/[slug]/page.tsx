@@ -216,6 +216,22 @@ export default async function EventDetailPage({
             eventSlug={event.slug}
             phoneLabel={eventsContent.detailLabels.phoneLabel}
             collegeLabel={eventsContent.detailLabels.collegeLabel}
+            esportsFields={
+              event.slug === "bgmi"
+                ? {
+                    nameLabel: eventsContent.detailLabels.inGameNameLabel,
+                    idLabel: eventsContent.detailLabels.bgmiIdLabel,
+                    idPlaceholder: eventsContent.detailLabels.bgmiIdPlaceholder,
+                  }
+                : event.slug === "valorant"
+                  ? {
+                      nameLabel: eventsContent.detailLabels.inGameNameLabel,
+                      idLabel: eventsContent.detailLabels.valorantIdLabel,
+                      idPlaceholder:
+                        eventsContent.detailLabels.valorantIdPlaceholder,
+                    }
+                  : undefined
+            }
             submitLabel={eventsContent.detailLabels.submitLabel}
             submittingLabel={eventsContent.detailLabels.submittingLabel}
           />

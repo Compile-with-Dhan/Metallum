@@ -12,6 +12,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+interface ProfileRegistrationRow {
+  id: string;
+  event_slug: string;
+  college: string;
+  created_at: string;
+  in_game_name?: string | null;
+  in_game_id?: string | null;
+}
+
 function formatStatus(status: string): string {
   if (status === "approved") return siteContent.profile.statusLabels.approved;
   if (status === "rejected") return siteContent.profile.statusLabels.rejected;
@@ -41,7 +50,7 @@ export default async function ProfilePage() {
     );
   }
 
-  const [{ data: profile }, { data: registrations }, { data: accommodation }] =
+  const [{ data: profile }, regFullRes, { data: accommodation }] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -50,7 +59,7 @@ export default async function ProfilePage() {
         .maybeSingle(),
       supabase
         .from("registrations")
-        .select("id, event_slug, college, created_at")
+        .select("id, event_slug, college, created_at, in_game_name, in_game_id")
         .eq("user_id", authUser.id)
         .order("created_at", { ascending: false }),
       supabase
@@ -59,6 +68,16 @@ export default async function ProfilePage() {
         .eq("user_id", authUser.id)
         .maybeSingle(),
     ]);
+
+  let registrations: ProfileRegistrationRow[] | null = regFullRes.data;
+  if (regFullRes.error) {
+    const fallbackRes = await supabase
+      .from("registrations")
+      .select("id, event_slug, college, created_at")
+      .eq("user_id", authUser.id)
+      .order("created_at", { ascending: false });
+    registrations = fallbackRes.data;
+  }
 
   const displayName =
     typeof profile?.full_name === "string" && profile.full_name.trim()
@@ -112,6 +131,11 @@ export default async function ProfilePage() {
                     <p className="text-[14px] text-[var(--color-muted)]">
                       {reg.college}
                     </p>
+                    {reg.in_game_name && reg.in_game_id ? (
+                      <p className="text-[14px] text-[var(--color-muted)]">
+                        {reg.in_game_name} · {reg.in_game_id}
+                      </p>
+                    ) : null}
                   </div>
                   {eventInfo ? (
                     <Link

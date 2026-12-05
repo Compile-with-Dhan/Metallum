@@ -4,6 +4,8 @@ export interface ValidationFieldErrors {
   eventSlug?: string;
   phone?: string;
   college?: string;
+  inGameName?: string;
+  inGameId?: string;
   checkIn?: string;
   checkOut?: string;
 }
@@ -12,6 +14,8 @@ export interface ValidatedRegistration {
   eventSlug: string;
   phone: string;
   college: string;
+  inGameName?: string;
+  inGameId?: string;
 }
 
 export interface ValidatedAccommodation {
@@ -23,6 +27,11 @@ export interface ValidatedAccommodation {
 
 const PHONE_REGEX = /^[0-9]{10}$/;
 const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
+const RIOT_ID_REGEX = /^[^#]{1,48}#[A-Za-z0-9]{2,10}$/;
+
+export function isEsportsEvent(slug: string): boolean {
+  return slug === "bgmi" || slug === "valorant";
+}
 
 export function isValidIsoDate(value: string): boolean {
   const match = ISO_DATE_REGEX.exec(value);
@@ -46,10 +55,14 @@ export function validateRegistrationInput(raw: {
   eventSlug: string;
   phone: string;
   college: string;
+  inGameName?: string;
+  inGameId?: string;
 }): { data?: ValidatedRegistration; fieldErrors?: ValidationFieldErrors } {
   const eventSlug = raw.eventSlug.trim();
   const phone = raw.phone.trim();
   const college = raw.college.trim();
+  const inGameName = (raw.inGameName ?? "").trim();
+  const inGameId = (raw.inGameId ?? "").trim();
   const fieldErrors: ValidationFieldErrors = {};
 
   if (!eventSlug || !getEventBySlug(eventSlug)) {
@@ -64,8 +77,34 @@ export function validateRegistrationInput(raw: {
     fieldErrors.college = "College name must be 2 to 120 characters.";
   }
 
+  if (isEsportsEvent(eventSlug)) {
+    if (inGameName.length < 2 || inGameName.length > 60) {
+      fieldErrors.inGameName = "In-game name must be 2 to 60 characters.";
+    }
+
+    if (eventSlug === "valorant") {
+      if (!RIOT_ID_REGEX.test(inGameId) || inGameId.length > 60) {
+        fieldErrors.inGameId = "Enter a valid Riot ID (e.g. Name#TAG).";
+      }
+    } else if (inGameId.length < 2 || inGameId.length > 60) {
+      fieldErrors.inGameId = "BGMI ID must be 2 to 60 characters.";
+    }
+  }
+
   if (Object.keys(fieldErrors).length > 0) {
     return { fieldErrors };
+  }
+
+  if (isEsportsEvent(eventSlug)) {
+    return {
+      data: {
+        eventSlug,
+        phone,
+        college,
+        inGameName,
+        inGameId,
+      },
+    };
   }
 
   return { data: { eventSlug, phone, college } };

@@ -6,10 +6,17 @@ import {
   type FormActionState,
 } from "@/app/actions/registrations";
 
+interface EsportsFieldsConfig {
+  nameLabel: string;
+  idLabel: string;
+  idPlaceholder: string;
+}
+
 interface EventRegistrationFormProps {
   eventSlug: string;
   phoneLabel: string;
   collegeLabel: string;
+  esportsFields?: EsportsFieldsConfig;
   submitLabel: string;
   submittingLabel: string;
 }
@@ -20,6 +27,7 @@ export function EventRegistrationForm({
   eventSlug,
   phoneLabel,
   collegeLabel,
+  esportsFields,
   submitLabel,
   submittingLabel,
 }: EventRegistrationFormProps) {
@@ -30,6 +38,8 @@ export function EventRegistrationForm({
 
   const phoneError = state.fieldErrors?.phone;
   const collegeError = state.fieldErrors?.college;
+  const inGameNameError = state.fieldErrors?.inGameName;
+  const inGameIdError = state.fieldErrors?.inGameId;
 
   return (
     <form action={formAction} className="max-w-[440px] space-y-4">
@@ -93,6 +103,69 @@ export function EventRegistrationForm({
           </p>
         ) : null}
       </div>
+
+      {esportsFields ? (
+        <>
+          <div className="space-y-1">
+            <label
+              htmlFor="reg-ign-name"
+              className="block text-[14px] font-semibold text-[var(--color-text)]"
+            >
+              {esportsFields.nameLabel}
+            </label>
+            <input
+              id="reg-ign-name"
+              name="inGameName"
+              type="text"
+              minLength={2}
+              maxLength={60}
+              required
+              aria-invalid={Boolean(inGameNameError)}
+              aria-describedby={
+                inGameNameError ? "reg-ign-name-error" : undefined
+              }
+              className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+            />
+            {inGameNameError ? (
+              <p
+                id="reg-ign-name-error"
+                className="text-[14px] text-[var(--color-accent)]"
+              >
+                {inGameNameError}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-1">
+            <label
+              htmlFor="reg-ign-id"
+              className="block text-[14px] font-semibold text-[var(--color-text)]"
+            >
+              {esportsFields.idLabel}
+            </label>
+            <input
+              id="reg-ign-id"
+              name="inGameId"
+              type="text"
+              minLength={2}
+              maxLength={60}
+              placeholder={esportsFields.idPlaceholder}
+              required
+              aria-invalid={Boolean(inGameIdError)}
+              aria-describedby={inGameIdError ? "reg-ign-id-error" : undefined}
+              className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+            />
+            {inGameIdError ? (
+              <p
+                id="reg-ign-id-error"
+                className="text-[14px] text-[var(--color-accent)]"
+              >
+                {inGameIdError}
+              </p>
+            ) : null}
+          </div>
+        </>
+      ) : null}
 
       {state.message ? (
         <p

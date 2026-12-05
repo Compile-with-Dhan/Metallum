@@ -19,15 +19,7 @@ export function Footer() {
             {siteContent.shortIntro}
           </p>
           <p className="text-[14px] text-[var(--color-muted)]">
-            {siteContent.venue}{" "}
-            <a
-              href={siteContent.venueMapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[var(--color-accent)] underline-offset-4 hover:underline"
-            >
-              ({siteContent.labels.openMap})
-            </a>
+            {siteContent.venue}
           </p>
         </div>
 

@@ -53,6 +53,8 @@ export async function registerForEvent(
     eventSlug: getStringField(formData, "eventSlug"),
     phone: getStringField(formData, "phone"),
     college: getStringField(formData, "college"),
+    inGameName: getStringField(formData, "inGameName"),
+    inGameId: getStringField(formData, "inGameId"),
   });
 
   if (!validated.data) {
@@ -63,11 +65,19 @@ export async function registerForEvent(
     };
   }
 
-  const { error } = await supabase.from("registrations").insert({
-    event_slug: validated.data.eventSlug,
-    phone: validated.data.phone,
-    college: validated.data.college,
-  });
+  const { error } = validated.data.inGameName
+    ? await supabase.from("registrations").insert({
+        event_slug: validated.data.eventSlug,
+        phone: validated.data.phone,
+        college: validated.data.college,
+        in_game_name: validated.data.inGameName,
+        in_game_id: validated.data.inGameId ?? "",
+      })
+    : await supabase.from("registrations").insert({
+        event_slug: validated.data.eventSlug,
+        phone: validated.data.phone,
+        college: validated.data.college,
+      });
 
   if (error) {
     if (error.code === "23505") {

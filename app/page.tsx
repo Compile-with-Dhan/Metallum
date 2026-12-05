@@ -43,14 +43,6 @@ export default async function HomePage({
         <p className="mt-1 text-[14px] text-[var(--color-muted)]">
           {siteContent.venue}
         </p>
-        <a
-          href={siteContent.venueMapUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1 inline-block text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
-        >
-          {siteContent.labels.openMap}
-        </a>
       </div>
       <div className="p-4">
         <p className="text-[14px] font-semibold text-[var(--color-text)]">
