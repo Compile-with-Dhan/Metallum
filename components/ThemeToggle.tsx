@@ -52,7 +52,7 @@ export function ThemeToggle({ lightLabel, darkLabel }: ThemeToggleProps) {
       onClick={handleToggle}
       aria-label={isDark ? lightLabel : darkLabel}
       aria-pressed={isDark}
-      className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] hover:border-[var(--color-text)]"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-text)] hover:bg-[var(--color-surface)]"
     >
       {isDark ? (
         <svg

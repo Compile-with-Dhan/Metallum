@@ -9,16 +9,16 @@ interface EventCardProps {
 
 export function EventCard({ event, linkLabel }: EventCardProps) {
   return (
-    <article className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] transition-colors hover:border-[var(--color-text)]">
+    <article className="group flex flex-col justify-between overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] transition-[transform,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-[var(--color-text)]">
       <div>
-        <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div className="overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface)]">
           <Image
             src={event.image}
             alt={event.imageAlt}
             width={640}
             height={360}
             unoptimized
-            className="aspect-[16/9] w-full object-cover"
+            className="aspect-[16/9] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
           />
         </div>
 
@@ -41,9 +41,15 @@ export function EventCard({ event, linkLabel }: EventCardProps) {
       <div className="px-5 pb-5">
         <Link
           href={`/events/${event.slug}`}
-          className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-text)] hover:bg-[var(--color-surface)]"
         >
-          {linkLabel}
+          <span>{linkLabel}</span>
+          <span
+            aria-hidden="true"
+            className="inline-block transition-transform duration-150 group-hover:translate-x-0.5"
+          >
+            →
+          </span>
         </Link>
       </div>
     </article>

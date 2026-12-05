@@ -123,16 +123,18 @@ export default async function HomePage({
             {eventsContent.items.map((event) => (
               <div
                 key={event.slug}
-                className="flex items-center gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-3"
+                className="group flex items-center gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-3 transition-[transform,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-[var(--color-text)]"
               >
-                <Image
-                  src={event.image}
-                  alt={event.imageAlt}
-                  width={112}
-                  height={63}
-                  unoptimized
-                  className="h-[63px] w-[112px] shrink-0 rounded-[6px] border border-[var(--color-border)] object-cover"
-                />
+                <div className="shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)]">
+                  <Image
+                    src={event.image}
+                    alt={event.imageAlt}
+                    width={112}
+                    height={63}
+                    unoptimized
+                    className="h-[63px] w-[112px] object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
                 <div className="min-w-0">
                   <p className="text-[16px] font-semibold text-[var(--color-text)]">
                     {event.name}
@@ -158,7 +160,7 @@ export default async function HomePage({
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 font-semibold text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-text)] hover:bg-[var(--color-surface)]"
                   >
                     <SocialIcon platform={item.platform} />
                     <span>{item.label}</span>
@@ -234,13 +236,13 @@ export default async function HomePage({
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
               href="/events"
-              className="inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
+              className="inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] hover:-translate-y-0.5 hover:opacity-90"
             >
               {siteContent.home.viewAllEventsLabel}
             </Link>
             <Link
               href="/accommodation"
-              className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+              className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-text)] hover:bg-[var(--color-surface)]"
             >
               {siteContent.home.accommodationHeading}
             </Link>
@@ -295,7 +297,7 @@ export default async function HomePage({
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors duration-150 hover:border-[var(--color-text)]">
           <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
             {siteContent.home.aboutHeading}
           </h2>
@@ -310,7 +312,7 @@ export default async function HomePage({
           </Link>
         </div>
 
-        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors duration-150 hover:border-[var(--color-text)]">
           <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
             {siteContent.home.accommodationHeading}
           </h2>

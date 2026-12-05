@@ -33,7 +33,7 @@ export function CopyEventLinkButton({
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
+        className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-text)] hover:bg-[var(--color-surface)]"
       >
         <svg
           aria-hidden="true"

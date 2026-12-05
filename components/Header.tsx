@@ -61,7 +61,7 @@ export async function Header() {
               <form action={adminSignOut}>
                 <button
                   type="submit"
-                  className="min-h-11 rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+                  className="min-h-11 rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-text)] hover:bg-[var(--color-surface)]"
                 >
                   {siteContent.labels.adminSignOut}
                 </button>
@@ -69,7 +69,7 @@ export async function Header() {
             ) : (
               <Link
                 href="/admin-login"
-                className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+                className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-text)] hover:bg-[var(--color-surface)]"
               >
                 {siteContent.labels.adminLogin}
               </Link>
