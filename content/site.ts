@@ -153,6 +153,8 @@ export interface SiteConfig {
     description: string;
     idLabel: string;
     passwordLabel: string;
+    showPasswordLabel: string;
+    hidePasswordLabel: string;
     submitLabel: string;
     submittingLabel: string;
     signedInHeading: string;
@@ -333,6 +335,8 @@ export const siteContent: SiteConfig = {
       "Sign in with your organiser ID and password to preview the full site while coming-soon mode is active.",
     idLabel: "Admin ID",
     passwordLabel: "Password",
+    showPasswordLabel: "Show",
+    hidePasswordLabel: "Hide",
     submitLabel: "Sign in",
     submittingLabel: "Signing in...",
     signedInHeading: "Signed in as admin",

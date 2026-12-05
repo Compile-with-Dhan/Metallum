@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { adminSignIn, type AdminLoginState } from "@/app/actions/admin-auth";
 
 interface AdminLoginFormProps {
   idLabel: string;
   passwordLabel: string;
+  showPasswordLabel: string;
+  hidePasswordLabel: string;
   submitLabel: string;
   submittingLabel: string;
 }
@@ -15,6 +17,8 @@ const INITIAL_STATE: AdminLoginState = { message: null };
 export function AdminLoginForm({
   idLabel,
   passwordLabel,
+  showPasswordLabel,
+  hidePasswordLabel,
   submitLabel,
   submittingLabel,
 }: AdminLoginFormProps) {
@@ -22,6 +26,7 @@ export function AdminLoginForm({
     adminSignIn,
     INITIAL_STATE
   );
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <form action={formAction} className="max-w-[400px] space-y-4">
@@ -38,7 +43,7 @@ export function AdminLoginForm({
           type="text"
           required
           autoComplete="username"
-          className="w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+          className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
         />
       </div>
 
@@ -49,14 +54,24 @@ export function AdminLoginForm({
         >
           {passwordLabel}
         </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className="w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
-        />
+        <div className="flex gap-2">
+          <input
+            id="password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            required
+            autoComplete="current-password"
+            className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-pressed={showPassword}
+            className="min-h-11 shrink-0 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+          >
+            {showPassword ? hidePasswordLabel : showPasswordLabel}
+          </button>
+        </div>
       </div>
 
       {state.message ? (
@@ -68,7 +83,7 @@ export function AdminLoginForm({
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] disabled:opacity-60"
+        className="min-h-11 rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] disabled:opacity-60"
       >
         {isPending ? submittingLabel : submitLabel}
       </button>

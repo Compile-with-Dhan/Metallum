@@ -60,6 +60,8 @@ export default async function AdminLoginPage() {
       <AdminLoginForm
         idLabel={siteContent.adminLogin.idLabel}
         passwordLabel={siteContent.adminLogin.passwordLabel}
+        showPasswordLabel={siteContent.adminLogin.showPasswordLabel}
+        hidePasswordLabel={siteContent.adminLogin.hidePasswordLabel}
         submitLabel={siteContent.adminLogin.submitLabel}
         submittingLabel={siteContent.adminLogin.submittingLabel}
       />
