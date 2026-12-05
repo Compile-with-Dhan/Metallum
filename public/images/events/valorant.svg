@@ -1,18 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
   <rect width="640" height="360" fill="#1C1917"/>
+  <rect x="16" y="16" width="608" height="328" rx="4" stroke="#292524" stroke-width="1"/>
   <g stroke="#292524" stroke-width="1">
-    <line x1="0" y1="90" x2="640" y2="90"/>
-    <line x1="0" y1="180" x2="640" y2="180"/>
-    <line x1="0" y1="270" x2="640" y2="270"/>
-    <line x1="160" y1="0" x2="160" y2="360"/>
-    <line x1="320" y1="0" x2="320" y2="360"/>
-    <line x1="480" y1="0" x2="480" y2="360"/>
+    <line x1="16" y1="98" x2="624" y2="98"/>
+    <line x1="16" y1="180" x2="624" y2="180"/>
+    <line x1="16" y1="262" x2="624" y2="262"/>
+    <line x1="168" y1="16" x2="168" y2="344"/>
+    <line x1="320" y1="16" x2="320" y2="344"/>
+    <line x1="472" y1="16" x2="472" y2="344"/>
   </g>
-  <polygon points="248,110 320,236 392,110 364,110 320,188 276,110" fill="#FAFAF9"/>
-  <polygon points="298,250 342,250 320,214" fill="#B45309"/>
-  <path d="M180 120 L180 96 L204 96" stroke="#B45309" stroke-width="2"/>
-  <path d="M460 120 L460 96 L436 96" stroke="#B45309" stroke-width="2"/>
-  <path d="M180 240 L180 264 L204 264" stroke="#B45309" stroke-width="2"/>
-  <path d="M460 240 L460 264 L436 264" stroke="#B45309" stroke-width="2"/>
-  <text x="32" y="42" fill="#A8A29E" font-family="system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">TACTICAL ARENA · 03</text>
+  <rect x="208" y="96" width="224" height="168" stroke="#44403C" stroke-width="1.25"/>
+  <polygon points="260,126 320,232 380,126 356,126 320,190 284,126" fill="#FAFAF9"/>
+  <polygon points="300,242 340,242 320,210" fill="#B45309"/>
+  <g stroke="#B45309" stroke-width="1.75">
+    <path d="M188 112 L188 84 L216 84"/>
+    <path d="M452 112 L452 84 L424 84"/>
+    <path d="M188 248 L188 276 L216 276"/>
+    <path d="M452 248 L452 276 L424 276"/>
+  </g>
+  <rect x="148" y="164" width="28" height="28" rx="3" stroke="#57534E" stroke-width="1.25"/>
+  <text x="162" y="183" text-anchor="middle" fill="#A8A29E" font-family="system-ui, sans-serif" font-size="12" font-weight="600">A</text>
+  <rect x="464" y="164" width="28" height="28" rx="3" stroke="#B45309" stroke-width="1.25"/>
+  <text x="478" y="183" text-anchor="middle" fill="#FAFAF9" font-family="system-ui, sans-serif" font-size="12" font-weight="600">B</text>
+  <text x="32" y="42" fill="#A8A29E" font-family="system-ui, sans-serif" font-size="12" font-weight="600" letter-spacing="1.5">03 / ESPORTS</text>
 </svg>

@@ -5,19 +5,30 @@ function sanitizeNextPath(rawNext: string | null): string {
   if (!rawNext) {
     return "/";
   }
-  if (!rawNext.startsWith("/") || rawNext.startsWith("//") || rawNext.includes("\\")) {
+  if (
+    !rawNext.startsWith("/") ||
+    rawNext.startsWith("//") ||
+    rawNext.includes("\\")
+  ) {
     return "/";
   }
   return rawNext;
 }
 
 function getRedirectBase(request: Request, origin: string): string {
-  const forwardedHost = request.headers.get("x-forwarded-host");
+  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   const isLocalEnv = process.env.NODE_ENV === "development";
 
-  if (!isLocalEnv && forwardedHost) {
-    const forwardedProto = request.headers.get("x-forwarded-proto") ?? "https";
-    return `${forwardedProto}://${forwardedHost}`;
+  if (!isLocalEnv && configuredSiteUrl) {
+    try {
+      const configuredUrl = new URL(configuredSiteUrl);
+      const forwardedHost = request.headers.get("x-forwarded-host");
+      if (forwardedHost && forwardedHost === configuredUrl.host) {
+        return configuredUrl.origin;
+      }
+      return configuredUrl.origin;
+    } catch {
+    }
   }
 
   return origin;

@@ -15,13 +15,20 @@ const PUBLIC_COMING_SOON_PATHS = new Set([
   "/opengraph-image",
 ]);
 
+function normalizePath(pathname: string): string {
+  if (pathname.length <= 1) {
+    return "/";
+  }
+  return pathname.replace(/\/+$/, "") || "/";
+}
+
 export async function proxy(request: NextRequest) {
   if (getSiteMode() === "coming-soon") {
-    const { pathname } = request.nextUrl;
+    const normalizedPath = normalizePath(request.nextUrl.pathname);
     const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
     const isAdmin = verifyAdminSessionToken(token);
 
-    if (!isAdmin && !PUBLIC_COMING_SOON_PATHS.has(pathname)) {
+    if (!isAdmin && !PUBLIC_COMING_SOON_PATHS.has(normalizedPath)) {
       return NextResponse.redirect(new URL("/", request.url));
     }
   }

@@ -1,6 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getSiteMode } from "@/lib/admin-auth";
+import { isAdminAuthenticated } from "@/lib/admin-session";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import {
   validateAccommodationInput,
@@ -23,6 +26,10 @@ export async function registerForEvent(
   _prevState: FormActionState,
   formData: FormData
 ): Promise<FormActionState> {
+  if (getSiteMode() === "coming-soon" && !(await isAdminAuthenticated())) {
+    return { ok: false, message: "Registration is not open yet." };
+  }
+
   const supabase = await createClient();
   if (!supabase) {
     return { ok: false, message: "Something went wrong. Please try again." };
@@ -32,6 +39,14 @@ export async function registerForEvent(
     await supabase.auth.getClaims();
   if (claimsError || !claimsData?.claims?.sub) {
     return { ok: false, message: "Please sign in to continue." };
+  }
+
+  const allowed = await checkRateLimit("register", claimsData.claims.sub, 10, 300);
+  if (!allowed) {
+    return {
+      ok: false,
+      message: "Too many attempts. Please wait a few minutes and try again.",
+    };
   }
 
   const validated = validateRegistrationInput({
@@ -79,6 +94,10 @@ export async function requestAccommodation(
   _prevState: FormActionState,
   formData: FormData
 ): Promise<FormActionState> {
+  if (getSiteMode() === "coming-soon" && !(await isAdminAuthenticated())) {
+    return { ok: false, message: "Accommodation requests are not open yet." };
+  }
+
   const supabase = await createClient();
   if (!supabase) {
     return { ok: false, message: "Something went wrong. Please try again." };
@@ -88,6 +107,19 @@ export async function requestAccommodation(
     await supabase.auth.getClaims();
   if (claimsError || !claimsData?.claims?.sub) {
     return { ok: false, message: "Please sign in to continue." };
+  }
+
+  const allowed = await checkRateLimit(
+    "accommodation",
+    claimsData.claims.sub,
+    10,
+    300
+  );
+  if (!allowed) {
+    return {
+      ok: false,
+      message: "Too many attempts. Please wait a few minutes and try again.",
+    };
   }
 
   const validated = validateAccommodationInput({

@@ -7,6 +7,7 @@ import {
   createAdminSessionToken,
   verifyAdminCredentials,
 } from "@/lib/admin-auth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export interface AdminLoginState {
   message: string | null;
@@ -16,6 +17,14 @@ export async function adminSignIn(
   _prevState: AdminLoginState,
   formData: FormData
 ): Promise<AdminLoginState> {
+  const clientIp = await getClientIp();
+  const allowed = await checkRateLimit("admin-login", clientIp, 5, 900);
+  if (!allowed) {
+    return {
+      message: "Too many login attempts. Please wait 15 minutes and try again.",
+    };
+  }
+
   const rawId = formData.get("adminId");
   const rawPassword = formData.get("password");
 
@@ -27,6 +36,7 @@ export async function adminSignIn(
   }
 
   if (!verifyAdminCredentials(adminId, password)) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
     return { message: "Invalid credentials." };
   }
 

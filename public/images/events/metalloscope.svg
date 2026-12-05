@@ -1,25 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
   <rect width="640" height="360" fill="#F5F5F4"/>
+  <rect x="16" y="16" width="608" height="328" rx="4" stroke="#E7E5E4" stroke-width="1"/>
   <g stroke="#E7E5E4" stroke-width="1">
-    <line x1="0" y1="90" x2="640" y2="90"/>
-    <line x1="0" y1="180" x2="640" y2="180"/>
-    <line x1="0" y1="270" x2="640" y2="270"/>
-    <line x1="160" y1="0" x2="160" y2="360"/>
-    <line x1="320" y1="0" x2="320" y2="360"/>
-    <line x1="480" y1="0" x2="480" y2="360"/>
+    <line x1="16" y1="98" x2="624" y2="98"/>
+    <line x1="16" y1="180" x2="624" y2="180"/>
+    <line x1="16" y1="262" x2="624" y2="262"/>
+    <line x1="168" y1="16" x2="168" y2="344"/>
+    <line x1="320" y1="16" x2="320" y2="344"/>
+    <line x1="472" y1="16" x2="472" y2="344"/>
   </g>
-  <circle cx="320" cy="180" r="112" stroke="#1C1917" stroke-width="2" fill="#FAFAF9"/>
-  <circle cx="320" cy="180" r="88" stroke="#D6D3D1" stroke-width="1.5"/>
-  <g stroke="#1C1917" stroke-width="1.5">
-    <path d="M236 155 L292 128 L334 166 L284 218 Z"/>
-    <path d="M292 128 L368 112 L404 176 L334 166"/>
-    <path d="M334 166 L404 176 L378 248 L302 252 L284 218"/>
-    <path d="M236 155 L248 228 L302 252"/>
+  <circle cx="320" cy="180" r="106" fill="#FAFAF9" stroke="#1C1917" stroke-width="1.75"/>
+  <circle cx="320" cy="180" r="88" stroke="#D6D3D1" stroke-width="1"/>
+  <g stroke="#1C1917" stroke-width="1.4" stroke-linejoin="round">
+    <polygon points="244,158 292,126 332,162 288,214"/>
+    <polygon points="292,126 364,114 398,172 332,162"/>
+    <polygon points="332,162 398,172 376,242 308,248 288,214"/>
+    <polygon points="244,158 288,214 308,248 254,224"/>
   </g>
-  <line x1="184" y1="180" x2="216" y2="180" stroke="#B45309" stroke-width="2"/>
-  <line x1="424" y1="180" x2="456" y2="180" stroke="#B45309" stroke-width="2"/>
-  <line x1="320" y1="44" x2="320" y2="76" stroke="#B45309" stroke-width="2"/>
-  <line x1="320" y1="284" x2="320" y2="316" stroke="#B45309" stroke-width="2"/>
-  <circle cx="320" cy="180" r="4" fill="#B45309"/>
-  <text x="32" y="42" fill="#57534E" font-family="system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">MICROSTRUCTURE · 01</text>
+  <g stroke="#B45309" stroke-width="1.75">
+    <line x1="192" y1="180" x2="220" y2="180"/>
+    <line x1="420" y1="180" x2="448" y2="180"/>
+    <line x1="320" y1="52" x2="320" y2="80"/>
+    <line x1="320" y1="280" x2="320" y2="308"/>
+  </g>
+  <circle cx="320" cy="180" r="3.5" fill="#B45309"/>
+  <line x1="496" y1="318" x2="592" y2="318" stroke="#1C1917" stroke-width="2"/>
+  <line x1="496" y1="313" x2="496" y2="323" stroke="#1C1917" stroke-width="1.5"/>
+  <line x1="592" y1="313" x2="592" y2="323" stroke="#1C1917" stroke-width="1.5"/>
+  <text x="544" y="308" text-anchor="middle" fill="#57534E" font-family="system-ui, sans-serif" font-size="11" font-weight="600">50 um</text>
+  <text x="32" y="42" fill="#57534E" font-family="system-ui, sans-serif" font-size="12" font-weight="600" letter-spacing="1.5">01 / TECHNICAL</text>
 </svg>
