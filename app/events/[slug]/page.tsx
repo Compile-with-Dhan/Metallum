@@ -7,6 +7,7 @@ import { EventRegistrationForm } from "@/components/EventRegistrationForm";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { eventsContent, getEventBySlug } from "@/content/events";
 import { siteContent } from "@/content/site";
+import { isAdminAuthenticated } from "@/lib/admin-session";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -45,6 +46,7 @@ export default async function EventDetailPage({
   const supabaseConfigured = getSupabaseConfig() !== null;
   const supabase = supabaseConfigured ? await createClient() : null;
   const authUser = supabase ? await getAuthenticatedUser() : null;
+  const isAdmin = await isAdminAuthenticated();
 
   let isRegistrationOpen = event.registrationOpen;
   let alreadyRegistered = false;
@@ -196,6 +198,11 @@ export default async function EventDetailPage({
             <p className="text-[14px] text-[var(--color-muted)]">
               {eventsContent.detailLabels.registerNote}
             </p>
+            {isAdmin ? (
+              <p className="text-[14px] text-[var(--color-accent)]">
+                {eventsContent.detailLabels.registerAdminClosedHint}
+              </p>
+            ) : null}
           </div>
         ) : !authUser ? (
           <div className="space-y-3 rounded-[6px] border border-[var(--color-border)] p-4">

@@ -34,14 +34,20 @@ export function AuthControls({
     if (!isConfigured || busy) return;
     setBusy(true);
     try {
-      const supabase = createClient();
       const next = pathname || "/";
-      await supabase.auth.signInWithOAuth({
+      document.cookie = `metallum_auth_next=${encodeURIComponent(next)}; Path=/; Max-Age=600; SameSite=Lax`;
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+          redirectTo: `${window.location.origin}/auth/callback`,
         },
       });
+      if (error) {
+        router.push("/?authError=1");
+      }
+    } catch {
+      router.push("/?authError=1");
     } finally {
       setBusy(false);
     }

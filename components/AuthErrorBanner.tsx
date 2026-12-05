@@ -22,11 +22,12 @@ export function AuthErrorBanner({
     if (!isConfigured || busy) return;
     setBusy(true);
     try {
+      document.cookie = "metallum_auth_next=%2F; Path=/; Max-Age=600; SameSite=Lax";
       const supabase = createClient();
       await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=/`,
+          redirectTo: `${window.location.origin}/auth/callback`,
         },
       });
     } finally {

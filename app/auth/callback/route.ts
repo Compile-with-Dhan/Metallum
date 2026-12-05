@@ -1,5 +1,8 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+
+const AUTH_NEXT_COOKIE = "metallum_auth_next";
 
 function sanitizeNextPath(rawNext: string | null): string {
   if (!rawNext) {
@@ -37,7 +40,9 @@ function getRedirectBase(request: Request, origin: string): string {
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const nextPath = sanitizeNextPath(searchParams.get("next"));
+  const cookieStore = await cookies();
+  const cookieNext = cookieStore.get(AUTH_NEXT_COOKIE)?.value ?? null;
+  const nextPath = sanitizeNextPath(searchParams.get("next") ?? cookieNext);
   const baseUrl = getRedirectBase(request, origin);
 
   if (code) {
@@ -45,10 +50,14 @@ export async function GET(request: Request) {
     if (supabase) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (!error) {
-        return NextResponse.redirect(`${baseUrl}${nextPath}`);
+        const res = NextResponse.redirect(`${baseUrl}${nextPath}`);
+        res.cookies.delete(AUTH_NEXT_COOKIE);
+        return res;
       }
     }
   }
 
-  return NextResponse.redirect(`${baseUrl}/?authError=1`);
+  const errRes = NextResponse.redirect(`${baseUrl}/?authError=1`);
+  errRes.cookies.delete(AUTH_NEXT_COOKIE);
+  return errRes;
 }

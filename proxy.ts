@@ -25,8 +25,15 @@ function normalizePath(pathname: string): string {
 }
 
 export async function proxy(request: NextRequest) {
+  const normalizedPath = normalizePath(request.nextUrl.pathname);
+
+  if (normalizedPath === "/" && request.nextUrl.searchParams.has("code")) {
+    const callbackUrl = new URL("/auth/callback", request.url);
+    callbackUrl.search = request.nextUrl.search;
+    return NextResponse.redirect(callbackUrl);
+  }
+
   if (getSiteMode() === "coming-soon") {
-    const normalizedPath = normalizePath(request.nextUrl.pathname);
     const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
     const isAdmin = verifyAdminSessionToken(token);
 
