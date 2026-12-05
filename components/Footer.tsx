@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CampusMap } from "@/components/CampusMap";
 import { SocialIcon } from "@/components/SocialIcon";
 import { siteContent } from "@/content/site";
 
@@ -9,8 +10,8 @@ export function Footer() {
 
   return (
     <footer className="border-t border-[var(--color-border)] bg-[var(--color-bg)]">
-      <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 py-8 md:flex-row md:items-start md:justify-between">
-        <div className="max-w-[440px] space-y-2">
+      <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-8 px-4 py-8 md:grid-cols-[1.1fr_1fr_auto] md:items-start">
+        <div className="space-y-2">
           <p className="text-[16px] font-semibold text-[var(--color-text)]">
             {siteContent.edition}
           </p>
@@ -30,7 +31,11 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-4 text-[14px] sm:flex-row sm:gap-8">
+        <div className="min-w-0">
+          <CampusMap />
+        </div>
+
+        <div className="flex flex-col gap-6 text-[14px] sm:flex-row sm:gap-8">
           <div className="space-y-1">
             <p className="font-semibold text-[var(--color-text)]">
               {siteContent.labels.contactHeading}

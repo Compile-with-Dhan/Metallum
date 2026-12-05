@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { adminSignOut } from "@/app/actions/admin-auth";
 import { AuthErrorBanner } from "@/components/AuthErrorBanner";
-import { CampusMap } from "@/components/CampusMap";
 import { Countdown } from "@/components/Countdown";
 import { EventCard } from "@/components/EventCard";
 import { SocialIcon } from "@/components/SocialIcon";
@@ -192,8 +191,6 @@ export default async function HomePage({
             </p>
           )}
         </section>
-
-        <CampusMap />
       </div>
     );
   }
@@ -365,8 +362,6 @@ export default async function HomePage({
           {siteContent.home.sponsorsLinkLabel}
         </Link>
       </section>
-
-      <CampusMap />
     </div>
   );
 }
