@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SocialIcon } from "@/components/SocialIcon";
 import { siteContent } from "@/content/site";
 
 export function Footer() {
@@ -31,11 +32,11 @@ export function Footer() {
             </p>
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-2">
             <p className="font-semibold text-[var(--color-text)]">
               {siteContent.labels.linksHeading}
             </p>
-            <ul className="space-y-1">
+            <ul className="space-y-1.5">
               {activeSocials.length > 0 ? (
                 activeSocials.map((item) => (
                   <li key={item.label}>
@@ -43,9 +44,10 @@ export function Footer() {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[var(--color-muted)] underline-offset-4 hover:text-[var(--color-text)] hover:underline"
+                      className="inline-flex items-center gap-2 text-[var(--color-muted)] underline-offset-4 hover:text-[var(--color-text)] hover:underline"
                     >
-                      {item.label}
+                      <SocialIcon platform={item.platform} />
+                      <span>{item.label}</span>
                     </a>
                   </li>
                 ))

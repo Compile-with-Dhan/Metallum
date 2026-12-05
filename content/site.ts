@@ -1,3 +1,5 @@
+import type { SocialPlatform } from "@/components/SocialIcon";
+
 export interface NavItem {
   label: string;
   href: string;
@@ -6,6 +8,8 @@ export interface NavItem {
 export interface SocialLink {
   label: string;
   href: string;
+  platform: SocialPlatform;
+  handleText: string;
 }
 
 export interface PrivacySection {
@@ -75,6 +79,7 @@ export interface SiteConfig {
     countdownHeading: string;
     liveMessage: string;
     tbaCountdownNote: string;
+    eventsPreviewHeading: string;
     socialHeading: string;
     days: string;
     hours: string;
@@ -163,7 +168,8 @@ export const siteContent: SiteConfig = {
   eventName: "Metallum",
   edition: "TBA",
   tagline: "TBA",
-  shortIntro: "TBA",
+  shortIntro:
+    "Official website for Metallum. Event schedules, registrations, and campus accommodation details will be published here.",
   organiser: "TBA",
   college: "TBA",
   startDateIso: "",
@@ -180,8 +186,18 @@ export const siteContent: SiteConfig = {
     { label: "Accommodation", href: "/accommodation" },
   ],
   socialLinks: [
-    { label: "Instagram", href: "" },
-    { label: "LinkedIn", href: "" },
+    {
+      label: "Instagram",
+      href: "https://www.instagram.com/",
+      platform: "instagram",
+      handleText: "instagram.com",
+    },
+    {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/",
+      platform: "linkedin",
+      handleText: "linkedin.com",
+    },
   ],
   labels: {
     skipToContent: "Skip to content",
@@ -222,7 +238,8 @@ export const siteContent: SiteConfig = {
     countdownHeading: "Countdown",
     liveMessage: "We are live",
     tbaCountdownNote: "Schedule and countdown dates: TBA",
-    socialHeading: "Updates",
+    eventsPreviewHeading: "Upcoming events",
+    socialHeading: "Follow updates",
     days: "Days",
     hours: "Hours",
     minutes: "Minutes",

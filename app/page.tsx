@@ -3,6 +3,7 @@ import { adminSignOut } from "@/app/actions/admin-auth";
 import { AuthErrorBanner } from "@/components/AuthErrorBanner";
 import { Countdown } from "@/components/Countdown";
 import { EventCard } from "@/components/EventCard";
+import { SocialIcon } from "@/components/SocialIcon";
 import { eventsContent } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { getSiteMode } from "@/lib/admin-auth";
@@ -82,21 +83,46 @@ export default async function HomePage({
           />
         </section>
 
-        <section className="space-y-2 border-t border-[var(--color-border)] pt-6">
-          <p className="text-[14px] font-semibold text-[var(--color-text)]">
+        <section className="space-y-4 border-t border-[var(--color-border)] pt-6">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+            {siteContent.waiting.eventsPreviewHeading}
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {eventsContent.items.map((event) => (
+              <div
+                key={event.slug}
+                className="rounded-[6px] border border-[var(--color-border)] p-4"
+              >
+                <p className="text-[16px] font-semibold text-[var(--color-text)]">
+                  {event.name}
+                </p>
+                <p className="mt-1 text-[14px] text-[var(--color-muted)]">
+                  {event.summary}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-3 border-t border-[var(--color-border)] pt-6">
+          <h2 className="text-[16px] font-semibold text-[var(--color-text)]">
             {siteContent.waiting.socialHeading}
-          </p>
+          </h2>
           {activeSocials.length > 0 ? (
-            <ul className="flex flex-wrap gap-4 text-[14px]">
+            <ul className="flex flex-wrap gap-3 text-[14px]">
               {activeSocials.map((item) => (
                 <li key={item.label}>
                   <a
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[var(--color-accent)] underline-offset-4 hover:underline"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] px-4 py-2 font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
                   >
-                    {item.label}
+                    <SocialIcon platform={item.platform} />
+                    <span>{item.label}</span>
+                    <span className="font-normal text-[var(--color-muted)]">
+                      ({item.handleText})
+                    </span>
                   </a>
                 </li>
               ))}
