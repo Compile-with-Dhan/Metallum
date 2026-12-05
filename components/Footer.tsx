@@ -10,12 +10,23 @@ export function Footer() {
   return (
     <footer className="border-t border-[var(--color-border)] bg-[var(--color-bg)]">
       <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 py-8 md:flex-row md:items-start md:justify-between">
-        <div className="space-y-1">
+        <div className="max-w-[440px] space-y-2">
           <p className="text-[16px] font-semibold text-[var(--color-text)]">
-            {siteContent.eventName}
+            {siteContent.edition}
           </p>
           <p className="text-[14px] text-[var(--color-muted)]">
-            {siteContent.organiser} · {siteContent.college}
+            {siteContent.shortIntro}
+          </p>
+          <p className="text-[14px] text-[var(--color-muted)]">
+            {siteContent.venue}{" "}
+            <a
+              href={siteContent.venueMapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--color-accent)] underline-offset-4 hover:underline"
+            >
+              ({siteContent.labels.openMap})
+            </a>
           </p>
         </div>
 

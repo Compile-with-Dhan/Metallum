@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --color-bg: #fafaf9;
@@ -8,6 +9,16 @@
   --color-border: #e7e5e4;
   --color-accent: #b45309;
   --color-accent-text: #ffffff;
+}
+
+html.dark {
+  --color-bg: #1c1917;
+  --color-surface: #292524;
+  --color-text: #fafaf9;
+  --color-muted: #a8a29e;
+  --color-border: #44403c;
+  --color-accent: #f59e0b;
+  --color-accent-text: #1c1917;
 }
 
 @theme inline {

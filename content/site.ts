@@ -38,6 +38,7 @@ export interface SiteConfig {
   startDateIso: string;
   dateRangeDisplay: string;
   venue: string;
+  venueMapUrl: string;
   contactEmail: string;
   contactPhone: string;
   navItems: NavItem[];
@@ -52,7 +53,10 @@ export interface SiteConfig {
     adminSignOut: string;
     dates: string;
     venue: string;
+    openMap: string;
     eventsCount: string;
+    toggleLightMode: string;
+    toggleDarkMode: string;
     contactHeading: string;
     emailPrefix: string;
     phonePrefix: string;
@@ -170,16 +174,18 @@ export interface SiteConfig {
 
 export const siteContent: SiteConfig = {
   eventName: "Metallum",
-  edition: "TBA",
-  tagline: "TBA",
+  edition: "Metallum 8.0",
+  tagline: "Annual Technical Fest of Metallurgy and Materials Engineering",
   shortIntro:
-    "Official website for Metallum. Event schedules, registrations, and campus accommodation details will be published here.",
-  organiser: "TBA",
-  college: "TBA",
+    "The Annual Technical Fest of the Department of Metallurgy and Materials Engineering, IIEST Shibpur, where innovation meets industry, culture, and competition.",
+  organiser: "Department of Metallurgy and Materials Engineering",
+  college: "IIEST Shibpur",
   heroImage: "/images/hero-bg.svg",
   startDateIso: "2027-01-01T00:00:00+05:30",
   dateRangeDisplay: "1 January 2027",
-  venue: "TBA",
+  venue: "IIEST Shibpur",
+  venueMapUrl:
+    "https://www.google.com/maps/search/?api=1&query=Indian+Institute+of+Engineering+Science+and+Technology+Shibpur",
   contactEmail: "TBA",
   contactPhone: "TBA",
   navItems: [
@@ -232,7 +238,10 @@ export const siteContent: SiteConfig = {
     adminSignOut: "Admin sign out",
     dates: "Dates",
     venue: "Venue",
+    openMap: "Open in Google Maps",
     eventsCount: "Events",
+    toggleLightMode: "Switch to light mode",
+    toggleDarkMode: "Switch to dark mode",
     contactHeading: "Contact",
     emailPrefix: "Email",
     phonePrefix: "Phone",
@@ -287,11 +296,18 @@ export const siteContent: SiteConfig = {
   },
   about: {
     heading: "About",
-    intro: "Details about Metallum, the organising body, and the host college.",
+    intro: "Details about Metallum 8.0, the organising department, and IIEST Shibpur.",
     sections: [
-      { label: "About the event", value: "TBA" },
-      { label: "Organising society / department", value: "TBA" },
-      { label: "College", value: "TBA" },
+      {
+        label: "About the event",
+        value:
+          "The Annual Technical Fest of the Department of Metallurgy and Materials Engineering, IIEST Shibpur, where innovation meets industry, culture, and competition.",
+      },
+      {
+        label: "Organising department",
+        value: "Department of Metallurgy and Materials Engineering",
+      },
+      { label: "College", value: "IIEST Shibpur" },
       { label: "Past editions", value: "TBA" },
     ],
     faqHeading: "Frequently asked questions",

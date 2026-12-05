@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -9,11 +10,13 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:30
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: siteContent.eventName,
-    template: `%s | ${siteContent.eventName}`,
+    default: siteContent.edition,
+    template: `%s | ${siteContent.edition}`,
   },
-  description: `${siteContent.eventName} — ${siteContent.college}`,
+  description: `${siteContent.edition} — ${siteContent.organiser}, ${siteContent.college}`,
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('metallum-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -21,8 +24,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col bg-[var(--color-bg)] font-sans text-[var(--color-text)] antialiased">
+        <Script id="metallum-theme-init" strategy="beforeInteractive">
+          {THEME_INIT_SCRIPT}
+        </Script>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[6px] focus:bg-[var(--color-accent)] focus:px-4 focus:py-2 focus:text-[14px] focus:font-semibold focus:text-[var(--color-accent-text)]"

@@ -8,6 +8,7 @@ import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { AuthControls } from "./AuthControls";
 import { DesktopNav } from "./DesktopNav";
 import { MobileNav } from "./MobileNav";
+import { ThemeToggle } from "./ThemeToggle";
 
 export async function Header() {
   const siteMode = getSiteMode();
@@ -35,53 +36,65 @@ export async function Header() {
 
         {showFullNav ? <DesktopNav navItems={siteContent.navItems} /> : null}
 
-        <div className="hidden items-center gap-2 md:flex">
-          {showFullNav ? (
-            <AuthControls
-              userEmail={authUser?.email ?? (authUser ? siteContent.labels.profile : null)}
-              isConfigured={supabaseConfigured}
-              signInLabel={siteContent.labels.signIn}
-              signOutLabel={siteContent.labels.signOut}
-              profileLabel={siteContent.labels.profile}
-              unavailableLabel={siteContent.auth.notConfigured}
-            />
-          ) : null}
+        <div className="flex items-center gap-2">
+          <ThemeToggle
+            lightLabel={siteContent.labels.toggleLightMode}
+            darkLabel={siteContent.labels.toggleDarkMode}
+          />
 
-          {isAdmin ? (
-            <form action={adminSignOut}>
-              <button
-                type="submit"
-                className="rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+          <div className="hidden items-center gap-2 md:flex">
+            {showFullNav ? (
+              <AuthControls
+                userEmail={
+                  authUser?.email ??
+                  (authUser ? siteContent.labels.profile : null)
+                }
+                isConfigured={supabaseConfigured}
+                signInLabel={siteContent.labels.signIn}
+                signOutLabel={siteContent.labels.signOut}
+                profileLabel={siteContent.labels.profile}
+                unavailableLabel={siteContent.auth.notConfigured}
+              />
+            ) : null}
+
+            {isAdmin ? (
+              <form action={adminSignOut}>
+                <button
+                  type="submit"
+                  className="min-h-11 rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+                >
+                  {siteContent.labels.adminSignOut}
+                </button>
+              </form>
+            ) : (
+              <Link
+                href="/admin-login"
+                className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
               >
-                {siteContent.labels.adminSignOut}
-              </button>
-            </form>
-          ) : (
-            <Link
-              href="/admin-login"
-              className="rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
-            >
-              {siteContent.labels.adminLogin}
-            </Link>
-          )}
-        </div>
+                {siteContent.labels.adminLogin}
+              </Link>
+            )}
+          </div>
 
-        <MobileNav
-          navItems={siteContent.navItems}
-          showFullNav={showFullNav}
-          isAdmin={isAdmin}
-          userEmail={authUser?.email ?? (authUser ? siteContent.labels.profile : null)}
-          supabaseConfigured={supabaseConfigured}
-          signInLabel={siteContent.labels.signIn}
-          signOutLabel={siteContent.labels.signOut}
-          profileLabel={siteContent.labels.profile}
-          authUnavailableLabel={siteContent.auth.notConfigured}
-          adminLoginLabel={siteContent.labels.adminLogin}
-          adminSignOutLabel={siteContent.labels.adminSignOut}
-          openMenuLabel={siteContent.labels.openMenu}
-          closeMenuLabel={siteContent.labels.closeMenu}
-          adminSignOutAction={adminSignOut}
-        />
+          <MobileNav
+            navItems={siteContent.navItems}
+            showFullNav={showFullNav}
+            isAdmin={isAdmin}
+            userEmail={
+              authUser?.email ?? (authUser ? siteContent.labels.profile : null)
+            }
+            supabaseConfigured={supabaseConfigured}
+            signInLabel={siteContent.labels.signIn}
+            signOutLabel={siteContent.labels.signOut}
+            profileLabel={siteContent.labels.profile}
+            authUnavailableLabel={siteContent.auth.notConfigured}
+            adminLoginLabel={siteContent.labels.adminLogin}
+            adminSignOutLabel={siteContent.labels.adminSignOut}
+            openMenuLabel={siteContent.labels.openMenu}
+            closeMenuLabel={siteContent.labels.closeMenu}
+            adminSignOutAction={adminSignOut}
+          />
+        </div>
       </div>
     </header>
   );

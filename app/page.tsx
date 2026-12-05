@@ -43,6 +43,14 @@ export default async function HomePage({
         <p className="mt-1 text-[14px] text-[var(--color-muted)]">
           {siteContent.venue}
         </p>
+        <a
+          href={siteContent.venueMapUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-block text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+        >
+          {siteContent.labels.openMap}
+        </a>
       </div>
       <div className="p-4">
         <p className="text-[14px] font-semibold text-[var(--color-text)]">
@@ -75,7 +83,7 @@ export default async function HomePage({
             unoptimized
             priority
             aria-hidden="true"
-            className="pointer-events-none select-none object-cover opacity-80"
+            className="pointer-events-none select-none object-cover opacity-80 dark:opacity-15"
           />
           <div className="relative z-10 max-w-[680px] space-y-4">
             <p className="inline-block rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1 text-[14px] font-semibold text-[var(--color-accent)]">
@@ -211,7 +219,7 @@ export default async function HomePage({
           unoptimized
           priority
           aria-hidden="true"
-          className="pointer-events-none select-none object-cover opacity-85"
+          className="pointer-events-none select-none object-cover opacity-85 dark:opacity-15"
         />
         <div className="relative z-10 max-w-[680px] space-y-4">
           <p className="border-l-2 border-[var(--color-accent)] pl-3 text-[14px] font-semibold text-[var(--color-accent)]">
