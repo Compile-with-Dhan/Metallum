@@ -6,6 +6,7 @@ export interface EventItem {
   description: string;
   image: string;
   imageAlt: string;
+  imageFit?: "cover" | "contain";
   rules: string[];
   dateTime: string;
   venue: string;
@@ -112,8 +113,9 @@ export const eventsContent = {
       category: "TBA",
       summary: "TBA",
       description: "TBA",
-      image: "/images/events/bgmi.svg",
-      imageAlt: "BGMI squad arena contour map artwork",
+      image: "/images/events/bgmi.webp",
+      imageAlt: "Metallum 2027 BGMI Tournament poster",
+      imageFit: "contain",
       rules: ["TBA"],
       dateTime: "TBA",
       venue: "TBA",

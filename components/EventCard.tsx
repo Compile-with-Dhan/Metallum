@@ -8,17 +8,30 @@ interface EventCardProps {
 }
 
 export function EventCard({ event, linkLabel }: EventCardProps) {
+  const isContain = event.imageFit === "contain";
+  const isSvg = event.image.endsWith(".svg");
+
   return (
     <article className="group flex flex-col justify-between overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] transition-[transform,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-[var(--color-text)]">
       <div>
-        <div className="overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div
+          className={
+            isContain
+              ? "relative aspect-[16/9] overflow-hidden border-b border-[var(--color-border)] bg-[#1C1917]"
+              : "relative aspect-[16/9] overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface)]"
+          }
+        >
           <Image
             src={event.image}
             alt={event.imageAlt}
-            width={640}
-            height={360}
-            unoptimized
-            className="aspect-[16/9] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            unoptimized={isSvg}
+            className={
+              isContain
+                ? "object-contain p-1 transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                : "object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+            }
           />
         </div>
 

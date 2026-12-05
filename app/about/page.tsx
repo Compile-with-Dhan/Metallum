@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CampusMap } from "@/components/CampusMap";
 import { siteContent } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -54,6 +55,8 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
+
+      <CampusMap />
     </div>
   );
 }

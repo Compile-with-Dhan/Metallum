@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { adminSignOut } from "@/app/actions/admin-auth";
 import { AuthErrorBanner } from "@/components/AuthErrorBanner";
+import { CampusMap } from "@/components/CampusMap";
 import { Countdown } from "@/components/Countdown";
 import { EventCard } from "@/components/EventCard";
 import { SocialIcon } from "@/components/SocialIcon";
@@ -80,10 +81,14 @@ export default async function HomePage({
             src={siteContent.heroImage}
             alt=""
             fill
-            unoptimized
+            sizes="(max-width: 1100px) 100vw, 1100px"
             priority
             aria-hidden="true"
-            className="pointer-events-none select-none object-cover opacity-80 dark:opacity-15"
+            className="pointer-events-none select-none object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[#FAFAF9]/80 dark:bg-[#1C1917]/82"
           />
           <div className="relative z-10 max-w-[680px] space-y-4">
             <p className="inline-block rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1 text-[14px] font-semibold text-[var(--color-accent)]">
@@ -125,14 +130,24 @@ export default async function HomePage({
                 key={event.slug}
                 className="group flex items-center gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-3 transition-[transform,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-[var(--color-text)]"
               >
-                <div className="shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)]">
+                <div
+                  className={
+                    event.imageFit === "contain"
+                      ? "relative h-[63px] w-[112px] shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[#1C1917]"
+                      : "relative h-[63px] w-[112px] shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]"
+                  }
+                >
                   <Image
                     src={event.image}
                     alt={event.imageAlt}
-                    width={112}
-                    height={63}
-                    unoptimized
-                    className="h-[63px] w-[112px] object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                    fill
+                    sizes="112px"
+                    unoptimized={event.image.endsWith(".svg")}
+                    className={
+                      event.imageFit === "contain"
+                        ? "object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                        : "object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                    }
                   />
                 </div>
                 <div className="min-w-0">
@@ -177,6 +192,8 @@ export default async function HomePage({
             </p>
           )}
         </section>
+
+        <CampusMap />
       </div>
     );
   }
@@ -218,10 +235,14 @@ export default async function HomePage({
           src={siteContent.heroImage}
           alt=""
           fill
-          unoptimized
+          sizes="(max-width: 1100px) 100vw, 1100px"
           priority
           aria-hidden="true"
-          className="pointer-events-none select-none object-cover opacity-85 dark:opacity-15"
+          className="pointer-events-none select-none object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[#FAFAF9]/80 dark:bg-[#1C1917]/82"
         />
         <div className="relative z-10 max-w-[680px] space-y-4">
           <p className="border-l-2 border-[var(--color-accent)] pl-3 text-[14px] font-semibold text-[var(--color-accent)]">
@@ -344,6 +365,8 @@ export default async function HomePage({
           {siteContent.home.sponsorsLinkLabel}
         </Link>
       </section>
+
+      <CampusMap />
     </div>
   );
 }

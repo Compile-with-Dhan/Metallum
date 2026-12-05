@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AccommodationForm } from "@/components/AccommodationForm";
+import { CampusMap } from "@/components/CampusMap";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { siteContent } from "@/content/site";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -122,6 +123,8 @@ export default async function AccommodationPage() {
           />
         )}
       </section>
+
+      <CampusMap />
     </div>
   );
 }

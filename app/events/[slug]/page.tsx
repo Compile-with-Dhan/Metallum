@@ -107,15 +107,27 @@ export default async function EventDetailPage({
         <p className="text-[16px] text-[var(--color-muted)]">{event.summary}</p>
       </header>
 
-      <div className="overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]">
+      <div
+        className={
+          event.imageFit === "contain"
+            ? "relative mx-auto aspect-[3/4] w-full max-w-[420px] overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[#1C1917]"
+            : "relative aspect-[16/9] w-full overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]"
+        }
+      >
         <Image
           src={event.image}
           alt={event.imageAlt}
-          width={640}
-          height={360}
-          unoptimized
+          fill
+          sizes={
+            event.imageFit === "contain"
+              ? "(max-width: 780px) 100vw, 420px"
+              : "(max-width: 1100px) 100vw, 1100px"
+          }
+          unoptimized={event.image.endsWith(".svg")}
           priority
-          className="aspect-[16/9] w-full object-cover"
+          className={
+            event.imageFit === "contain" ? "object-contain" : "object-cover"
+          }
         />
       </div>
 

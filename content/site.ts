@@ -39,6 +39,7 @@ export interface SiteConfig {
   dateRangeDisplay: string;
   venue: string;
   venueMapUrl: string;
+  venueMapEmbedUrl: string;
   contactEmail: string;
   contactPhone: string;
   navItems: NavItem[];
@@ -54,6 +55,8 @@ export interface SiteConfig {
     dates: string;
     venue: string;
     openMap: string;
+    mapHeading: string;
+    mapTitle: string;
     eventsCount: string;
     toggleLightMode: string;
     toggleDarkMode: string;
@@ -180,12 +183,14 @@ export const siteContent: SiteConfig = {
     "The Annual Technical Fest of the Department of Metallurgy and Materials Engineering, IIEST Shibpur, where innovation meets industry, culture, and competition.",
   organiser: "Department of Metallurgy and Materials Engineering",
   college: "IIEST Shibpur",
-  heroImage: "/images/hero-bg.svg",
+  heroImage: "/images/hero-bg.webp",
   startDateIso: "2027-01-01T00:00:00+05:30",
   dateRangeDisplay: "1 January 2027",
   venue: "IIEST Shibpur",
   venueMapUrl:
     "https://www.google.com/maps/search/?api=1&query=Indian+Institute+of+Engineering+Science+and+Technology+Shibpur",
+  venueMapEmbedUrl:
+    "https://maps.google.com/maps?q=IIEST%20Shibpur,%20Howrah&t=&z=15&ie=UTF8&iwloc=&output=embed",
   contactEmail: "TBA",
   contactPhone: "TBA",
   navItems: [
@@ -239,6 +244,8 @@ export const siteContent: SiteConfig = {
     dates: "Dates",
     venue: "Venue",
     openMap: "Open in Google Maps",
+    mapHeading: "Campus map",
+    mapTitle: "Map of IIEST Shibpur",
     eventsCount: "Events",
     toggleLightMode: "Switch to light mode",
     toggleDarkMode: "Switch to dark mode",
