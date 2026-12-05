@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { adminSignOut } from "@/app/actions/admin-auth";
 import { AuthErrorBanner } from "@/components/AuthErrorBanner";
@@ -25,6 +26,35 @@ export default async function HomePage({
     (item) => item.href.trim().length > 0
   );
 
+  const infoStrip = (
+    <section className="grid divide-y divide-[var(--color-border)] rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="p-4">
+        <p className="text-[14px] font-semibold text-[var(--color-text)]">
+          {siteContent.labels.dates}
+        </p>
+        <p className="mt-1 text-[14px] text-[var(--color-muted)]">
+          {siteContent.dateRangeDisplay}
+        </p>
+      </div>
+      <div className="p-4">
+        <p className="text-[14px] font-semibold text-[var(--color-text)]">
+          {siteContent.labels.venue}
+        </p>
+        <p className="mt-1 text-[14px] text-[var(--color-muted)]">
+          {siteContent.venue}
+        </p>
+      </div>
+      <div className="p-4">
+        <p className="text-[14px] font-semibold text-[var(--color-text)]">
+          {siteContent.labels.eventsCount}
+        </p>
+        <p className="mt-1 text-[14px] text-[var(--color-muted)]">
+          {eventsContent.items.length}
+        </p>
+      </div>
+    </section>
+  );
+
   if (isComingSoonPublic) {
     return (
       <div className="space-y-10 md:space-y-16">
@@ -37,36 +67,30 @@ export default async function HomePage({
           />
         ) : null}
 
-        <section className="space-y-4">
-          <p className="inline-block rounded-[6px] border border-[var(--color-border)] px-3 py-1 text-[14px] font-semibold text-[var(--color-accent)]">
-            {siteContent.waiting.statusBadge}
-          </p>
-          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-[var(--color-text)] md:text-[40px]">
-            {siteContent.eventName}
-          </h1>
-          <p className="max-w-[65ch] text-[16px] text-[var(--color-muted)]">
-            {siteContent.shortIntro}
-          </p>
+        <section className="relative overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10">
+          <Image
+            src={siteContent.heroImage}
+            alt=""
+            fill
+            unoptimized
+            priority
+            aria-hidden="true"
+            className="pointer-events-none select-none object-cover opacity-80"
+          />
+          <div className="relative z-10 max-w-[680px] space-y-4">
+            <p className="inline-block rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1 text-[14px] font-semibold text-[var(--color-accent)]">
+              {siteContent.waiting.statusBadge}
+            </p>
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-[var(--color-text)] md:text-[40px]">
+              {siteContent.eventName}
+            </h1>
+            <p className="max-w-[60ch] text-[16px] text-[var(--color-muted)]">
+              {siteContent.shortIntro}
+            </p>
+          </div>
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-[6px] border border-[var(--color-border)] p-4">
-            <p className="text-[14px] font-semibold text-[var(--color-text)]">
-              {siteContent.labels.dates}
-            </p>
-            <p className="mt-1 text-[14px] text-[var(--color-muted)]">
-              {siteContent.dateRangeDisplay}
-            </p>
-          </div>
-          <div className="rounded-[6px] border border-[var(--color-border)] p-4">
-            <p className="text-[14px] font-semibold text-[var(--color-text)]">
-              {siteContent.labels.venue}
-            </p>
-            <p className="mt-1 text-[14px] text-[var(--color-muted)]">
-              {siteContent.venue}
-            </p>
-          </div>
-        </section>
+        {infoStrip}
 
         <section>
           <Countdown
@@ -87,18 +111,28 @@ export default async function HomePage({
           <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
             {siteContent.waiting.eventsPreviewHeading}
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             {eventsContent.items.map((event) => (
               <div
                 key={event.slug}
-                className="rounded-[6px] border border-[var(--color-border)] p-4"
+                className="flex items-center gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-3"
               >
-                <p className="text-[16px] font-semibold text-[var(--color-text)]">
-                  {event.name}
-                </p>
-                <p className="mt-1 text-[14px] text-[var(--color-muted)]">
-                  {event.summary}
-                </p>
+                <Image
+                  src={event.image}
+                  alt={event.imageAlt}
+                  width={112}
+                  height={63}
+                  unoptimized
+                  className="h-[63px] w-[112px] shrink-0 rounded-[6px] border border-[var(--color-border)] object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="text-[16px] font-semibold text-[var(--color-text)]">
+                    {event.name}
+                  </p>
+                  <p className="mt-0.5 text-[14px] text-[var(--color-muted)]">
+                    {event.summary}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -116,7 +150,7 @@ export default async function HomePage({
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] px-4 py-2 font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
                   >
                     <SocialIcon platform={item.platform} />
                     <span>{item.label}</span>
@@ -149,7 +183,7 @@ export default async function HomePage({
       ) : null}
 
       {siteMode === "coming-soon" && isAdmin ? (
-        <aside className="flex flex-col justify-between gap-4 rounded-[6px] border border-[var(--color-border)] p-4 sm:flex-row sm:items-center">
+        <aside className="flex flex-col justify-between gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:flex-row sm:items-center">
           <div className="space-y-1">
             <p className="text-[14px] font-semibold text-[var(--color-accent)]">
               {siteContent.home.bannerTitle}
@@ -161,7 +195,7 @@ export default async function HomePage({
           <form action={adminSignOut}>
             <button
               type="submit"
-              className="rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+              className="min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
             >
               {siteContent.labels.adminSignOut}
             </button>
@@ -169,35 +203,44 @@ export default async function HomePage({
         </aside>
       ) : null}
 
-      <section className="space-y-4">
-        <p className="text-[14px] font-semibold text-[var(--color-accent)]">
-          {siteContent.edition}
-        </p>
-        <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-[var(--color-text)] md:text-[40px]">
-          {siteContent.eventName}
-        </h1>
-        <p className="max-w-[65ch] text-[16px] text-[var(--color-muted)]">
-          {siteContent.shortIntro}
-        </p>
-        <div className="grid gap-4 pt-2 sm:grid-cols-2">
-          <div className="rounded-[6px] border border-[var(--color-border)] p-4">
-            <p className="text-[14px] font-semibold text-[var(--color-text)]">
-              {siteContent.labels.dates}
-            </p>
-            <p className="mt-1 text-[14px] text-[var(--color-muted)]">
-              {siteContent.dateRangeDisplay}
-            </p>
-          </div>
-          <div className="rounded-[6px] border border-[var(--color-border)] p-4">
-            <p className="text-[14px] font-semibold text-[var(--color-text)]">
-              {siteContent.labels.venue}
-            </p>
-            <p className="mt-1 text-[14px] text-[var(--color-muted)]">
-              {siteContent.venue}
-            </p>
+      <section className="relative overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10">
+        <Image
+          src={siteContent.heroImage}
+          alt=""
+          fill
+          unoptimized
+          priority
+          aria-hidden="true"
+          className="pointer-events-none select-none object-cover opacity-85"
+        />
+        <div className="relative z-10 max-w-[680px] space-y-4">
+          <p className="border-l-2 border-[var(--color-accent)] pl-3 text-[14px] font-semibold text-[var(--color-accent)]">
+            {siteContent.edition}
+          </p>
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-[var(--color-text)] md:text-[40px]">
+            {siteContent.eventName}
+          </h1>
+          <p className="max-w-[60ch] text-[16px] text-[var(--color-muted)]">
+            {siteContent.shortIntro}
+          </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link
+              href="/events"
+              className="inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
+            >
+              {siteContent.home.viewAllEventsLabel}
+            </Link>
+            <Link
+              href="/accommodation"
+              className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+            >
+              {siteContent.home.accommodationHeading}
+            </Link>
           </div>
         </div>
       </section>
+
+      {infoStrip}
 
       <section>
         <Countdown
@@ -244,7 +287,7 @@ export default async function HomePage({
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] p-5">
+        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
           <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
             {siteContent.home.aboutHeading}
           </h2>
@@ -259,7 +302,7 @@ export default async function HomePage({
           </Link>
         </div>
 
-        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] p-5">
+        <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
           <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
             {siteContent.home.accommodationHeading}
           </h2>

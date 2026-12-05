@@ -34,6 +34,7 @@ export interface SiteConfig {
   shortIntro: string;
   organiser: string;
   college: string;
+  heroImage: string;
   startDateIso: string;
   dateRangeDisplay: string;
   venue: string;
@@ -51,6 +52,7 @@ export interface SiteConfig {
     adminSignOut: string;
     dates: string;
     venue: string;
+    eventsCount: string;
     contactHeading: string;
     emailPrefix: string;
     phonePrefix: string;
@@ -172,8 +174,9 @@ export const siteContent: SiteConfig = {
     "Official website for Metallum. Event schedules, registrations, and campus accommodation details will be published here.",
   organiser: "TBA",
   college: "TBA",
-  startDateIso: "",
-  dateRangeDisplay: "TBA",
+  heroImage: "/images/hero-bg.svg",
+  startDateIso: "2027-01-01T00:00:00+05:30",
+  dateRangeDisplay: "1 January 2027",
   venue: "TBA",
   contactEmail: "TBA",
   contactPhone: "TBA",
@@ -209,6 +212,7 @@ export const siteContent: SiteConfig = {
     adminSignOut: "Admin sign out",
     dates: "Dates",
     venue: "Venue",
+    eventsCount: "Events",
     contactHeading: "Contact",
     emailPrefix: "Email",
     phonePrefix: "Phone",

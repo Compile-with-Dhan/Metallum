@@ -6,6 +6,7 @@ import { isAdminAuthenticated } from "@/lib/admin-session";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { AuthControls } from "./AuthControls";
+import { DesktopNav } from "./DesktopNav";
 import { MobileNav } from "./MobileNav";
 
 export async function Header() {
@@ -32,22 +33,7 @@ export async function Header() {
           ) : null}
         </div>
 
-        {showFullNav ? (
-          <nav
-            aria-label="Primary navigation"
-            className="hidden items-center gap-6 md:flex"
-          >
-            {siteContent.navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-[14px] font-normal text-[var(--color-muted)] hover:text-[var(--color-text)]"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
+        {showFullNav ? <DesktopNav navItems={siteContent.navItems} /> : null}
 
         <div className="hidden items-center gap-2 md:flex">
           {showFullNav ? (

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#F5F5F4"/>
+  <g stroke="#D6D3D1" stroke-width="1.5">
+    <path d="M80 290 C170 210 260 260 360 190 C440 135 510 175 580 100"/>
+    <path d="M60 240 C150 170 250 215 340 150 C425 90 500 130 570 65"/>
+    <path d="M110 320 C210 255 290 295 390 230 C470 175 530 215 600 155"/>
+    <circle cx="320" cy="180" r="96" stroke-dasharray="6 6" stroke="#1C1917"/>
+    <circle cx="320" cy="180" r="52" stroke="#B45309"/>
+  </g>
+  <line x1="320" y1="68" x2="320" y2="292" stroke="#1C1917" stroke-width="1" stroke-opacity="0.25"/>
+  <line x1="208" y1="180" x2="432" y2="180" stroke="#1C1917" stroke-width="1" stroke-opacity="0.25"/>
+  <circle cx="320" cy="180" r="7" fill="#B45309"/>
+  <rect x="284" y="132" width="72" height="22" rx="4" fill="#1C1917"/>
+  <text x="320" y="147" text-anchor="middle" fill="#FAFAF9" font-family="system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="1">ZONE 04</text>
+  <text x="32" y="42" fill="#57534E" font-family="system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">SQUAD ARENA · 04</text>
+</svg>

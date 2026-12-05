@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventRegistrationForm } from "@/components/EventRegistrationForm";
@@ -100,6 +101,18 @@ export default async function EventDetailPage({
         </h1>
         <p className="text-[16px] text-[var(--color-muted)]">{event.summary}</p>
       </header>
+
+      <div className="overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]">
+        <Image
+          src={event.image}
+          alt={event.imageAlt}
+          width={640}
+          height={360}
+          unoptimized
+          priority
+          className="aspect-[16/9] w-full object-cover"
+        />
+      </div>
 
       <section className="grid gap-4 sm:grid-cols-2">
         {metadataRows.map((row) => (

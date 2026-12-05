@@ -4,6 +4,8 @@ export interface EventItem {
   category: string;
   summary: string;
   description: string;
+  image: string;
+  imageAlt: string;
   rules: string[];
   dateTime: string;
   venue: string;
@@ -51,6 +53,8 @@ export const eventsContent = {
       category: "TBA",
       summary: "TBA",
       description: "TBA",
+      image: "/images/events/metalloscope.svg",
+      imageAlt: "Metalloscope microstructure reticle artwork",
       rules: ["TBA"],
       dateTime: "TBA",
       venue: "TBA",
@@ -67,6 +71,8 @@ export const eventsContent = {
       category: "TBA",
       summary: "TBA",
       description: "TBA",
+      image: "/images/events/dr-a-k-seal-memorial-quiz.svg",
+      imageAlt: "Dr. A. K. Seal Memorial Quiz emblem artwork",
       rules: ["TBA"],
       dateTime: "TBA",
       venue: "TBA",
@@ -83,6 +89,8 @@ export const eventsContent = {
       category: "TBA",
       summary: "TBA",
       description: "TBA",
+      image: "/images/events/valorant.svg",
+      imageAlt: "VALORANT tactical arena geometric artwork",
       rules: ["TBA"],
       dateTime: "TBA",
       venue: "TBA",
@@ -99,6 +107,8 @@ export const eventsContent = {
       category: "TBA",
       summary: "TBA",
       description: "TBA",
+      image: "/images/events/bgmi.svg",
+      imageAlt: "BGMI squad arena contour map artwork",
       rules: ["TBA"],
       dateTime: "TBA",
       venue: "TBA",
