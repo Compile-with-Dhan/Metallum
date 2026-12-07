@@ -5,6 +5,7 @@ import { AuthErrorBanner } from "@/components/AuthErrorBanner";
 import { Countdown } from "@/components/Countdown";
 import { CrystalCube3D } from "@/components/CrystalCube3D";
 import { EventCard } from "@/components/EventCard";
+import { SceneDebugLabel } from "@/components/SceneDebugLabel";
 import { SocialIcon } from "@/components/SocialIcon";
 import { TiltCard } from "@/components/TiltCard";
 import { eventsContent } from "@/content/events";
@@ -92,7 +93,11 @@ export default async function HomePage({
           />
         ) : null}
 
-        <section className="card-3d relative overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10">
+        <section
+          id="home"
+          data-scene="home"
+          className="card-3d relative overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10"
+        >
           <Image
             src={siteContent.heroImage}
             alt=""
@@ -310,6 +315,7 @@ export default async function HomePage({
             </p>
           )}
         </section>
+        <SceneDebugLabel />
       </div>
     );
   }
@@ -346,7 +352,11 @@ export default async function HomePage({
         </aside>
       ) : null}
 
-      <section className="card-3d relative overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10">
+      <section
+        id="home"
+        data-scene="home"
+        className="card-3d relative overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10"
+      >
         <Image
           src={siteContent.heroImage}
           alt=""
@@ -407,7 +417,11 @@ export default async function HomePage({
         />
       </section>
 
-      <section className="space-y-5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+      <section
+        id="events"
+        data-scene="events"
+        className="space-y-5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6"
+      >
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border)] pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
@@ -559,57 +573,61 @@ export default async function HomePage({
       </section>
 
       <section className="grid gap-5 sm:grid-cols-2">
-        <TiltCard>
-          <div className="card-3d flex h-full flex-col justify-between space-y-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-5">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-                  {siteContent.home.aboutHeading}
-                </h2>
-                <span aria-hidden="true" className="section-index">
-                  05
-                </span>
+        <div id="about" data-scene="about" className="h-full">
+          <TiltCard>
+            <div className="card-3d flex h-full flex-col justify-between space-y-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-5">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+                    {siteContent.home.aboutHeading}
+                  </h2>
+                  <span aria-hidden="true" className="section-index">
+                    05
+                  </span>
+                </div>
+                <p className="text-[14px] text-[var(--color-muted)]">
+                  {siteContent.organiser} · {siteContent.college}
+                </p>
               </div>
-              <p className="text-[14px] text-[var(--color-muted)]">
-                {siteContent.organiser} · {siteContent.college}
-              </p>
+              <div>
+                <Link
+                  href="/about"
+                  className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent)]"
+                >
+                  {siteContent.home.aboutLinkLabel} →
+                </Link>
+              </div>
             </div>
-            <div>
-              <Link
-                href="/about"
-                className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent)]"
-              >
-                {siteContent.home.aboutLinkLabel} →
-              </Link>
-            </div>
-          </div>
-        </TiltCard>
+          </TiltCard>
+        </div>
 
-        <TiltCard>
-          <div className="card-3d flex h-full flex-col justify-between space-y-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-5">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-                  {siteContent.home.accommodationHeading}
-                </h2>
-                <span aria-hidden="true" className="section-index">
-                  06
-                </span>
+        <div id="stay" data-scene="stay" className="h-full">
+          <TiltCard>
+            <div className="card-3d flex h-full flex-col justify-between space-y-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-5">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+                    {siteContent.home.accommodationHeading}
+                  </h2>
+                  <span aria-hidden="true" className="section-index">
+                    06
+                  </span>
+                </div>
+                <p className="text-[14px] text-[var(--color-muted)]">
+                  {siteContent.home.accommodationSummary}
+                </p>
               </div>
-              <p className="text-[14px] text-[var(--color-muted)]">
-                {siteContent.home.accommodationSummary}
-              </p>
+              <div>
+                <Link
+                  href="/accommodation"
+                  className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent)]"
+                >
+                  {siteContent.home.accommodationLinkLabel} →
+                </Link>
+              </div>
             </div>
-            <div>
-              <Link
-                href="/accommodation"
-                className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent)]"
-              >
-                {siteContent.home.accommodationLinkLabel} →
-              </Link>
-            </div>
-          </div>
-        </TiltCard>
+          </TiltCard>
+        </div>
       </section>
 
       <section className="card-3d flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
@@ -634,7 +652,11 @@ export default async function HomePage({
         </Link>
       </section>
 
-      <section className="card-3d flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+      <section
+        id="sponsors"
+        data-scene="sponsors"
+        className="card-3d flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6"
+      >
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="section-index">
@@ -655,6 +677,7 @@ export default async function HomePage({
           {siteContent.home.sponsorsLinkLabel} →
         </Link>
       </section>
+      <SceneDebugLabel />
     </div>
   );
 }

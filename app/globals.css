@@ -2,35 +2,41 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --color-bg: #fafaf9;
-  --color-surface: #f5f5f4;
-  --color-text: #1c1917;
-  --color-muted: #57534e;
-  --color-border: #e7e5e4;
-  --color-depth: #d6d3d1;
-  --color-accent: #b45309;
-  --color-accent-text: #ffffff;
+  --color-bg: #0b0d10;
+  --color-surface: #14181d;
+  --color-text: #e8e6e1;
+  --color-muted: #98a1ad;
+  --color-border: #262c33;
+  --color-depth: #050608;
+  --color-accent: #ff6a1a;
+  --color-accent-text: #0b0d10;
 }
 
 html.dark {
-  --color-bg: #1c1917;
-  --color-surface: #292524;
-  --color-text: #fafaf9;
-  --color-muted: #a8a29e;
-  --color-border: #44403c;
-  --color-depth: #0c0a09;
-  --color-accent: #f59e0b;
-  --color-accent-text: #1c1917;
+  --color-bg: #0b0d10;
+  --color-surface: #14181d;
+  --color-text: #e8e6e1;
+  --color-muted: #98a1ad;
+  --color-border: #262c33;
+  --color-depth: #050608;
+  --color-accent: #ff6a1a;
+  --color-accent-text: #0b0d10;
 }
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --color-bg: var(--color-bg);
-  --color-ink: var(--color-text);
+  --font-display: var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-background: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-border: var(--color-border);
+  --color-text: var(--color-text);
   --color-muted: var(--color-muted);
-  --color-line: var(--color-border);
   --color-accent: var(--color-accent);
   --color-accent-ink: var(--color-accent-text);
+  --color-bg: var(--color-bg);
+  --color-ink: var(--color-text);
+  --color-line: var(--color-border);
 }
 
 html {
@@ -40,16 +46,10 @@ html {
 
 body {
   background-color: var(--color-bg);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='%23e7e5e4' stroke-width='1' stroke-opacity='0.6'/%3E%3Cpath d='M45 0h3v3' fill='none' stroke='%23b45309' stroke-width='1' stroke-opacity='0.24'/%3E%3C/svg%3E");
-  background-size: 48px 48px;
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
-}
-
-html.dark body {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='%23292524' stroke-width='1' stroke-opacity='0.85'/%3E%3Cpath d='M45 0h3v3' fill='none' stroke='%23f59e0b' stroke-width='1' stroke-opacity='0.22'/%3E%3C/svg%3E");
 }
 
 ::selection {
