@@ -1,27 +1,71 @@
-export type SceneId =
-  | "home"
-  | "about"
-  | "events"
-  | "sponsors"
-  | "team"
-  | "stay";
+export type ShapeId =
+  | "wordmark"
+  | "lattice"
+  | "gear"
+  | "ingot"
+  | "ring"
+  | "cloud";
 
-export interface SceneDefinition {
-  index: number;
+export type PanelId = "about" | "events" | "sponsors" | "team" | "accommodation";
+
+export type SceneId = "home" | PanelId;
+
+export interface NavSceneItem {
+  number: string;
   id: SceneId;
   label: string;
-  anchor: `#${SceneId}`;
+  panel: PanelId | null;
+  shape: ShapeId;
+  href: string;
 }
 
-export const SCENES: readonly SceneDefinition[] = [
-  { index: 0, id: "home", label: "01 HOME", anchor: "#home" },
-  { index: 1, id: "about", label: "02 ABOUT", anchor: "#about" },
-  { index: 2, id: "events", label: "03 EVENTS", anchor: "#events" },
-  { index: 3, id: "sponsors", label: "04 SPONSORS", anchor: "#sponsors" },
-  { index: 4, id: "team", label: "05 TEAM", anchor: "#team" },
-  { index: 5, id: "stay", label: "06 STAY", anchor: "#stay" },
+export const NAV_SCENES: readonly NavSceneItem[] = [
+  {
+    number: "01",
+    id: "home",
+    label: "HOME",
+    panel: null,
+    shape: "wordmark",
+    href: "?panel=",
+  },
+  {
+    number: "02",
+    id: "about",
+    label: "ABOUT",
+    panel: "about",
+    shape: "lattice",
+    href: "?panel=about",
+  },
+  {
+    number: "03",
+    id: "events",
+    label: "EVENTS",
+    panel: "events",
+    shape: "gear",
+    href: "?panel=events",
+  },
+  {
+    number: "04",
+    id: "sponsors",
+    label: "SPONSORS",
+    panel: "sponsors",
+    shape: "ingot",
+    href: "?panel=sponsors",
+  },
+  {
+    number: "05",
+    id: "team",
+    label: "TEAM",
+    panel: "team",
+    shape: "ring",
+    href: "?panel=team",
+  },
+  {
+    number: "06",
+    id: "accommodation",
+    label: "ACCOMMODATION",
+    panel: "accommodation",
+    shape: "cloud",
+    href: "?panel=accommodation",
+  },
 ] as const;
-
-export function getSceneById(id: string | null | undefined): SceneDefinition | undefined {
-  return SCENES.find((scene) => scene.id === id);
-}

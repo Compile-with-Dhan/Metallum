@@ -2,22 +2,27 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { SHAPE_INDEX, useParticleStore } from "@/lib/particle-store";
 
 const STEEL_COLOR = new THREE.Color("#98A1AD");
 const EMBER_COLOR = new THREE.Color("#FF6A1A");
+const MORPH_DURATION_MS = 1200;
 
 const VERTEX_SHADER = `
   attribute vec3 aPosLattice;
   attribute vec3 aPosGear;
   attribute vec3 aPosIngot;
+  attribute vec3 aPosRing;
+  attribute vec3 aPosCloud;
   attribute vec3 aSeed;
 
   uniform float uTime;
   uniform float uPixelRatio;
   uniform float uPointSize;
-  uniform float uFromScene;
-  uniform float uToScene;
+  uniform float uFrom;
+  uniform float uTo;
   uniform float uMorph;
+  uniform float uOffsetX;
   uniform vec2 uPointer;
   uniform float uPointerActive;
   uniform float uRadius;
@@ -33,48 +38,37 @@ const VERTEX_SHADER = `
     return mat2(c, -s, s, c);
   }
 
-  vec3 getScenePosition(float sceneIdx, vec3 wordPos, vec3 seed) {
-    if (sceneIdx < 0.5) {
+  vec3 getShapePosition(float shapeIdx, vec3 wordPos, vec3 seed) {
+    if (shapeIdx < 0.5) {
       return wordPos;
     }
-    if (sceneIdx < 1.5) {
+    if (shapeIdx < 1.5) {
       vec3 p = aPosLattice;
       p.xz = rot2(uTime * 0.24) * p.xz;
       p.yz = rot2(0.32 + sin(uTime * 0.14) * 0.12) * p.yz;
       return p;
     }
-    if (sceneIdx < 2.5) {
+    if (shapeIdx < 2.5) {
       vec3 p = aPosGear;
       p.xy = rot2(-uTime * 0.18) * p.xy;
       p.xz = rot2(sin(uTime * 0.2) * 0.18) * p.xz;
       return p;
     }
-    if (sceneIdx < 3.5) {
+    if (shapeIdx < 3.5) {
       vec3 p = aPosIngot;
-      p.xz = rot2(sin(uTime * 0.18) * 0.16) * p.xz;
+      p.xz = rot2(sin(uTime * 0.18) * 0.18) * p.xz;
       return p;
     }
-    if (sceneIdx < 4.5) {
-      return wordPos * 0.92;
+    if (shapeIdx < 4.5) {
+      vec3 p = aPosRing;
+      p.xy = rot2(uTime * 0.16) * p.xy;
+      p.yz = rot2(0.45 + sin(uTime * 0.22) * 0.12) * p.yz;
+      return p;
     }
-    float angA = seed.y * 6.2831853 + uTime * 0.12;
-    float angB = seed.z * 3.1415926;
-    float rad = 1.2 + seed.x * 2.6;
-    return vec3(
-      cos(angA) * sin(angB) * rad * 1.45,
-      cos(angB) * rad * 0.9 + sin(uTime * 0.4 + seed.y * 6.28) * 0.18,
-      sin(angA) * sin(angB) * rad * 0.8
-    );
-  }
-
-  float getSceneAlphaMultiplier(float sceneIdx) {
-    if (sceneIdx > 3.5 && sceneIdx < 4.5) {
-      return 0.52;
-    }
-    if (sceneIdx > 4.5) {
-      return 0.68;
-    }
-    return 1.0;
+    vec3 p = aPosCloud;
+    p.xz = rot2(uTime * 0.12) * p.xz;
+    p.y += sin(uTime * 0.48 + seed.y * 6.2831853) * 0.14;
+    return p;
   }
 
   void main() {
@@ -82,12 +76,12 @@ const VERTEX_SHADER = `
     float phase = aSeed.y;
     float angle = aSeed.z;
 
-    float delay = phase * 0.42;
-    float localMorph = clamp((uMorph - delay) / (1.0 - 0.42), 0.0, 1.0);
+    float delay = phase * 0.35;
+    float localMorph = clamp((uMorph - delay) / (1.0 - 0.35), 0.0, 1.0);
     float eased = smoothstep(0.0, 1.0, localMorph);
 
-    vec3 fromPos = getScenePosition(uFromScene, position, aSeed);
-    vec3 toPos = getScenePosition(uToScene, position, aSeed);
+    vec3 fromPos = getShapePosition(uFrom, position, aSeed);
+    vec3 toPos = getShapePosition(uTo, position, aSeed);
     vec3 pos = mix(fromPos, toPos, eased);
 
     float arc = sin(eased * 3.14159265);
@@ -95,10 +89,11 @@ const VERTEX_SHADER = `
     pos.y += sin(angle * 6.2831853) * arc * 0.22;
     pos.z += (phase - 0.5) * arc * 0.55;
 
-    float driftAmp = (uFromScene > 3.5 && uFromScene < 4.5) ? 0.018 : 0.034;
-    pos.x += sin(uTime * 0.75 + phase * 6.2831853) * driftAmp;
-    pos.y += cos(uTime * 0.65 + angle * 6.2831853) * driftAmp;
+    pos.x += sin(uTime * 0.8 + phase * 6.2831853) * 0.036;
+    pos.y += cos(uTime * 0.7 + angle * 6.2831853) * 0.036;
     pos.z += sin(uTime * 0.55 + phase * 4.0) * 0.025;
+
+    pos.x += uOffsetX;
 
     vec2 toParticle = pos.xy - uPointer;
     float dist = length(toParticle);
@@ -111,16 +106,16 @@ const VERTEX_SHADER = `
     pos.xy += pushDir * (falloff * uPushStrength);
     pos.z += falloff * 0.28;
 
-    float sceneAlphaFrom = getSceneAlphaMultiplier(uFromScene);
-    float sceneAlphaTo = getSceneAlphaMultiplier(uToScene);
-    float baseAlpha = mix(0.35, 0.9, alphaSeed) * mix(sceneAlphaFrom, sceneAlphaTo, eased);
-
     vEmber = clamp(falloff * 1.15, 0.0, 1.0);
-    vAlpha = baseAlpha;
+    vAlpha = mix(0.35, 0.9, alphaSeed);
     vPhase = phase;
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-    gl_PointSize = clamp((uPointSize * (1.0 + vEmber * 0.45) * uPixelRatio) / max(-mvPosition.z, 0.5), 1.5, 14.0);
+    gl_PointSize = clamp(
+      (uPointSize * (1.0 + vEmber * 0.45) * uPixelRatio) / max(-mvPosition.z, 0.5),
+      1.5,
+      14.0
+    );
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -147,6 +142,10 @@ const FRAGMENT_SHADER = `
     gl_FragColor = vec4(color, alpha);
   }
 `;
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
 
 function shufflePoints(pts: Array<[number, number, number]>) {
   for (let i = pts.length - 1; i > 0; i -= 1) {
@@ -201,7 +200,7 @@ function sampleWordmarkPositions(
         const alpha = imageData[(y * canvasWidth + x) * 4 + 3];
         if (alpha > 120) {
           const nx = (x / canvasWidth - 0.5) * wordWidth;
-          const ny = (0.5 - pyNorm(y, canvasHeight)) * aspectHeight;
+          const ny = (0.5 - y / canvasHeight) * aspectHeight;
           const nz = (Math.random() - 0.5) * 0.14;
           sampled.push([nx, ny, nz]);
         }
@@ -211,10 +210,6 @@ function sampleWordmarkPositions(
 
   shufflePoints(sampled);
   return packPoints(sampled, count);
-}
-
-function pyNorm(y: number, h: number): number {
-  return y / h;
 }
 
 function sampleCrystalLatticePositions(
@@ -357,6 +352,45 @@ function sampleIngotPositions(count: number, scale: number): Float32Array {
   return packPoints(pts, count);
 }
 
+function sampleRingPositions(count: number, scale: number): Float32Array {
+  const pts: Array<[number, number, number]> = [];
+  const majorR = scale * 0.78;
+  const minorR = scale * 0.2;
+
+  for (let i = 0; i < count; i += 1) {
+    const u = Math.random() * Math.PI * 2;
+    const v = Math.random() * Math.PI * 2;
+    const rTube = minorR * Math.sqrt(Math.random());
+    const ringRadius = majorR + rTube * Math.cos(v);
+    const x = ringRadius * Math.cos(u);
+    const y = ringRadius * Math.sin(u);
+    const z = rTube * Math.sin(v);
+    pts.push([x, y, z]);
+  }
+
+  shufflePoints(pts);
+  return packPoints(pts, count);
+}
+
+function sampleCloudPositions(count: number, scale: number): Float32Array {
+  const pts: Array<[number, number, number]> = [];
+  const maxR = scale * 1.15;
+
+  for (let i = 0; i < count; i += 1) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    const r = maxR * (0.28 + 0.72 * Math.cbrt(Math.random()));
+    pts.push([
+      r * Math.sin(phi) * Math.cos(theta) * 1.35,
+      r * Math.cos(phi) * 0.82,
+      r * Math.sin(phi) * Math.sin(theta) * 0.85,
+    ]);
+  }
+
+  shufflePoints(pts);
+  return packPoints(pts, count);
+}
+
 function buildSeeds(count: number): Float32Array {
   const seeds = new Float32Array(count * 3);
   for (let i = 0; i < count; i += 1) {
@@ -368,34 +402,33 @@ function buildSeeds(count: number): Float32Array {
 }
 
 export interface ParticleCanvasProps {
-  sceneIndex?: number;
-  morph?: number;
+  offsetX?: number;
   showStats?: boolean;
   onError?: () => void;
 }
 
 export default function ParticleCanvas({
-  sceneIndex = 0,
-  morph = 0,
-  showStats = true,
+  offsetX = 0,
+  showStats = false,
   onError,
 }: ParticleCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const scenePropRef = useRef<number>(sceneIndex);
-  const morphPropRef = useRef<number>(morph);
+  const { targetShape } = useParticleStore();
+  const targetShapeRef = useRef<number>(SHAPE_INDEX[targetShape]);
+  const offsetXRef = useRef<number>(offsetX);
   const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    targetShapeRef.current = SHAPE_INDEX[targetShape];
+  }, [targetShape]);
+
+  useEffect(() => {
+    offsetXRef.current = offsetX;
+  }, [offsetX]);
 
   useEffect(() => {
     onErrorRef.current = onError;
   }, [onError]);
-
-  useEffect(() => {
-    scenePropRef.current = sceneIndex;
-  }, [sceneIndex]);
-
-  useEffect(() => {
-    morphPropRef.current = morph;
-  }, [morph]);
 
   const [stats, setStats] = useState<{
     fps: number;
@@ -448,9 +481,13 @@ export default function ParticleCanvas({
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
     camera.position.z = isNarrow ? 9.5 : 7.5;
 
-    const vFov = THREE.MathUtils.degToRad(camera.fov);
-    const visibleHeight = 2 * Math.tan(vFov / 2) * camera.position.z;
-    const visibleWidth = visibleHeight * camera.aspect;
+    function getVisibleWidthAtZ0(): number {
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const visibleHeight = 2 * Math.tan(vFov / 2) * camera.position.z;
+      return visibleHeight * camera.aspect;
+    }
+
+    let visibleWidth = getVisibleWidthAtZ0();
     const wordWidth = visibleWidth * (isNarrow ? 0.88 : 0.72);
     const shapeScale = isNarrow ? 1.55 : 2.1;
 
@@ -461,6 +498,8 @@ export default function ParticleCanvas({
     );
     const gearPositions = sampleGearPositions(baseCount, shapeScale * 0.78);
     const ingotPositions = sampleIngotPositions(baseCount, shapeScale * 0.82);
+    const ringPositions = sampleRingPositions(baseCount, shapeScale);
+    const cloudPositions = sampleCloudPositions(baseCount, shapeScale);
     const seeds = buildSeeds(baseCount);
 
     const geometry = new THREE.BufferGeometry();
@@ -477,16 +516,26 @@ export default function ParticleCanvas({
       "aPosIngot",
       new THREE.BufferAttribute(ingotPositions, 3)
     );
+    geometry.setAttribute("aPosRing", new THREE.BufferAttribute(ringPositions, 3));
+    geometry.setAttribute(
+      "aPosCloud",
+      new THREE.BufferAttribute(cloudPositions, 3)
+    );
     geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 3));
     geometry.setDrawRange(0, activeCount);
+
+    const initialIdx = targetShapeRef.current;
 
     const uniforms = {
       uTime: { value: 0 },
       uPixelRatio: { value: dpr },
       uPointSize: { value: isNarrow ? 15.0 : 19.0 },
-      uFromScene: { value: 0 },
-      uToScene: { value: 1 },
-      uMorph: { value: 0 },
+      uFrom: { value: initialIdx },
+      uTo: { value: initialIdx },
+      uMorph: { value: 1 },
+      uOffsetX: {
+        value: (offsetXRef.current / Math.max(width, 1)) * visibleWidth,
+      },
       uPointer: { value: new THREE.Vector2(999, 999) },
       uPointerActive: { value: 0 },
       uRadius: { value: isNarrow ? 1.1 : 1.45 },
@@ -562,6 +611,7 @@ export default function ParticleCanvas({
       camera.aspect = w / h;
       camera.position.z = w < 768 ? 9.5 : 7.5;
       camera.updateProjectionMatrix();
+      visibleWidth = getVisibleWidthAtZ0();
       renderer.setPixelRatio(nextDpr);
       renderer.setSize(w, h, false);
       uniforms.uPixelRatio.value = nextDpr;
@@ -575,13 +625,18 @@ export default function ParticleCanvas({
     let fpsWindowStart = performance.now();
     let perfSamples = 0;
     let perfDurationSum = 0;
-    let smoothSceneProgress = scenePropRef.current + morphPropRef.current;
+
+    let fromIdx = initialIdx;
+    let toIdx = initialIdx;
+    let morphStartMs = performance.now();
+    let morphProgress = 1;
 
     function renderFrame(now: number) {
       if (paused || !renderer) return;
 
       const frameMs = Math.min(now - prevFrameNow, 100);
       prevFrameNow = now;
+      const dtSec = frameMs * 0.001;
 
       if (!hasReducedParticles) {
         perfDurationSum += frameMs;
@@ -598,33 +653,53 @@ export default function ParticleCanvas({
         }
       }
 
+      const desiredIdx = targetShapeRef.current;
+      if (desiredIdx !== toIdx) {
+        const nearerShape = morphProgress > 0.5 ? toIdx : fromIdx;
+        if (nearerShape === desiredIdx && fromIdx !== toIdx) {
+          fromIdx = toIdx;
+          toIdx = desiredIdx;
+          morphStartMs = now - (1 - morphProgress) * MORPH_DURATION_MS;
+        } else {
+          fromIdx = nearerShape;
+          toIdx = desiredIdx;
+          morphStartMs = now;
+        }
+      }
+
+      if (fromIdx === toIdx) {
+        morphProgress = 1;
+      } else {
+        const linear = Math.min(1, Math.max(0, (now - morphStartMs) / MORPH_DURATION_MS));
+        morphProgress = easeInOutCubic(linear);
+        if (linear >= 1) {
+          fromIdx = toIdx;
+          morphProgress = 1;
+        }
+      }
+
+      uniforms.uFrom.value = fromIdx;
+      uniforms.uTo.value = toIdx;
+      uniforms.uMorph.value = morphProgress;
+
+      const targetOffsetWorld =
+        (offsetXRef.current / Math.max(window.innerWidth, 1)) * visibleWidth;
+      uniforms.uOffsetX.value = THREE.MathUtils.lerp(
+        uniforms.uOffsetX.value,
+        targetOffsetWorld,
+        1 - Math.exp(-8 * dtSec)
+      );
+
       const elapsed = (now - startTime) * 0.001;
       uniforms.uTime.value = elapsed;
-
-      const targetProgress = Math.min(
-        5,
-        Math.max(0, scenePropRef.current + morphPropRef.current)
-      );
-      smoothSceneProgress = THREE.MathUtils.lerp(
-        smoothSceneProgress,
-        targetProgress,
-        0.14
-      );
-      const fromScene = Math.min(5, Math.floor(smoothSceneProgress));
-      const toScene = Math.min(5, fromScene + 1);
-      const morphVal =
-        fromScene === 5 ? 0 : smoothSceneProgress - Math.floor(smoothSceneProgress);
-
-      uniforms.uFromScene.value = fromScene;
-      uniforms.uToScene.value = toScene;
-      uniforms.uMorph.value = morphVal;
 
       const useWander =
         !hasManualPointer ||
         (!isTouchActive && now - lastInteractionTime > 4500);
 
       if (useWander) {
-        const wanderX = Math.sin(elapsed * 0.52) * (wordWidth * 0.34);
+        const wanderX =
+          uniforms.uOffsetX.value + Math.sin(elapsed * 0.52) * (wordWidth * 0.34);
         const wanderY = Math.sin(elapsed * 0.85) * 0.36;
         pointerTarget.set(wanderX, wanderY);
         uniforms.uPointerActive.value = THREE.MathUtils.lerp(
@@ -645,16 +720,18 @@ export default function ParticleCanvas({
 
       renderer.render(scene, camera);
 
-      fpsFrames += 1;
-      const fpsDelta = now - fpsWindowStart;
-      if (fpsDelta >= 500) {
-        setStats({
-          fps: Math.round((fpsFrames * 1000) / fpsDelta),
-          count: activeCount,
-          reduced: hasReducedParticles,
-        });
-        fpsFrames = 0;
-        fpsWindowStart = now;
+      if (showStats) {
+        fpsFrames += 1;
+        const fpsDelta = now - fpsWindowStart;
+        if (fpsDelta >= 500) {
+          setStats({
+            fps: Math.round((fpsFrames * 1000) / fpsDelta),
+            count: activeCount,
+            reduced: hasReducedParticles,
+          });
+          fpsFrames = 0;
+          fpsWindowStart = now;
+        }
       }
 
       rafId = window.requestAnimationFrame(renderFrame);
@@ -713,7 +790,7 @@ export default function ParticleCanvas({
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [showStats]);
 
   return (
     <>
