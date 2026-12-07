@@ -8,6 +8,7 @@ import { updateSession } from "@/lib/supabase/proxy";
 
 const PUBLIC_COMING_SOON_PATHS = new Set([
   "/",
+  "/lab",
   "/privacy",
   "/admin-login",
   "/auth/callback",
