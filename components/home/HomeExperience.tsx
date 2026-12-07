@@ -1,62 +1,187 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { eventsContent } from "@/content/events";
+import { siteContent } from "@/content/site";
+import { sponsorsContent } from "@/content/sponsors";
+import { teamContent } from "@/content/team";
+import { setActiveShape, setHoverShape } from "@/lib/particle-store";
 import {
-  SHAPE_ORDER,
-  setActiveShape,
-  useParticleStore,
-} from "@/lib/particle-store";
+  getNavSceneByPanel,
+  isPanelId,
+  type NavSceneItem,
+  type PanelId,
+  type SceneId,
+} from "@/lib/scenes";
+import { LeftNav } from "./LeftNav";
+import { PanelShell } from "./PanelShell";
+import { PreviewCard } from "./PreviewCard";
 
 const ParticleCanvas = dynamic(() => import("../scene/ParticleCanvas"), {
   ssr: false,
 });
 
-export function HomeExperience() {
+const SUMMARIES: Record<SceneId, string> = {
+  home: siteContent.shortIntro,
+  about: siteContent.about.intro,
+  events: eventsContent.intro,
+  sponsors: sponsorsContent.intro,
+  team: teamContent.intro,
+  accommodation: siteContent.accommodation.intro,
+};
+
+function computeDesktopOffsetX(
+  panelOpen: boolean,
+  viewportWidth: number
+): number {
+  if (!panelOpen || viewportWidth < 1024) return 0;
+  const panelWidth = Math.min(560, viewportWidth - 220);
+  const occupiedRightEdge = 220 + panelWidth;
+  return occupiedRightEdge / 2;
+}
+
+export function HomeExperience({
+  initialPanel = null,
+}: {
+  initialPanel?: PanelId | null;
+}) {
   const [mounted, setMounted] = useState(false);
-  const [shifted, setShifted] = useState(false);
-  const { targetShape } = useParticleStore();
+  const [activePanel, setActivePanel] = useState<PanelId | null>(initialPanel);
+  const [hoverItem, setHoverItem] = useState<NavSceneItem | null>(null);
+  const [hoverTop, setHoverTop] = useState<number | null>(null);
+  const [viewportWidth, setViewportWidth] = useState<number>(1280);
+
+  const navLinkRefs = useRef<Partial<Record<SceneId, HTMLAnchorElement | null>>>(
+    {}
+  );
+  const baseTitleRef = useRef<string | null>(null);
 
   useEffect(() => {
+    const initialScene = getNavSceneByPanel(initialPanel);
+    setActiveShape(initialScene.shape);
+
     const rafId = window.requestAnimationFrame(() => {
       setMounted(true);
+      setViewportWidth(window.innerWidth);
     });
-    return () => window.cancelAnimationFrame(rafId);
+
+    function handleResize() {
+      setViewportWidth(window.innerWidth);
+    }
+
+    function handlePopState() {
+      const param = new URLSearchParams(window.location.search).get("panel");
+      const nextPanel = isPanelId(param) ? param : null;
+      setActivePanel(nextPanel);
+      setHoverShape(null);
+      setActiveShape(getNavSceneByPanel(nextPanel).shape);
+    }
+
+    window.addEventListener("resize", handleResize, { passive: true });
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [initialPanel]);
+
+  useEffect(() => {
+    if (baseTitleRef.current === null) {
+      baseTitleRef.current = document.title;
+    }
+
+    if (activePanel) {
+      const item = getNavSceneByPanel(activePanel);
+      document.title = `${item.label} | ${siteContent.edition}`;
+    } else if (baseTitleRef.current) {
+      document.title = baseTitleRef.current;
+    }
+  }, [activePanel]);
+
+  const handleSelect = useCallback((item: NavSceneItem) => {
+    const nextPanel = item.panel;
+    setActivePanel(nextPanel);
+    setHoverShape(null);
+    setActiveShape(item.shape);
+
+    const url = new URL(window.location.href);
+    if (nextPanel) {
+      url.searchParams.set("panel", nextPanel);
+    } else {
+      url.searchParams.delete("panel");
+    }
+    window.history.pushState({ panel: nextPanel }, "", url.toString());
   }, []);
+
+  const handleClosePanel = useCallback(() => {
+    const closingId: SceneId = activePanel ?? "home";
+    setActivePanel(null);
+    setHoverShape(null);
+    setActiveShape("wordmark");
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("panel");
+    window.history.pushState({ panel: null }, "", url.toString());
+
+    window.requestAnimationFrame(() => {
+      navLinkRefs.current[closingId]?.focus();
+    });
+  }, [activePanel]);
+
+  const handleHoverPreview = useCallback(
+    (item: NavSceneItem | null, anchorTop: number | null) => {
+      setHoverItem(item);
+      setHoverTop(anchorTop);
+
+      if (activePanel !== null) {
+        return;
+      }
+      setHoverShape(item ? item.shape : null);
+    },
+    [activePanel]
+  );
+
+  const isMobileDimmed = activePanel !== null && viewportWidth < 1024;
+  const offsetX = computeDesktopOffsetX(activePanel !== null, viewportWidth);
+  const activeItem = activePanel ? getNavSceneByPanel(activePanel) : null;
 
   return (
     <div className="relative min-h-[75vh]">
       {mounted ? (
-        <ParticleCanvas offsetX={shifted ? 220 : 0} showStats={false} />
+        <div
+          aria-hidden="true"
+          className={
+            isMobileDimmed
+              ? "pointer-events-none fixed inset-0 z-0 opacity-25 transition-opacity duration-300"
+              : "pointer-events-none fixed inset-0 z-0 opacity-100 transition-opacity duration-300"
+          }
+        >
+          <ParticleCanvas offsetX={offsetX} showStats={false} />
+        </div>
       ) : null}
 
-      <div className="relative z-10 flex flex-wrap items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
-        {SHAPE_ORDER.map((shape) => {
-          const isSelected = targetShape === shape;
-          return (
-            <button
-              key={shape}
-              type="button"
-              onClick={() => setActiveShape(shape)}
-              className={
-                isSelected
-                  ? "min-h-11 rounded-[6px] bg-[var(--color-accent)] px-3 py-1.5 font-mono text-[12px] font-semibold uppercase text-[var(--color-accent-text)]"
-                  : "min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1.5 font-mono text-[12px] uppercase text-[var(--color-text)] hover:border-[var(--color-accent)]"
-              }
-            >
-              {shape}
-            </button>
-          );
-        })}
+      <LeftNav
+        activePanel={activePanel}
+        onSelect={handleSelect}
+        onHoverPreview={handleHoverPreview}
+        navLinkRefs={navLinkRefs}
+      />
 
-        <button
-          type="button"
-          onClick={() => setShifted((prev) => !prev)}
-          className="min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1.5 font-mono text-[12px] uppercase text-[var(--color-muted)] hover:border-[var(--color-text)] hover:text-[var(--color-text)]"
-        >
-          {shifted ? "center" : "shift right"}
-        </button>
-      </div>
+      <PreviewCard
+        item={hoverItem}
+        summary={hoverItem ? SUMMARIES[hoverItem.id] : ""}
+        topOffset={hoverTop}
+      />
+
+      <PanelShell
+        activePanel={activePanel}
+        item={activeItem}
+        summary={activeItem ? SUMMARIES[activeItem.id] : ""}
+        onClose={handleClosePanel}
+      />
     </div>
   );
 }

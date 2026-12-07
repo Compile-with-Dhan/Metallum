@@ -5,6 +5,7 @@ import { AdminLoginForm } from "@/components/AdminLoginForm";
 import { HomeExperience } from "@/components/home/HomeExperience";
 import { siteContent } from "@/content/site";
 import { isAdminAuthenticated } from "@/lib/admin-session";
+import { isPanelId } from "@/lib/scenes";
 
 export const metadata: Metadata = {
   title: siteContent.adminLogin.title,
@@ -12,13 +13,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminLoginPage() {
+export default async function AdminLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ panel?: string }>;
+}) {
   const isAdmin = await isAdminAuthenticated();
+  const { panel } = await searchParams;
+  const initialPanel = isPanelId(panel) ? panel : null;
 
   if (isAdmin) {
     return (
       <div className="space-y-6">
-        <aside className="relative z-10 flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <aside className="relative z-10 mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 lg:ml-[220px] lg:mt-0">
           <div className="space-y-1">
             <h1 className="text-[20px] font-semibold leading-tight text-[var(--color-text)]">
               {siteContent.adminLogin.signedInHeading}
@@ -46,7 +53,7 @@ export default async function AdminLoginPage() {
           </div>
         </aside>
 
-        <HomeExperience />
+        <HomeExperience initialPanel={initialPanel} />
       </div>
     );
   }

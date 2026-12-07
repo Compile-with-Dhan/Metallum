@@ -69,3 +69,20 @@ export const NAV_SCENES: readonly NavSceneItem[] = [
     href: "?panel=accommodation",
   },
 ] as const;
+
+export function isPanelId(value: string | null | undefined): value is PanelId {
+  return (
+    value === "about" ||
+    value === "events" ||
+    value === "sponsors" ||
+    value === "team" ||
+    value === "accommodation"
+  );
+}
+
+export function getNavSceneByPanel(
+  panel: PanelId | null
+): NavSceneItem {
+  if (!panel) return NAV_SCENES[0];
+  return NAV_SCENES.find((item) => item.panel === panel) ?? NAV_SCENES[0];
+}
