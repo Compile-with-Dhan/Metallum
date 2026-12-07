@@ -98,6 +98,7 @@ export interface SiteConfig {
   home: {
     bannerTitle: string;
     bannerText: string;
+    v4PreviewLabel: string;
     eventsHeading: string;
     eventsNote: string;
     mainEventsHeading: string;
@@ -305,6 +306,7 @@ export const siteContent: SiteConfig = {
     bannerTitle: "Admin preview active",
     bannerText:
       "Public visitors currently see the coming-soon waiting page. You are viewing the main panel as an admin.",
+    v4PreviewLabel: "Open v4 stage preview",
     eventsHeading: "Events",
     eventsNote: "Event schedule, rules, fees, and prizes: TBA",
     mainEventsHeading: "Main Events",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { NavItem } from "@/content/site";
 import { AuthControls } from "./AuthControls";
@@ -39,13 +39,21 @@ export function MobileNav({
   adminSignOutAction,
 }: MobileNavProps) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
 
+    const firstFocusable = panelRef.current?.querySelector<HTMLElement>(
+      "a, button:not(:disabled)"
+    );
+    firstFocusable?.focus();
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpen(false);
+        triggerRef.current?.focus();
       }
     }
 
@@ -56,6 +64,7 @@ export function MobileNav({
   return (
     <div className="lg:hidden">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
@@ -92,6 +101,7 @@ export function MobileNav({
 
       {open ? (
         <div
+          ref={panelRef}
           id="mobile-navigation"
           className="absolute inset-x-0 top-full z-20 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-4"
         >

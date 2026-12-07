@@ -8,7 +8,7 @@ export function CampusMap() {
         title={siteContent.labels.mapTitle}
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
-        className="block h-[180px] w-full border-0 dark:invert-[0.9] dark:hue-rotate-180"
+        className="block h-[180px] w-full border-0 invert-[0.9] hue-rotate-180"
       />
     </div>
   );

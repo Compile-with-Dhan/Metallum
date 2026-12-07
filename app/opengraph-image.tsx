@@ -18,24 +18,24 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#FAFAF9",
-          color: "#1C1917",
+          backgroundColor: "#0B0D10",
+          color: "#E8E6E1",
           padding: "72px",
-          borderTop: "12px solid #B45309",
+          borderTop: "12px solid #FF6A1A",
         }}
       >
-        <div style={{ fontSize: 28, fontWeight: 600, color: "#B45309" }}>
+        <div style={{ fontSize: 28, fontWeight: 600, color: "#FF6A1A" }}>
           {siteContent.edition}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          <div style={{ fontSize: 80, fontWeight: 600, lineHeight: 1.1 }}>
+          <div style={{ fontSize: 80, fontWeight: 700, lineHeight: 1.05 }}>
             {siteContent.eventName}
           </div>
-          <div style={{ fontSize: 32, color: "#57534E" }}>
+          <div style={{ fontSize: 32, color: "#98A1AD" }}>
             {`${siteContent.dateRangeDisplay} · ${siteContent.venue}`}
           </div>
         </div>
-        <div style={{ fontSize: 24, color: "#57534E" }}>
+        <div style={{ fontSize: 24, color: "#98A1AD" }}>
           {`${siteContent.organiser} · ${siteContent.college}`}
         </div>
       </div>

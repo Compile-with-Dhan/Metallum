@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { SocialIcon } from "@/components/SocialIcon";
-import { TiltCard } from "@/components/TiltCard";
 import { merchContent } from "@/content/merch";
 import { siteContent } from "@/content/site";
 
@@ -33,18 +32,16 @@ export default function MerchPage() {
             key={item.slug}
             className="card-3d grid gap-6 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6 md:grid-cols-[minmax(0,360px)_1fr]"
           >
-            <TiltCard>
-              <div className="card-3d relative aspect-square overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]">
-                <Image
-                  src={item.image}
-                  alt={item.imageAlt}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 360px"
-                  priority
-                  className="object-cover"
-                />
-              </div>
-            </TiltCard>
+            <div className="relative aspect-square overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]">
+              <Image
+                src={item.image}
+                alt={item.imageAlt}
+                fill
+                sizes="(max-width: 768px) 100vw, 360px"
+                priority
+                className="object-cover"
+              />
+            </div>
 
             <div className="flex flex-col justify-between gap-6">
               <div className="space-y-4">

@@ -59,6 +59,16 @@ function getServerSecond(): null {
   return null;
 }
 
+const subscribeNoop = () => () => {};
+let cachedMountSec: number | null = null;
+
+function getClientMountSecond(): number {
+  if (cachedMountSec === null) {
+    cachedMountSec = Math.floor(Date.now() / 1000);
+  }
+  return cachedMountSec;
+}
+
 const PLACEHOLDER_PARTS: TimeParts = {
   days: "--",
   hours: "--",
@@ -80,6 +90,23 @@ export function Countdown({
     getClientSecond,
     getServerSecond
   );
+  const mountSec = useSyncExternalStore(
+    subscribeNoop,
+    getClientMountSecond,
+    getServerSecond
+  );
+
+  const srParts =
+    mountSec !== null && hasValidTarget
+      ? getRemainingParts(parsedTarget, mountSec)
+      : null;
+
+  const srSummary =
+    mountSec === null || !hasValidTarget
+      ? null
+      : srParts === null
+        ? `${heading}: ${liveMessage}`
+        : `${heading}: ${srParts.days} ${labels.days}, ${srParts.hours} ${labels.hours}, ${srParts.minutes} ${labels.minutes}, ${srParts.seconds} ${labels.seconds}`;
 
   if (nowSec !== null && hasValidTarget) {
     const parts = getRemainingParts(parsedTarget, nowSec);
@@ -108,20 +135,28 @@ export function Countdown({
         <p className="text-[14px] font-semibold text-[var(--color-text)]">
           {heading}
         </p>
-        <div className="grid max-w-[480px] grid-cols-4 gap-3">
+        {srSummary ? (
+          <p className="sr-only" aria-live="polite">
+            {srSummary}
+          </p>
+        ) : null}
+        <div
+          aria-hidden="true"
+          className="grid max-w-[480px] grid-cols-4 gap-2 sm:gap-3"
+        >
           {units.map((unit) => (
             <div
               key={unit.label}
               className={
                 unit.primary
-                  ? "card-3d rounded-[6px] border border-[var(--color-border)] border-t-2 border-t-[var(--color-accent)] bg-[var(--color-surface)] px-2 py-4 text-center sm:px-3"
-                  : "card-3d rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-4 text-center sm:px-3"
+                  ? "rounded-[6px] border border-[var(--color-border)] border-t-2 border-t-[var(--color-accent)] bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4"
+                  : "rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4"
               }
             >
-              <p className="text-[24px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[28px]">
+              <p className="text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[28px]">
                 {unit.value}
               </p>
-              <p className="mt-2 text-[14px] text-[var(--color-muted)]">
+              <p className="mt-2 text-[12px] text-[var(--color-muted)] sm:text-[14px]">
                 {unit.label}
               </p>
             </div>
@@ -143,20 +178,20 @@ export function Countdown({
       <p className="text-[14px] font-semibold text-[var(--color-text)]">
         {heading}
       </p>
-      <div className="grid max-w-[480px] grid-cols-4 gap-3">
+      <div className="grid max-w-[480px] grid-cols-4 gap-2 sm:gap-3">
         {placeholderUnits.map((unit) => (
           <div
             key={unit.label}
             className={
               unit.primary
-                ? "rounded-[6px] border border-[var(--color-border)] border-t-2 border-t-[var(--color-accent)] bg-[var(--color-surface)] px-2 py-4 text-center sm:px-3"
-                : "rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-4 text-center sm:px-3"
+                ? "rounded-[6px] border border-[var(--color-border)] border-t-2 border-t-[var(--color-accent)] bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4"
+                : "rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4"
             }
           >
-            <p className="text-[24px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[28px]">
+            <p className="text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[28px]">
               {unit.value}
             </p>
-            <p className="mt-2 text-[14px] text-[var(--color-muted)]">
+            <p className="mt-2 text-[12px] text-[var(--color-muted)] sm:text-[14px]">
               {unit.label}
             </p>
           </div>

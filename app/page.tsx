@@ -4,7 +4,6 @@ import { adminSignOut } from "@/app/actions/admin-auth";
 import { AuthErrorBanner } from "@/components/AuthErrorBanner";
 import { Countdown } from "@/components/Countdown";
 import { EventCard } from "@/components/EventCard";
-import { HomeStage } from "@/components/scene/HomeStage";
 import { SocialIcon } from "@/components/SocialIcon";
 import { eventsContent } from "@/content/events";
 import { merchContent } from "@/content/merch";
@@ -74,9 +73,7 @@ export default async function HomePage({
 
   if (isComingSoonPublic) {
     return (
-      <>
-        <HomeStage comingSoon />
-        <div className="relative z-10 space-y-10 md:space-y-12">
+      <div className="space-y-10 md:space-y-12">
           {authError === "1" ? (
             <AuthErrorBanner
               message={siteContent.auth.callbackError}
@@ -88,7 +85,6 @@ export default async function HomePage({
 
           <section
             id="home"
-            data-scene="home"
             className="flex min-h-[78vh] flex-col justify-between gap-8 pt-6"
           >
             <div className="max-w-[680px] space-y-4">
@@ -96,7 +92,7 @@ export default async function HomePage({
                 01 / {siteContent.waiting.statusBadge.toUpperCase()} ·{" "}
                 {siteContent.edition.toUpperCase()}
               </p>
-              <h1 className="font-display text-[52px] font-bold uppercase leading-[0.95] tracking-tight text-[var(--color-text)] md:text-[72px]">
+              <h1 className="font-display text-[44px] font-bold uppercase leading-[0.95] tracking-tight text-[var(--color-text)] sm:text-[56px] md:text-[72px]">
                 {siteContent.eventName}{" "}
                 <span className="text-[var(--color-accent)]">8.0</span>
               </h1>
@@ -147,15 +143,12 @@ export default async function HomePage({
               ) : null}
             </div>
           </section>
-        </div>
-      </>
+      </div>
     );
   }
 
   return (
-    <>
-      <HomeStage />
-      <div className="relative z-10 space-y-20 md:space-y-28 lg:pr-24">
+    <div className="space-y-20 md:space-y-28">
         {authError === "1" ? (
           <AuthErrorBanner
             message={siteContent.auth.callbackError}
@@ -175,27 +168,34 @@ export default async function HomePage({
                 {siteContent.home.bannerText}
               </p>
             </div>
-            <form action={adminSignOut}>
-              <button
-                type="submit"
-                className="min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/admin-login"
+                className="inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] hover:opacity-90"
               >
-                {siteContent.labels.adminSignOut}
-              </button>
-            </form>
+                {siteContent.home.v4PreviewLabel} →
+              </Link>
+              <form action={adminSignOut}>
+                <button
+                  type="submit"
+                  className="min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
+                >
+                  {siteContent.labels.adminSignOut}
+                </button>
+              </form>
+            </div>
           </aside>
         ) : null}
 
         <section
           id="home"
-          data-scene="home"
           className="flex min-h-[78vh] flex-col justify-between gap-10 pt-4"
         >
           <div className="max-w-[680px] space-y-5">
             <p className="font-mono text-[12px] font-semibold tracking-wider text-[var(--color-accent)]">
               01 / HOME · {siteContent.edition.toUpperCase()}
             </p>
-            <h1 className="font-display text-[52px] font-bold uppercase leading-[0.95] tracking-tight text-[var(--color-text)] md:text-[72px]">
+            <h1 className="font-display text-[44px] font-bold uppercase leading-[0.95] tracking-tight text-[var(--color-text)] sm:text-[56px] md:text-[72px]">
               {siteContent.eventName}{" "}
               <span className="text-[var(--color-accent)]">8.0</span>
             </h1>
@@ -245,7 +245,6 @@ export default async function HomePage({
 
         <section
           id="about"
-          data-scene="about"
           className="min-h-[65vh] space-y-6 pt-8"
         >
           <div className="space-y-2">
@@ -340,7 +339,6 @@ export default async function HomePage({
 
         <section
           id="events"
-          data-scene="events"
           className="space-y-8 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 pt-8"
         >
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border)] pb-5">
@@ -407,7 +405,6 @@ export default async function HomePage({
 
         <section
           id="sponsors"
-          data-scene="sponsors"
           className="space-y-5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
         >
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border)] pb-4">
@@ -453,7 +450,6 @@ export default async function HomePage({
 
         <section
           id="team"
-          data-scene="team"
           className="space-y-5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
         >
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border)] pb-4">
@@ -511,7 +507,6 @@ export default async function HomePage({
 
         <section
           id="stay"
-          data-scene="stay"
           className="space-y-6 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
         >
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border)] pb-4">
@@ -568,7 +563,6 @@ export default async function HomePage({
             </div>
           ) : null}
         </section>
-      </div>
-    </>
+    </div>
   );
 }
