@@ -371,16 +371,23 @@ export interface ParticleCanvasProps {
   sceneIndex?: number;
   morph?: number;
   showStats?: boolean;
+  onError?: () => void;
 }
 
 export default function ParticleCanvas({
   sceneIndex = 0,
   morph = 0,
   showStats = true,
+  onError,
 }: ParticleCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const scenePropRef = useRef<number>(sceneIndex);
   const morphPropRef = useRef<number>(morph);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
 
   useEffect(() => {
     scenePropRef.current = sceneIndex;
@@ -412,8 +419,15 @@ export default function ParticleCanvas({
         powerPreference: "high-performance",
       });
     } catch {
+      onErrorRef.current?.();
       return;
     }
+
+    function handleContextLost(event: Event) {
+      event.preventDefault();
+      onErrorRef.current?.();
+    }
+    renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
 
     const width = window.innerWidth;
     const height = window.innerHeight;
@@ -680,6 +694,10 @@ export default function ParticleCanvas({
 
     return () => {
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      renderer.domElement.removeEventListener(
+        "webglcontextlost",
+        handleContextLost
+      );
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseleave", handleMouseLeave);
       window.removeEventListener("touchstart", handleTouchStart);
