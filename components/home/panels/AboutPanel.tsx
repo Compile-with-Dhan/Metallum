@@ -1,10 +1,13 @@
 import { siteContent } from "@/content/site";
 import { PanelDetailList, valueOrTba } from "./PanelDetailList";
+import { SlashDivider } from "./SlashDivider";
 
 export function AboutPanel() {
   return (
     <div className="space-y-6">
       <PanelDetailList rows={siteContent.about.sections} />
+
+      <SlashDivider />
 
       <section className="space-y-3">
         <h3 className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">

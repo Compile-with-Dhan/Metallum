@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { EventCard } from "@/components/EventCard";
 import { eventsContent, type EventCategory } from "@/content/events";
+import { SlashDivider } from "./SlashDivider";
 
 export function EventsPanel() {
   const [activeCategory, setActiveCategory] = useState<EventCategory>(
@@ -48,6 +49,8 @@ export function EventsPanel() {
           );
         })}
       </div>
+
+      <SlashDivider />
 
       {visibleEvents.length > 0 ? (
         <div

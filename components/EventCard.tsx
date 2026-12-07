@@ -1,69 +1,108 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { EventItem } from "@/content/events";
+import { eventsContent, type EventItem } from "@/content/events";
 
 interface EventCardProps {
   event: EventItem;
   linkLabel: string;
+  questCode?: string;
 }
 
-export function EventCard({ event, linkLabel }: EventCardProps) {
+function fieldOrTba(value: string | undefined): string {
+  return value && value.trim().length > 0 ? value : "TBA";
+}
+
+export function EventCard({ event, linkLabel, questCode }: EventCardProps) {
   const hasPoster = event.image.trim().length > 0;
   const isContain = event.imageFit === "contain";
   const isSvg = event.image.endsWith(".svg");
+  const questTag =
+    event.category === "Main Events" ? "MAIN QUEST" : "SIDE QUEST";
+  const eventIndex = eventsContent.items.findIndex(
+    (item) => item.slug === event.slug
+  );
+  const resolvedCode =
+    questCode ??
+    `Q-${String(eventIndex >= 0 ? eventIndex + 1 : 0).padStart(2, "0")}`;
 
   return (
     <Link
       href={`/events/${event.slug}`}
-      className="group relative block aspect-[4/5] overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] transition-transform duration-200 hover:border-[var(--color-accent)] lg:hover:-translate-y-1"
+      className="hud-card-clip group flex flex-col bg-[var(--color-border)] p-[1px] transition-colors duration-200 hover:bg-[var(--color-accent)] focus-visible:bg-[var(--color-accent)]"
     >
-      {hasPoster ? (
-        <Image
-          src={event.image}
-          alt={event.imageAlt}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          unoptimized={isSvg}
-          className={
-            isContain
-              ? "bg-[#0B0D10] object-contain p-2 pb-24 transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-              : "object-cover pb-24 transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-          }
-        />
-      ) : (
-        <div className="flex h-full items-center justify-center bg-[var(--color-surface)] px-6 pb-24 text-center">
-          <p className="font-display text-[28px] font-bold uppercase leading-none text-[var(--color-text)]">
+      <div className="hud-card-clip flex h-full flex-col bg-[var(--color-surface)]">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] px-3 py-2">
+          <span className="font-mono text-[11px] font-semibold tracking-wider text-[var(--color-text)]">
+            {resolvedCode}
+          </span>
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
+            {questTag}
+          </span>
+        </div>
+
+        <div className="relative aspect-[4/5] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+          {hasPoster ? (
+            <Image
+              src={event.image}
+              alt={event.imageAlt || `${event.name} poster`}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              unoptimized={isSvg}
+              className={
+                isContain
+                  ? "bg-[#0B0D10] object-contain p-2 transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
+                  : "object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
+              }
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center bg-[var(--color-surface)] px-4 text-center">
+              <p className="font-display text-[24px] font-bold uppercase leading-none text-[var(--color-text)]">
+                {event.name}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-1 flex-col justify-between gap-3 p-3.5">
+          <h3 className="truncate text-[17px] font-semibold leading-snug text-[var(--color-text)]">
             {event.name}
-          </p>
-        </div>
-      )}
+          </h3>
 
-      <div className="absolute inset-x-0 bottom-0 z-10 space-y-2 border-t border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[11px] font-semibold uppercase text-[var(--color-accent)]">
-            {event.category}
-          </span>
-          <span className="font-mono text-[11px] tabular-nums text-[var(--color-muted)]">
-            {event.dateTime}
-          </span>
-        </div>
+          <dl className="grid grid-cols-2 gap-x-2 gap-y-1.5 font-mono text-[11px]">
+            <div>
+              <dt className="text-[var(--color-muted)]">Date</dt>
+              <dd className="truncate text-[var(--color-text)]">
+                {fieldOrTba(event.dateTime)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--color-muted)]">Venue</dt>
+              <dd className="truncate text-[var(--color-text)]">
+                {fieldOrTba(event.venue)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--color-muted)]">Prize</dt>
+              <dd className="truncate text-[var(--color-text)]">
+                {fieldOrTba(event.prize)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--color-muted)]">Fee</dt>
+              <dd className="truncate text-[var(--color-text)]">
+                {fieldOrTba(event.fee)}
+              </dd>
+            </div>
+          </dl>
 
-        <h3 className="truncate text-[18px] font-semibold leading-snug text-[var(--color-text)]">
-          {event.name}
-        </h3>
-
-        <div className="flex items-center justify-between gap-2 pt-0.5">
           <span className="font-mono text-[12px] font-semibold text-[var(--color-accent)]">
             {linkLabel}{" "}
             <span
               aria-hidden="true"
-              className="inline-block transition-transform duration-150 group-hover:translate-x-0.5"
+              className="inline-block transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none"
             >
               →
             </span>
-          </span>
-          <span className="font-mono text-[12px] tabular-nums text-[var(--color-muted)]">
-            {event.prize}
           </span>
         </div>
       </div>

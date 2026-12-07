@@ -68,6 +68,7 @@ export interface SiteConfig {
     inAppBrowserHint: string;
   };
   errors: {
+    notFoundCode: string;
     notFoundTitle: string;
     notFoundText: string;
     errorTitle: string;
@@ -251,17 +252,18 @@ export const siteContent: SiteConfig = {
       "If Google sign-in is blocked inside Instagram or WhatsApp, open this link in Chrome or Safari.",
   },
   errors: {
-    notFoundTitle: "Page not found",
+    notFoundCode: "404",
+    notFoundTitle: "SIGNAL LOST",
     notFoundText: "The page you requested does not exist.",
     errorTitle: "Something went wrong",
     errorText: "We could not load this page. Please try again.",
     retryActionLabel: "Try again",
-    backHomeLabel: "Back to home",
+    backHomeLabel: "Return to hub",
   },
   waiting: {
     statusBadge: "Coming soon",
-    countdownHeading: "Countdown",
-    liveMessage: "We are live",
+    countdownHeading: "EVENT STARTS IN",
+    liveMessage: "WE ARE LIVE",
     tbaCountdownNote: "Schedule and countdown dates: TBA",
     eventsPreviewHeading: "Upcoming events",
     days: "Days",
@@ -273,7 +275,7 @@ export const siteContent: SiteConfig = {
     hiddenHeading: "Metallum 8.0",
     hudStatus: "METALLUM 8.0 // IIEST SHIBPUR // ONLINE",
     hudVersion: "v8.0",
-    registrationPending: "Registrations open soon",
+    registrationPending: "REGISTRATIONS OPEN SOON",
     scrollHint: "Scroll for location, contact and merchandise",
   },
   home: {

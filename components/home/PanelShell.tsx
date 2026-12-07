@@ -84,8 +84,25 @@ export function PanelShell({
         <div className="hud-panel-clip flex h-full w-full flex-col bg-[var(--color-surface)]">
           {isOpen ? (
             <>
-              <div className="flex items-center justify-between border-b border-[var(--color-border)] px-6 py-4">
-                <p className="font-mono text-[12px] font-semibold tracking-wider text-[var(--color-accent)]">
+              <div className="relative flex items-center justify-between overflow-hidden border-b border-[var(--color-border)] px-6 py-4">
+                <svg
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full text-[var(--color-text)] opacity-[0.06] motion-reduce:hidden"
+                >
+                  <defs>
+                    <pattern
+                      id="hud-panel-halftone"
+                      width="8"
+                      height="8"
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <circle cx="2" cy="2" r="1" fill="currentColor" />
+                    </pattern>
+                  </defs>
+                  <rect width="100%" height="100%" fill="url(#hud-panel-halftone)" />
+                </svg>
+
+                <p className="relative z-10 font-mono text-[12px] font-semibold tracking-wider text-[var(--color-accent)]">
                   {item.number} / {item.label}{" "}
                   <span className="text-[var(--color-muted)]">
                     {"// "}
@@ -96,7 +113,7 @@ export function PanelShell({
                   type="button"
                   onClick={onClose}
                   aria-label="Close panel"
-                  className="hud-btn-clip hud-btn-press inline-flex h-11 w-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)] focus-visible:bg-[var(--color-accent)]"
+                  className="hud-btn-clip hud-btn-press relative z-10 inline-flex h-11 w-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)] focus-visible:bg-[var(--color-accent)]"
                 >
                   <span className="hud-btn-clip inline-flex h-full w-full items-center justify-center bg-[var(--color-bg)] font-mono text-[14px] font-semibold text-[var(--color-text)]">
                     ✕
@@ -108,13 +125,19 @@ export function PanelShell({
                 data-lenis-prevent
                 className="flex-1 space-y-6 overflow-y-auto p-6"
               >
-                <h2
-                  ref={headingRef}
-                  tabIndex={-1}
-                  className="font-display text-[36px] font-bold uppercase leading-[0.95] text-[var(--color-text)] outline-none md:text-[44px]"
-                >
-                  {item.label}
-                </h2>
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-8 w-[3px] -skew-x-12 bg-[var(--color-accent)] motion-reduce:skew-x-0 md:h-10"
+                  />
+                  <h2
+                    ref={headingRef}
+                    tabIndex={-1}
+                    className="-skew-x-6 font-display text-[36px] font-bold uppercase leading-[0.95] text-[var(--color-text)] outline-none motion-reduce:skew-x-0 md:text-[44px]"
+                  >
+                    {item.label}
+                  </h2>
+                </div>
                 <p className="text-[16px] text-[var(--color-muted)]">{summary}</p>
                 {activePanel ? renderPanelBody(activePanel) : null}
               </div>

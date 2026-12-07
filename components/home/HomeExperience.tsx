@@ -20,6 +20,7 @@ import { LeftNav } from "./LeftNav";
 import { PanelShell } from "./PanelShell";
 import { PreviewCard } from "./PreviewCard";
 import { SocialRail } from "./SocialRail";
+import { SpeedLinesBurst } from "./SpeedLinesBurst";
 
 const ParticleCanvas = dynamic(() => import("../scene/ParticleCanvas"), {
   ssr: false,
@@ -54,6 +55,7 @@ export function HomeExperience({
   const [hoverItem, setHoverItem] = useState<NavSceneItem | null>(null);
   const [hoverTop, setHoverTop] = useState<number | null>(null);
   const [viewportWidth, setViewportWidth] = useState<number>(1280);
+  const [burstId, setBurstId] = useState(0);
 
   const navLinkRefs = useRef<Partial<Record<SceneId, HTMLAnchorElement | null>>>(
     {}
@@ -106,6 +108,9 @@ export function HomeExperience({
 
   const handleSelect = useCallback((item: NavSceneItem) => {
     const nextPanel = item.panel;
+    if (nextPanel !== null && nextPanel !== activePanel) {
+      setBurstId((prev) => prev + 1);
+    }
     setActivePanel(nextPanel);
     setHoverShape(null);
     setActiveShape(item.shape);
@@ -117,7 +122,7 @@ export function HomeExperience({
       url.searchParams.delete("panel");
     }
     window.history.pushState({ panel: nextPanel }, "", url.toString());
-  }, []);
+  }, [activePanel]);
 
   const handleClosePanel = useCallback(() => {
     const closingId: SceneId = activePanel ?? "home";
@@ -167,6 +172,7 @@ export function HomeExperience({
       ) : null}
 
       <HudFrame />
+      <SpeedLinesBurst burstId={burstId} />
 
       <section
         aria-label={siteContent.stage.hiddenHeading}
@@ -199,7 +205,7 @@ export function HomeExperience({
             }}
           />
 
-          <p className="text-[14px] font-semibold text-[var(--color-text)]">
+          <p className="font-mono text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text)]">
             {siteContent.stage.registrationPending}
           </p>
 

@@ -112,13 +112,15 @@ export function Countdown({
     const parts = getRemainingParts(parsedTarget, nowSec);
     if (parts === null) {
       return (
-        <div className="space-y-2">
-          <p className="text-[14px] font-semibold text-[var(--color-text)]">
+        <div className="w-full max-w-[440px] space-y-3">
+          <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
             {heading}
           </p>
-          <p className="inline-block rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[16px] font-semibold text-[var(--color-accent)]">
-            {liveMessage}
-          </p>
+          <div className="hud-btn-clip inline-flex bg-[var(--color-accent)] p-[1px]">
+            <p className="hud-btn-clip bg-[var(--color-surface)] px-5 py-2.5 font-mono text-[16px] font-semibold tracking-wider text-[var(--color-accent)]">
+              {liveMessage}
+            </p>
+          </div>
         </div>
       );
     }
@@ -132,7 +134,7 @@ export function Countdown({
 
     return (
       <div className="w-full max-w-[440px] space-y-3">
-        <p className="text-[14px] font-semibold text-[var(--color-text)]">
+        <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
           {heading}
         </p>
         {srSummary ? (
@@ -149,16 +151,18 @@ export function Countdown({
               key={unit.label}
               className={
                 unit.primary
-                  ? "rounded-[6px] border border-[var(--color-border)] border-t-2 border-t-[var(--color-accent)] bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4"
-                  : "rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4"
+                  ? "hud-card-clip bg-[var(--color-accent)] p-[1px]"
+                  : "hud-card-clip bg-[var(--color-border)] p-[1px]"
               }
             >
-              <p className="font-mono text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[32px]">
-                {unit.value}
-              </p>
-              <p className="mt-2 text-[11px] text-[var(--color-muted)] sm:text-[13px]">
-                {unit.label}
-              </p>
+              <div className="hud-card-clip bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4">
+                <p className="font-mono text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[32px]">
+                  {unit.value}
+                </p>
+                <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[var(--color-muted)] sm:text-[12px]">
+                  {unit.label}
+                </p>
+              </div>
             </div>
           ))}
         </div>
@@ -175,7 +179,7 @@ export function Countdown({
 
   return (
     <div className="w-full max-w-[440px] space-y-3">
-      <p className="text-[14px] font-semibold text-[var(--color-text)]">
+      <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
         {heading}
       </p>
       <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
@@ -184,16 +188,18 @@ export function Countdown({
             key={unit.label}
             className={
               unit.primary
-                ? "rounded-[6px] border border-[var(--color-border)] border-t-2 border-t-[var(--color-accent)] bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4"
-                : "rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4"
+                ? "hud-card-clip bg-[var(--color-accent)] p-[1px]"
+                : "hud-card-clip bg-[var(--color-border)] p-[1px]"
             }
           >
-            <p className="font-mono text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[32px]">
-              {unit.value}
-            </p>
-            <p className="mt-2 text-[11px] text-[var(--color-muted)] sm:text-[13px]">
-              {unit.label}
-            </p>
+            <div className="hud-card-clip bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4">
+              <p className="font-mono text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[32px]">
+                {unit.value}
+              </p>
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[var(--color-muted)] sm:text-[12px]">
+                {unit.label}
+              </p>
+            </div>
           </div>
         ))}
       </div>

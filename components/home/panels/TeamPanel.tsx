@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { teamContent } from "@/content/team";
 import { valueOrTba } from "./PanelDetailList";
+import { SlashDivider } from "./SlashDivider";
 
 export function TeamPanel() {
   const publishedMembers = teamContent.members.filter(
@@ -9,13 +10,15 @@ export function TeamPanel() {
 
   return (
     <div className="space-y-6">
-      {teamContent.groups.map((group) => {
+      {teamContent.groups.map((group, groupIndex) => {
         const members = publishedMembers.filter(
           (member) => member.group === group.id
         );
 
         return (
-          <section key={group.id} className="space-y-3">
+          <div key={group.id} className="space-y-6">
+            {groupIndex > 0 ? <SlashDivider /> : null}
+            <section className="space-y-3">
             <h3 className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
               {group.title}
             </h3>
@@ -85,7 +88,8 @@ export function TeamPanel() {
                 </p>
               </div>
             )}
-          </section>
+            </section>
+          </div>
         );
       })}
     </div>
