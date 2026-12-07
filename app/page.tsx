@@ -4,6 +4,7 @@ import { adminSignOut } from "@/app/actions/admin-auth";
 import { AuthErrorBanner } from "@/components/AuthErrorBanner";
 import { Countdown } from "@/components/Countdown";
 import { EventCard } from "@/components/EventCard";
+import { HomeExperience } from "@/components/home/HomeExperience";
 import { SocialRail } from "@/components/home/SocialRail";
 import { eventsContent } from "@/content/events";
 import { merchContent } from "@/content/merch";
@@ -12,18 +13,36 @@ import { sponsorsContent } from "@/content/sponsors";
 import { teamContent } from "@/content/team";
 import { getSiteMode } from "@/lib/admin-auth";
 import { isAdminAuthenticated } from "@/lib/admin-session";
+import { isPanelId } from "@/lib/scenes";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ authError?: string }>;
+  searchParams: Promise<{ authError?: string; panel?: string }>;
 }) {
-  const { authError } = await searchParams;
+  const { authError, panel } = await searchParams;
   const siteMode = getSiteMode();
   const isAdmin = await isAdminAuthenticated();
   const isComingSoonPublic = siteMode === "coming-soon" && !isAdmin;
   const supabaseConfigured = getSupabaseConfig() !== null;
+  const initialPanel = isPanelId(panel) ? panel : null;
+
+  if (siteMode === "live") {
+    return (
+      <div className="space-y-6">
+        {authError === "1" ? (
+          <AuthErrorBanner
+            message={siteContent.auth.callbackError}
+            retryLabel={siteContent.auth.retryLabel}
+            hint={siteContent.auth.inAppBrowserHint}
+            isConfigured={supabaseConfigured}
+          />
+        ) : null}
+        <HomeExperience initialPanel={initialPanel} />
+      </div>
+    );
+  }
 
   const mainEvents = eventsContent.items.filter(
     (item) => item.category === "Main Events"
