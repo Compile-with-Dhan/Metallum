@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="max-w-[780px] space-y-10 md:space-y-16">
-      <header className="space-y-3">
+      <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {siteContent.about.heading}
         </h1>
@@ -18,15 +18,20 @@ export default function AboutPage() {
         </p>
       </header>
 
-      <div className="space-y-8">
-        {siteContent.about.sections.map((section) => (
+      <div className="space-y-6">
+        {siteContent.about.sections.map((section, index) => (
           <section
             key={section.label}
-            className="space-y-2 border-t border-[var(--color-border)] pt-6"
+            className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6"
           >
-            <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-              {section.label}
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+                {section.label}
+              </h2>
+              <span aria-hidden="true" className="section-index">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            </div>
             <p className="text-[16px] text-[var(--color-muted)]">
               {section.value}
             </p>
@@ -34,7 +39,7 @@ export default function AboutPage() {
         ))}
       </div>
 
-      <section className="space-y-4 border-t border-[var(--color-border)] pt-6">
+      <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {siteContent.about.faqHeading}
         </h2>
@@ -42,7 +47,7 @@ export default function AboutPage() {
           {siteContent.about.faqs.map((faq) => (
             <div
               key={faq.question}
-              className="rounded-[6px] border border-[var(--color-border)] p-4"
+              className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
             >
               <p className="text-[16px] font-semibold text-[var(--color-text)]">
                 {faq.question}

@@ -29,28 +29,43 @@ export default async function HomePage({
   );
 
   const infoStrip = (
-    <section className="grid divide-y divide-[var(--color-border)] rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-      <div className="p-4">
-        <p className="text-[14px] font-semibold text-[var(--color-text)]">
-          {siteContent.labels.dates}
-        </p>
-        <p className="mt-1 text-[14px] text-[var(--color-muted)]">
+    <section className="card-3d grid divide-y divide-[var(--color-border)] overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="border-t-2 border-t-[var(--color-accent)] p-5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[14px] font-semibold text-[var(--color-text)]">
+            {siteContent.labels.dates}
+          </p>
+          <span aria-hidden="true" className="section-index">
+            01
+          </span>
+        </div>
+        <p className="mt-2 text-[16px] font-semibold tabular-nums text-[var(--color-muted)]">
           {siteContent.dateRangeDisplay}
         </p>
       </div>
-      <div className="p-4">
-        <p className="text-[14px] font-semibold text-[var(--color-text)]">
-          {siteContent.labels.venue}
-        </p>
-        <p className="mt-1 text-[14px] text-[var(--color-muted)]">
+      <div className="border-t-2 border-t-[var(--color-border)] p-5 sm:border-t-[var(--color-accent)]">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[14px] font-semibold text-[var(--color-text)]">
+            {siteContent.labels.venue}
+          </p>
+          <span aria-hidden="true" className="section-index">
+            02
+          </span>
+        </div>
+        <p className="mt-2 text-[16px] font-semibold text-[var(--color-muted)]">
           {siteContent.venue}
         </p>
       </div>
-      <div className="p-4">
-        <p className="text-[14px] font-semibold text-[var(--color-text)]">
-          {siteContent.labels.eventsCount}
-        </p>
-        <p className="mt-1 text-[14px] text-[var(--color-muted)]">
+      <div className="border-t-2 border-t-[var(--color-border)] p-5 sm:border-t-[var(--color-accent)]">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[14px] font-semibold text-[var(--color-text)]">
+            {siteContent.labels.eventsCount}
+          </p>
+          <span aria-hidden="true" className="section-index">
+            03
+          </span>
+        </div>
+        <p className="mt-2 text-[16px] font-semibold tabular-nums text-[var(--color-muted)]">
           {eventsContent.items.length}
         </p>
       </div>
@@ -101,7 +116,7 @@ export default async function HomePage({
 
         {infoStrip}
 
-        <section>
+        <section className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
           <Countdown
             targetIso={siteContent.startDateIso}
             heading={siteContent.waiting.countdownHeading}
@@ -116,19 +131,24 @@ export default async function HomePage({
           />
         </section>
 
-        <section className="space-y-4 border-t border-[var(--color-border)] pt-6">
-          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-            {siteContent.waiting.eventsPreviewHeading}
-          </h2>
+        <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+          <div className="flex items-center gap-3 border-b border-[var(--color-border)] pb-3">
+            <span aria-hidden="true" className="section-index">
+              01
+            </span>
+            <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+              {siteContent.waiting.eventsPreviewHeading}
+            </h2>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {eventsContent.items.map((event) => (
               <TiltCard key={event.slug}>
-                <div className="card-3d group flex items-center gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
+                <div className="card-3d group flex items-center gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
                   <div
                     className={
                       event.imageFit === "contain"
                         ? "relative h-[63px] w-[112px] shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[#1C1917]"
-                        : "relative h-[63px] w-[112px] shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]"
+                        : "relative h-[63px] w-[112px] shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]"
                     }
                   >
                     <Image
@@ -158,10 +178,15 @@ export default async function HomePage({
           </div>
         </section>
 
-        <section className="space-y-3 border-t border-[var(--color-border)] pt-6">
-          <h2 className="text-[16px] font-semibold text-[var(--color-text)]">
-            {siteContent.waiting.socialHeading}
-          </h2>
+        <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+          <div className="flex items-center gap-3 border-b border-[var(--color-border)] pb-3">
+            <span aria-hidden="true" className="section-index">
+              02
+            </span>
+            <h2 className="text-[16px] font-semibold text-[var(--color-text)]">
+              {siteContent.waiting.socialHeading}
+            </h2>
+          </div>
           {activeSocials.length > 0 ? (
             <ul className="flex flex-wrap gap-3 text-[14px]">
               {activeSocials.map((item) => (
@@ -269,7 +294,7 @@ export default async function HomePage({
 
       {infoStrip}
 
-      <section>
+      <section className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
         <Countdown
           targetIso={siteContent.startDateIso}
           heading={siteContent.waiting.countdownHeading}
@@ -284,25 +309,30 @@ export default async function HomePage({
         />
       </section>
 
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <section className="space-y-5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border)] pb-4">
           <div className="space-y-1">
-            <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-              {siteContent.home.eventsHeading}
-            </h2>
+            <div className="flex items-center gap-2.5">
+              <span aria-hidden="true" className="section-index">
+                01
+              </span>
+              <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+                {siteContent.home.eventsHeading}
+              </h2>
+            </div>
             <p className="text-[14px] text-[var(--color-muted)]">
               {siteContent.home.eventsNote}
             </p>
           </div>
           <Link
             href="/events"
-            className="text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+            className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent)]"
           >
-            {siteContent.home.viewAllEventsLabel}
+            {siteContent.home.viewAllEventsLabel} →
           </Link>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2">
           {eventsContent.items.map((event) => (
             <EventCard
               key={event.slug}
@@ -313,56 +343,79 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-5 sm:grid-cols-2">
         <TiltCard>
-          <div className="card-3d h-full space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-            <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-              {siteContent.home.aboutHeading}
-            </h2>
-            <p className="text-[14px] text-[var(--color-muted)]">
-              {siteContent.organiser} · {siteContent.college}
-            </p>
-            <Link
-              href="/about"
-              className="inline-block pt-1 text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
-            >
-              {siteContent.home.aboutLinkLabel}
-            </Link>
+          <div className="card-3d flex h-full flex-col justify-between space-y-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-5">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+                  {siteContent.home.aboutHeading}
+                </h2>
+                <span aria-hidden="true" className="section-index">
+                  02
+                </span>
+              </div>
+              <p className="text-[14px] text-[var(--color-muted)]">
+                {siteContent.organiser} · {siteContent.college}
+              </p>
+            </div>
+            <div>
+              <Link
+                href="/about"
+                className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent)]"
+              >
+                {siteContent.home.aboutLinkLabel} →
+              </Link>
+            </div>
           </div>
         </TiltCard>
 
         <TiltCard>
-          <div className="card-3d h-full space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-            <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-              {siteContent.home.accommodationHeading}
-            </h2>
-            <p className="text-[14px] text-[var(--color-muted)]">
-              {siteContent.home.accommodationSummary}
-            </p>
-            <Link
-              href="/accommodation"
-              className="inline-block pt-1 text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
-            >
-              {siteContent.home.accommodationLinkLabel}
-            </Link>
+          <div className="card-3d flex h-full flex-col justify-between space-y-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-5">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+                  {siteContent.home.accommodationHeading}
+                </h2>
+                <span aria-hidden="true" className="section-index">
+                  03
+                </span>
+              </div>
+              <p className="text-[14px] text-[var(--color-muted)]">
+                {siteContent.home.accommodationSummary}
+              </p>
+            </div>
+            <div>
+              <Link
+                href="/accommodation"
+                className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent)]"
+              >
+                {siteContent.home.accommodationLinkLabel} →
+              </Link>
+            </div>
           </div>
         </TiltCard>
       </section>
 
-      <section className="flex flex-wrap items-baseline justify-between gap-2 border-t border-[var(--color-border)] pt-6">
+      <section className="card-3d flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
         <div className="space-y-1">
-          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-            {siteContent.home.sponsorsHeading}
-          </h2>
+          <div className="flex items-center gap-2.5">
+            <span aria-hidden="true" className="section-index">
+              04
+            </span>
+            <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+              {siteContent.home.sponsorsHeading}
+            </h2>
+          </div>
           <p className="text-[14px] text-[var(--color-muted)]">
             {siteContent.home.sponsorsValue}
           </p>
         </div>
         <Link
           href="/sponsors"
-          className="text-[14px] font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+          className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent)]"
         >
-          {siteContent.home.sponsorsLinkLabel}
+          {siteContent.home.sponsorsLinkLabel} →
         </Link>
       </section>
     </div>

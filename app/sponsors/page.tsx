@@ -22,7 +22,7 @@ export default function SponsorsPage() {
 
   return (
     <div className="space-y-10 md:space-y-16">
-      <header className="max-w-[720px] space-y-3">
+      <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {sponsorsContent.heading}
         </h1>
@@ -66,14 +66,14 @@ export default function SponsorsPage() {
           ))}
         </div>
       ) : (
-        <section className="rounded-[6px] border border-[var(--color-border)] p-5">
+        <section className="card-3d rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
           <p className="text-[16px] text-[var(--color-muted)]">
             {sponsorsContent.emptyMessage}
           </p>
         </section>
       )}
 
-      <section className="space-y-2 border-t border-[var(--color-border)] pt-6">
+      <section className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {sponsorsContent.contactHeading}
         </h2>

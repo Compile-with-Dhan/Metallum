@@ -34,7 +34,7 @@ export default async function ProfilePage() {
 
   if (!supabaseConfigured || !supabase || !authUser) {
     return (
-      <section className="max-w-[560px] space-y-4">
+      <section className="card-3d max-w-[560px] space-y-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {siteContent.profile.signInHeading}
         </h1>
@@ -96,7 +96,7 @@ export default async function ProfilePage() {
         </h1>
       </header>
 
-      <section className="space-y-3 rounded-[6px] border border-[var(--color-border)] p-5">
+      <section className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {siteContent.profile.accountHeading}
         </h2>
@@ -122,7 +122,7 @@ export default async function ProfilePage() {
               return (
                 <li
                   key={reg.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] p-4"
+                  className="card-3d flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4"
                 >
                   <div>
                     <p className="text-[16px] font-semibold text-[var(--color-text)]">
@@ -150,7 +150,7 @@ export default async function ProfilePage() {
             })}
           </ul>
         ) : (
-          <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] p-4">
+          <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4">
             <p className="text-[14px] text-[var(--color-muted)]">
               {siteContent.profile.noRegistrations}
             </p>
@@ -170,7 +170,7 @@ export default async function ProfilePage() {
         </h2>
 
         {accommodation ? (
-          <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] p-4">
+          <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4">
             <p className="text-[14px] text-[var(--color-muted)]">
               {siteContent.accommodation.datesLabel}:{" "}
               <span className="text-[var(--color-text)]">
@@ -186,7 +186,7 @@ export default async function ProfilePage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] p-4">
+          <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4">
             <p className="text-[14px] text-[var(--color-muted)]">
               {siteContent.profile.noAccommodation}
             </p>

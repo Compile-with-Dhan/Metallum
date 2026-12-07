@@ -16,7 +16,7 @@ export default async function AdminLoginPage() {
 
   if (isAdmin) {
     return (
-      <section className="max-w-[560px] space-y-6">
+      <section className="card-3d max-w-[560px] space-y-6 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
         <div className="space-y-2">
           <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)]">
             {siteContent.adminLogin.signedInHeading}
@@ -29,14 +29,14 @@ export default async function AdminLoginPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/"
-            className="rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
+            className="btn-3d-primary inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
           >
             {siteContent.adminLogin.goHomeLabel}
           </Link>
           <form action={adminSignOut}>
             <button
               type="submit"
-              className="rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+              className="btn-3d-secondary min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
             >
               {siteContent.labels.adminSignOut}
             </button>
@@ -47,7 +47,7 @@ export default async function AdminLoginPage() {
   }
 
   return (
-    <section className="max-w-[560px] space-y-6">
+    <section className="card-3d max-w-[560px] space-y-6 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
       <div className="space-y-2">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)]">
           {siteContent.adminLogin.title}

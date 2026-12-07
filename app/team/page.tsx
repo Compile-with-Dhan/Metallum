@@ -13,7 +13,7 @@ export default function TeamPage() {
 
   return (
     <div className="space-y-10 md:space-y-16">
-      <header className="max-w-[720px] space-y-3">
+      <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {teamContent.heading}
         </h1>
@@ -22,8 +22,8 @@ export default function TeamPage() {
         </p>
       </header>
 
-      <div className="space-y-10">
-        {teamContent.groups.map((group) => {
+      <div className="space-y-8">
+        {teamContent.groups.map((group, index) => {
           const members = publishedMembers.filter(
             (member) => member.group === group.id
           );
@@ -31,11 +31,16 @@ export default function TeamPage() {
           return (
             <section
               key={group.id}
-              className="space-y-4 border-t border-[var(--color-border)] pt-6"
+              className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6"
             >
-              <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-                {group.title}
-              </h2>
+              <div className="flex items-center gap-3 border-b border-[var(--color-border)] pb-3">
+                <span aria-hidden="true" className="section-index">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+                  {group.title}
+                </h2>
+              </div>
 
               {members.length > 0 ? (
                 <div className="grid gap-4 sm:grid-cols-2">

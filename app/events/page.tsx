@@ -29,19 +29,20 @@ export default async function EventsPage({
 
   return (
     <div className="space-y-10 md:space-y-16">
-      <header className="max-w-[720px] space-y-4">
-        <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
-          {eventsContent.heading}
-        </h1>
-        <p className="text-[16px] text-[var(--color-muted)]">
-          {eventsContent.intro}
-        </p>
+      <header className="card-3d rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
+        <div className="max-w-[720px] space-y-4">
+          <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
+            {eventsContent.heading}
+          </h1>
+          <p className="text-[16px] text-[var(--color-muted)]">
+            {eventsContent.intro}
+          </p>
 
-        {eventsContent.items.length > 0 ? (
-          <nav
-            aria-label={eventsContent.filterLabel}
-            className="flex flex-wrap gap-2 pt-2"
-          >
+          {eventsContent.items.length > 0 ? (
+            <nav
+              aria-label={eventsContent.filterLabel}
+              className="flex flex-wrap gap-2 pt-2"
+            >
             <Link
               href="/events"
               aria-current={!activeCategory ? "page" : undefined}
@@ -73,6 +74,7 @@ export default async function EventsPage({
             })}
           </nav>
         ) : null}
+        </div>
       </header>
 
       {filteredEvents.length > 0 ? (

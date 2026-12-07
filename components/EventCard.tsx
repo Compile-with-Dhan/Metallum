@@ -37,12 +37,14 @@ export function EventCard({ event, linkLabel }: EventCardProps) {
             />
           </div>
 
-          <div className="space-y-2 p-5">
+          <div className="space-y-3 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
-              <span className="font-semibold text-[var(--color-accent)]">
+              <span className="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 text-[14px] font-semibold text-[var(--color-accent)]">
                 {event.category}
               </span>
-              <span className="text-[var(--color-muted)]">{event.dateTime}</span>
+              <span className="tabular-nums text-[var(--color-muted)]">
+                {event.dateTime}
+              </span>
             </div>
             <h3 className="text-[20px] font-semibold leading-snug text-[var(--color-text)]">
               {event.name}
@@ -53,7 +55,7 @@ export function EventCard({ event, linkLabel }: EventCardProps) {
           </div>
         </div>
 
-        <div className="px-5 pb-5">
+        <div className="flex items-center justify-between border-t border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-3">
           <Link
             href={`/events/${event.slug}`}
             className="btn-3d-secondary inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
@@ -66,6 +68,9 @@ export function EventCard({ event, linkLabel }: EventCardProps) {
               →
             </span>
           </Link>
+          <span className="text-[14px] font-semibold tabular-nums text-[var(--color-muted)]">
+            {event.prize}
+          </span>
         </div>
       </article>
     </TiltCard>

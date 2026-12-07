@@ -18,14 +18,18 @@ export async function Header() {
   const authUser = showFullNav ? await getAuthenticatedUser() : null;
 
   return (
-    <header className="relative border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+    <header className="relative border-t-[3px] border-t-[var(--color-accent)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
       <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-4 px-4 py-4">
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="text-[20px] font-semibold tracking-tight text-[var(--color-text)]"
+            className="inline-flex items-center gap-2 text-[20px] font-semibold tracking-tight text-[var(--color-text)]"
           >
-            {siteContent.eventName}
+            <span
+              aria-hidden="true"
+              className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--color-accent)]"
+            />
+            <span>{siteContent.eventName}</span>
           </Link>
           {isAdmin ? (
             <span className="rounded-[6px] border border-[var(--color-border)] px-2 py-0.5 text-[14px] text-[var(--color-accent)]">

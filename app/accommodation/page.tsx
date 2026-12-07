@@ -48,7 +48,7 @@ export default async function AccommodationPage() {
 
   return (
     <div className="max-w-[780px] space-y-10 md:space-y-16">
-      <header className="space-y-3">
+      <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {siteContent.accommodation.heading}
         </h1>
@@ -57,7 +57,7 @@ export default async function AccommodationPage() {
         </p>
       </header>
 
-      <section className="divide-y divide-[var(--color-border)] rounded-[6px] border border-[var(--color-border)]">
+      <section className="card-3d divide-y divide-[var(--color-border)] rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]">
         {siteContent.accommodation.details.map((row) => (
           <div
             key={row.label}
@@ -73,7 +73,7 @@ export default async function AccommodationPage() {
         ))}
       </section>
 
-      <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] p-5">
+      <section className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {siteContent.accommodation.formPlaceholderHeading}
         </h2>

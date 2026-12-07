@@ -99,7 +99,7 @@ export default async function EventDetailPage({
         />
       </div>
 
-      <header className="space-y-3">
+      <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
         <p className="text-[14px] font-semibold text-[var(--color-accent)]">
           {event.category}
         </p>
@@ -137,7 +137,7 @@ export default async function EventDetailPage({
         {metadataRows.map((row) => (
           <div
             key={row.label}
-            className="rounded-[6px] border border-[var(--color-border)] p-4"
+            className="card-3d rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4"
           >
             <p className="text-[14px] font-semibold text-[var(--color-text)]">
               {row.label}
@@ -149,7 +149,7 @@ export default async function EventDetailPage({
         ))}
       </section>
 
-      <section className="space-y-2 border-t border-[var(--color-border)] pt-6">
+      <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {eventsContent.detailLabels.description}
         </h2>
@@ -158,7 +158,7 @@ export default async function EventDetailPage({
         </p>
       </section>
 
-      <section className="space-y-2 border-t border-[var(--color-border)] pt-6">
+      <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {eventsContent.detailLabels.rules}
         </h2>
@@ -169,7 +169,7 @@ export default async function EventDetailPage({
         </ul>
       </section>
 
-      <section className="space-y-4 border-t border-[var(--color-border)] pt-6">
+      <section className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {eventsContent.detailLabels.registerHeading}
         </h2>
