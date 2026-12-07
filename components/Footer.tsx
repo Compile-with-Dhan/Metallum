@@ -1,90 +1,110 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CampusMap } from "@/components/CampusMap";
-import { SocialIcon } from "@/components/SocialIcon";
+import { merchContent } from "@/content/merch";
 import { siteContent } from "@/content/site";
 
 export function Footer() {
-  const activeSocials = siteContent.socialLinks.filter(
-    (item) => item.href.trim().length > 0
-  );
+  const featuredMerch = merchContent.items[0];
 
   return (
-    <footer className="relative z-10 border-t border-[var(--color-border)] bg-[var(--color-bg)]">
-      <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-8 px-4 py-10 md:grid-cols-[1.1fr_1fr_auto] md:items-start">
-        <div className="space-y-3">
-          <p className="font-display text-[22px] font-bold uppercase tracking-wide text-[var(--color-text)]">
-            {siteContent.edition}
-          </p>
-          <p className="text-[14px] text-[var(--color-muted)]">
-            {siteContent.shortIntro}
-          </p>
-          <p className="font-mono text-[12px] text-[var(--color-muted)]">
-            {siteContent.venue}
-          </p>
-          <div className="pt-1">
-            <a
-              href={siteContent.venueMapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
-            >
-              <span>{siteContent.labels.openMap}</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </div>
+    <footer className="relative z-20 border-t border-[var(--color-border)] bg-[var(--color-bg)]">
+      <div className="mx-auto max-w-[1100px] px-4 py-10">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.2fr_0.8fr_1fr] md:items-start">
+          <section className="min-w-0 space-y-4">
+            <h2 className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+              {siteContent.labels.locationHeading}
+            </h2>
+            <div className="space-y-1">
+              <p className="text-[16px] font-semibold text-[var(--color-text)]">
+                {siteContent.venue}
+              </p>
+              <p className="text-[14px] text-[var(--color-muted)]">
+                {siteContent.venueAddress}
+              </p>
+            </div>
+            <div>
+              <a
+                href={siteContent.venueMapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
+              >
+                <span>{siteContent.labels.openMap}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <CampusMap />
+          </section>
 
-        <div className="min-w-0 space-y-2">
-          <CampusMap />
-        </div>
-
-        <div className="flex flex-col gap-6 text-[14px] sm:flex-row sm:gap-8">
-          <div className="space-y-1.5">
-            <p className="font-semibold text-[var(--color-text)]">
+          <section className="min-w-0 space-y-3 text-[14px]">
+            <h2 className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
               {siteContent.labels.contactHeading}
-            </p>
-            <p className="text-[var(--color-muted)]">
-              {siteContent.labels.emailPrefix}: {siteContent.contactEmail}
-            </p>
-            <p className="text-[var(--color-muted)]">
-              {siteContent.labels.phonePrefix}: {siteContent.contactPhone}
-            </p>
-          </div>
+            </h2>
+            <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+              <p className="text-[var(--color-muted)]">
+                <span className="font-semibold text-[var(--color-text)]">
+                  {siteContent.labels.emailPrefix}:{" "}
+                </span>
+                {siteContent.contactEmail}
+              </p>
+              <p className="text-[var(--color-muted)]">
+                <span className="font-semibold text-[var(--color-text)]">
+                  {siteContent.labels.phonePrefix}:{" "}
+                </span>
+                {siteContent.contactPhone}
+              </p>
+            </div>
+          </section>
 
-          <div className="space-y-2">
-            <p className="font-semibold text-[var(--color-text)]">
-              {siteContent.labels.linksHeading}
-            </p>
-            <ul className="space-y-1.5">
-              {activeSocials.length > 0 ? (
-                activeSocials.map((item) => (
-                  <li key={item.label}>
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-[var(--color-muted)] underline-offset-4 hover:text-[var(--color-text)] hover:underline"
-                    >
-                      <SocialIcon platform={item.platform} />
-                      <span>{item.label}</span>
-                    </a>
-                  </li>
-                ))
-              ) : (
-                <li className="text-[var(--color-muted)]">
-                  {siteContent.labels.socialTba}
-                </li>
-              )}
-              <li>
-                <Link
-                  href="/privacy"
-                  className="text-[var(--color-muted)] underline-offset-4 hover:text-[var(--color-text)] hover:underline"
-                >
-                  {siteContent.labels.privacyLink}
-                </Link>
-              </li>
-            </ul>
-          </div>
+          {featuredMerch ? (
+            <section className="min-w-0 space-y-3">
+              <h2 className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+                {siteContent.labels.merchandiseHeading}
+              </h2>
+              <div className="flex gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]">
+                  <Image
+                    src={featuredMerch.image}
+                    alt={featuredMerch.imageAlt}
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="min-w-0 space-y-1.5 text-[14px]">
+                  <Link
+                    href="/merch"
+                    className="block font-semibold text-[var(--color-text)] underline-offset-4 hover:text-[var(--color-accent)] hover:underline"
+                  >
+                    {featuredMerch.name}
+                  </Link>
+                  <p className="text-[13px] text-[var(--color-muted)]">
+                    {featuredMerch.summary}
+                  </p>
+                  <p className="font-mono text-[12px] text-[var(--color-muted)]">
+                    {merchContent.priceLabel}: {featuredMerch.price} ·{" "}
+                    {merchContent.statusLabel}: {featuredMerch.status}
+                  </p>
+                </div>
+              </div>
+            </section>
+          ) : null}
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-[var(--color-border)] pt-5 font-mono text-[12px] text-[var(--color-muted)]">
+          <Link
+            href="/privacy"
+            className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[var(--color-text)] hover:underline"
+          >
+            {siteContent.labels.privacyLink}
+          </Link>
+          <Link
+            href="/admin-login"
+            className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[var(--color-text)] hover:underline"
+          >
+            {siteContent.labels.adminLogin}
+          </Link>
         </div>
       </div>
     </footer>

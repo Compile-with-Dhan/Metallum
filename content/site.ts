@@ -1,15 +1,6 @@
-import type { SocialPlatform } from "@/components/SocialIcon";
-
 export interface NavItem {
   label: string;
   href: string;
-}
-
-export interface SocialLink {
-  label: string;
-  href: string;
-  platform: SocialPlatform;
-  handleText: string;
 }
 
 export interface PrivacySection {
@@ -38,12 +29,12 @@ export interface SiteConfig {
   startDateIso: string;
   dateRangeDisplay: string;
   venue: string;
+  venueAddress: string;
   venueMapUrl: string;
   venueMapEmbedUrl: string;
   contactEmail: string;
   contactPhone: string;
   navItems: NavItem[];
-  socialLinks: SocialLink[];
   labels: {
     skipToContent: string;
     signIn: string;
@@ -54,6 +45,7 @@ export interface SiteConfig {
     adminSignOut: string;
     dates: string;
     venue: string;
+    locationHeading: string;
     openMap: string;
     mapHeading: string;
     mapTitle: string;
@@ -63,8 +55,8 @@ export interface SiteConfig {
     contactHeading: string;
     emailPrefix: string;
     phonePrefix: string;
-    linksHeading: string;
-    socialTba: string;
+    merchandiseHeading: string;
+    viewMerchLabel: string;
     privacyLink: string;
     openMenu: string;
     closeMenu: string;
@@ -89,11 +81,15 @@ export interface SiteConfig {
     liveMessage: string;
     tbaCountdownNote: string;
     eventsPreviewHeading: string;
-    socialHeading: string;
     days: string;
     hours: string;
     minutes: string;
     seconds: string;
+  };
+  stage: {
+    hiddenHeading: string;
+    registrationPending: string;
+    scrollHint: string;
   };
   home: {
     bannerTitle: string;
@@ -203,6 +199,7 @@ export const siteContent: SiteConfig = {
   startDateIso: "2027-01-01T00:00:00+05:30",
   dateRangeDisplay: "1 January 2027",
   venue: "IIEST Shibpur",
+  venueAddress: "Department of Metallurgy and Materials Engineering, IIEST Shibpur",
   venueMapUrl:
     "https://www.google.com/maps/search/?api=1&query=Indian+Institute+of+Engineering+Science+and+Technology+Shibpur",
   venueMapEmbedUrl:
@@ -218,38 +215,6 @@ export const siteContent: SiteConfig = {
     { label: "Team", href: "/#team" },
     { label: "Stay", href: "/#stay" },
   ],
-  socialLinks: [
-    {
-      label: "LinkedIn",
-      href: "https://in.linkedin.com/company/ssmiiests",
-      platform: "linkedin",
-      handleText: "ssmiiests",
-    },
-    {
-      label: "Instagram",
-      href: "https://www.instagram.com/ssm.iiests/",
-      platform: "instagram",
-      handleText: "@ssm.iiests",
-    },
-    {
-      label: "YouTube",
-      href: "https://www.youtube.com/@ssm-iiests",
-      platform: "youtube",
-      handleText: "@ssm-iiests",
-    },
-    {
-      label: "Facebook",
-      href: "https://www.facebook.com/ssmiiests/",
-      platform: "facebook",
-      handleText: "ssmiiests",
-    },
-    {
-      label: "Website",
-      href: "https://www.iiests.ac.in/",
-      platform: "globe",
-      handleText: "iiests.ac.in",
-    },
-  ],
   labels: {
     skipToContent: "Skip to content",
     signIn: "Sign in with Google",
@@ -260,6 +225,7 @@ export const siteContent: SiteConfig = {
     adminSignOut: "Admin sign out",
     dates: "Dates",
     venue: "Venue",
+    locationHeading: "Location",
     openMap: "Open in Google Maps",
     mapHeading: "Campus map",
     mapTitle: "Map of IIEST Shibpur",
@@ -269,8 +235,8 @@ export const siteContent: SiteConfig = {
     contactHeading: "Contact",
     emailPrefix: "Email",
     phonePrefix: "Phone",
-    linksHeading: "Links",
-    socialTba: "Social links: TBA",
+    merchandiseHeading: "Merchandise",
+    viewMerchLabel: "View merchandise",
     privacyLink: "Privacy",
     openMenu: "Open navigation menu",
     closeMenu: "Close navigation menu",
@@ -296,11 +262,15 @@ export const siteContent: SiteConfig = {
     liveMessage: "We are live",
     tbaCountdownNote: "Schedule and countdown dates: TBA",
     eventsPreviewHeading: "Upcoming events",
-    socialHeading: "Follow updates",
     days: "Days",
     hours: "Hours",
     minutes: "Minutes",
     seconds: "Seconds",
+  },
+  stage: {
+    hiddenHeading: "Metallum 8.0",
+    registrationPending: "Registrations open soon",
+    scrollHint: "Scroll for location, contact and merchandise",
   },
   home: {
     bannerTitle: "Admin preview active",

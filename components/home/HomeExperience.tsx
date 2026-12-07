@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { Countdown } from "@/components/Countdown";
 import { eventsContent } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { sponsorsContent } from "@/content/sponsors";
@@ -17,6 +18,7 @@ import {
 import { LeftNav } from "./LeftNav";
 import { PanelShell } from "./PanelShell";
 import { PreviewCard } from "./PreviewCard";
+import { SocialRail } from "./SocialRail";
 
 const ParticleCanvas = dynamic(() => import("../scene/ParticleCanvas"), {
   ssr: false,
@@ -149,7 +151,7 @@ export function HomeExperience({
   const activeItem = activePanel ? getNavSceneByPanel(activePanel) : null;
 
   return (
-    <div className="relative min-h-[75vh]">
+    <div className="relative min-h-[calc(100vh-8rem)]">
       {mounted ? (
         <div
           aria-hidden="true"
@@ -163,12 +165,56 @@ export function HomeExperience({
         </div>
       ) : null}
 
+      <section
+        aria-label={siteContent.stage.hiddenHeading}
+        className="relative z-10 flex min-h-[calc(100vh-8rem)] flex-col items-center justify-end px-11 pb-8 pt-24 text-center sm:px-14 lg:px-[240px]"
+      >
+        <h1 className="sr-only">{siteContent.stage.hiddenHeading}</h1>
+
+        <div
+          className={
+            activePanel === null
+              ? "flex w-full max-w-[460px] flex-col items-center gap-5 opacity-100 transition-opacity duration-200"
+              : "pointer-events-none flex w-full max-w-[460px] flex-col items-center gap-5 opacity-0 transition-opacity duration-200"
+          }
+        >
+          <p className="font-mono text-[12px] tracking-wide text-[var(--color-muted)] sm:text-[13px]">
+            {siteContent.edition} · {siteContent.dateRangeDisplay} ·{" "}
+            {siteContent.venue}
+          </p>
+
+          <Countdown
+            targetIso={siteContent.startDateIso}
+            heading={siteContent.waiting.countdownHeading}
+            liveMessage={siteContent.waiting.liveMessage}
+            tbaNote={siteContent.waiting.tbaCountdownNote}
+            labels={{
+              days: siteContent.waiting.days,
+              hours: siteContent.waiting.hours,
+              minutes: siteContent.waiting.minutes,
+              seconds: siteContent.waiting.seconds,
+            }}
+          />
+
+          <p className="text-[14px] font-semibold text-[var(--color-text)]">
+            {siteContent.stage.registrationPending}
+          </p>
+
+          <p className="inline-flex items-center gap-1.5 pt-2 font-mono text-[12px] text-[var(--color-muted)]">
+            <span>{siteContent.stage.scrollHint}</span>
+            <span aria-hidden="true">↓</span>
+          </p>
+        </div>
+      </section>
+
       <LeftNav
         activePanel={activePanel}
         onSelect={handleSelect}
         onHoverPreview={handleHoverPreview}
         navLinkRefs={navLinkRefs}
       />
+
+      <SocialRail />
 
       <PreviewCard
         item={hoverItem}

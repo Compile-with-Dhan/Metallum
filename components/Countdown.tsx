@@ -131,7 +131,7 @@ export function Countdown({
     ];
 
     return (
-      <div className="space-y-3">
+      <div className="w-full max-w-[440px] space-y-3">
         <p className="text-[14px] font-semibold text-[var(--color-text)]">
           {heading}
         </p>
@@ -142,7 +142,7 @@ export function Countdown({
         ) : null}
         <div
           aria-hidden="true"
-          className="grid max-w-[480px] grid-cols-4 gap-2 sm:gap-3"
+          className="grid grid-cols-4 gap-1.5 sm:gap-3"
         >
           {units.map((unit) => (
             <div
@@ -153,10 +153,10 @@ export function Countdown({
                   : "rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4"
               }
             >
-              <p className="text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[28px]">
+              <p className="font-mono text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[32px]">
                 {unit.value}
               </p>
-              <p className="mt-2 text-[12px] text-[var(--color-muted)] sm:text-[14px]">
+              <p className="mt-2 text-[11px] text-[var(--color-muted)] sm:text-[13px]">
                 {unit.label}
               </p>
             </div>
@@ -174,11 +174,11 @@ export function Countdown({
   ];
 
   return (
-    <div className="space-y-3">
+    <div className="w-full max-w-[440px] space-y-3">
       <p className="text-[14px] font-semibold text-[var(--color-text)]">
         {heading}
       </p>
-      <div className="grid max-w-[480px] grid-cols-4 gap-2 sm:gap-3">
+      <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
         {placeholderUnits.map((unit) => (
           <div
             key={unit.label}
@@ -188,10 +188,10 @@ export function Countdown({
                 : "rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4"
             }
           >
-            <p className="text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[28px]">
+            <p className="font-mono text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[32px]">
               {unit.value}
             </p>
-            <p className="mt-2 text-[12px] text-[var(--color-muted)] sm:text-[14px]">
+            <p className="mt-2 text-[11px] text-[var(--color-muted)] sm:text-[13px]">
               {unit.label}
             </p>
           </div>

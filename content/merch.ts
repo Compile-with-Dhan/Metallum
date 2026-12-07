@@ -23,7 +23,6 @@ export const merchContent = {
   noteHeading: "Ordering details",
   noteText:
     "Pre-order window, sizing chart, and payment details will be announced soon through official SSM channels.",
-  followSocialLabel: "Follow updates",
   items: [
     {
       slug: "official-metallum-tshirt",

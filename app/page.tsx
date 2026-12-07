@@ -4,7 +4,7 @@ import { adminSignOut } from "@/app/actions/admin-auth";
 import { AuthErrorBanner } from "@/components/AuthErrorBanner";
 import { Countdown } from "@/components/Countdown";
 import { EventCard } from "@/components/EventCard";
-import { SocialIcon } from "@/components/SocialIcon";
+import { SocialRail } from "@/components/home/SocialRail";
 import { eventsContent } from "@/content/events";
 import { merchContent } from "@/content/merch";
 import { siteContent } from "@/content/site";
@@ -25,9 +25,6 @@ export default async function HomePage({
   const isComingSoonPublic = siteMode === "coming-soon" && !isAdmin;
   const supabaseConfigured = getSupabaseConfig() !== null;
 
-  const activeSocials = siteContent.socialLinks.filter(
-    (item) => item.href.trim().length > 0
-  );
   const mainEvents = eventsContent.items.filter(
     (item) => item.category === "Main Events"
   );
@@ -118,31 +115,10 @@ export default async function HomePage({
                   }}
                 />
               </div>
-
-              {activeSocials.length > 0 ? (
-                <div className="space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
-                  <p className="font-mono text-[12px] font-semibold text-[var(--color-muted)]">
-                    {siteContent.waiting.socialHeading.toUpperCase()}
-                  </p>
-                  <ul className="flex flex-wrap gap-3 text-[14px]">
-                    {activeSocials.map((item) => (
-                      <li key={item.label}>
-                        <a
-                          href={item.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
-                        >
-                          <SocialIcon platform={item.platform} />
-                          <span>{item.label}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
             </div>
           </section>
+
+        <SocialRail />
       </div>
     );
   }
@@ -545,24 +521,9 @@ export default async function HomePage({
               </p>
             </div>
           </div>
-
-          {activeSocials.length > 0 ? (
-            <div className="flex flex-wrap gap-3">
-              {activeSocials.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
-                >
-                  <SocialIcon platform={item.platform} />
-                  <span>{item.label}</span>
-                </a>
-              ))}
-            </div>
-          ) : null}
         </section>
+
+      <SocialRail />
     </div>
   );
 }
