@@ -209,13 +209,13 @@ export const siteContent: SiteConfig = {
   contactEmail: "TBA",
   contactPhone: "TBA",
   navItems: [
-    { label: "Home", href: "/" },
-    { label: "About", href: "/about" },
-    { label: "Events", href: "/events" },
+    { label: "Home", href: "/#home" },
+    { label: "About", href: "/#about" },
+    { label: "Events", href: "/#events" },
     { label: "Merchs", href: "/merch" },
-    { label: "Sponsors", href: "/sponsors" },
-    { label: "Team", href: "/team" },
-    { label: "Accommodation", href: "/accommodation" },
+    { label: "Sponsors", href: "/#sponsors" },
+    { label: "Team", href: "/#team" },
+    { label: "Stay", href: "/#stay" },
   ],
   socialLinks: [
     {

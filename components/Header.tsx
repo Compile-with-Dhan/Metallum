@@ -9,7 +9,7 @@ import { AuthControls } from "./AuthControls";
 import { DesktopNav } from "./DesktopNav";
 import { MetallumLogo } from "./MetallumLogo";
 import { MobileNav } from "./MobileNav";
-import { ThemeToggle } from "./ThemeToggle";
+import { TopBarShell } from "./TopBarShell";
 
 export async function Header() {
   const siteMode = getSiteMode();
@@ -19,18 +19,18 @@ export async function Header() {
   const authUser = showFullNav ? await getAuthenticatedUser() : null;
 
   return (
-    <header className="relative border-t-[3px] border-t-[var(--color-accent)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-      <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-4 px-4 py-4">
+    <TopBarShell>
+      <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-4 px-4 py-3.5">
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 text-[20px] font-semibold tracking-tight text-[var(--color-text)]"
+            className="inline-flex items-center gap-2.5 font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)]"
           >
             <MetallumLogo className="h-7 w-7 shrink-0" />
             <span>{siteContent.eventName}</span>
           </Link>
           {isAdmin ? (
-            <span className="rounded-[6px] border border-[var(--color-border)] px-2 py-0.5 text-[14px] text-[var(--color-accent)]">
+            <span className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 font-mono text-[12px] text-[var(--color-accent)]">
               {siteContent.labels.adminPreviewBadge}
             </span>
           ) : null}
@@ -39,11 +39,6 @@ export async function Header() {
         {showFullNav ? <DesktopNav navItems={siteContent.navItems} /> : null}
 
         <div className="flex items-center gap-2">
-          <ThemeToggle
-            lightLabel={siteContent.labels.toggleLightMode}
-            darkLabel={siteContent.labels.toggleDarkMode}
-          />
-
           <div className="hidden items-center gap-2 lg:flex">
             {showFullNav ? (
               <AuthControls
@@ -63,7 +58,7 @@ export async function Header() {
               <form action={adminSignOut}>
                 <button
                   type="submit"
-                  className="btn-3d-secondary min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+                  className="min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
                 >
                   {siteContent.labels.adminSignOut}
                 </button>
@@ -71,7 +66,7 @@ export async function Header() {
             ) : (
               <Link
                 href="/admin-login"
-                className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+                className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
               >
                 {siteContent.labels.adminLogin}
               </Link>
@@ -98,6 +93,6 @@ export async function Header() {
           />
         </div>
       </div>
-    </header>
+    </TopBarShell>
   );
 }

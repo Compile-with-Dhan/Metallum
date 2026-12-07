@@ -9,7 +9,7 @@ export function Footer() {
   );
 
   return (
-    <footer className="border-t border-[var(--color-border)] bg-[var(--color-bg)]">
+    <footer className="relative z-10 border-t border-[var(--color-border)] bg-[var(--color-bg)]">
       <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-8 px-4 py-8 md:grid-cols-[1.1fr_1fr_auto] md:items-start">
         <div className="space-y-2">
           <p className="text-[16px] font-semibold text-[var(--color-text)]">
