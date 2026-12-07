@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { SHAPE_INDEX, useParticleStore } from "@/lib/particle-store";
 
 const STEEL_COLOR = new THREE.Color("#98A1AD");
 const EMBER_COLOR = new THREE.Color("#FF6A1A");
-const MORPH_DURATION_MS = 1200;
+const MORPH_DURATION_SEC = 1.2;
+const INTRO_DURATION_SEC = 1.5;
 
 const VERTEX_SHADER = `
   attribute vec3 aPosLattice;
@@ -420,7 +421,7 @@ export interface ParticleCanvasProps {
   onError?: () => void;
 }
 
-export default function ParticleCanvas({
+const ParticleCanvas = memo(function ParticleCanvas({
   offsetX = 0,
   showStats = false,
   intro = false,
@@ -440,6 +441,10 @@ export default function ParticleCanvas({
   useEffect(() => {
     offsetXRef.current = offsetX;
   }, [offsetX]);
+
+  useEffect(() => {
+    introRef.current = intro;
+  }, [intro]);
 
   useEffect(() => {
     onErrorRef.current = onError;
@@ -471,16 +476,14 @@ export default function ParticleCanvas({
         onErrorRef.current?.();
         return;
       }
-    } catch {
+      renderer.debug.checkShaderErrors = process.env.NODE_ENV === "development";
+    } catch (error) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("ParticleCanvas WebGL initialization failed:", error);
+      }
       onErrorRef.current?.();
       return;
     }
-
-    function handleContextLost(event: Event) {
-      event.preventDefault();
-      onErrorRef.current?.();
-    }
-    renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
 
     const width = window.innerWidth;
     const height = window.innerHeight;
@@ -495,7 +498,6 @@ export default function ParticleCanvas({
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
-    container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
@@ -512,101 +514,140 @@ export default function ParticleCanvas({
     const wordWidth = visibleWidth * (isNarrow ? 0.88 : 0.72);
     const shapeScale = isNarrow ? 1.55 : 2.1;
 
-    const wordPositions = sampleWordmarkPositions(baseCount, wordWidth);
-    const latticePositions = sampleCrystalLatticePositions(
-      baseCount,
-      shapeScale
-    );
-    const gearPositions = sampleGearPositions(baseCount, shapeScale * 0.78);
-    const ingotPositions = sampleIngotPositions(baseCount, shapeScale * 0.82);
-    const ringPositions = sampleRingPositions(baseCount, shapeScale);
-    const cloudPositions = sampleCloudPositions(baseCount, shapeScale);
-    const seeds = buildSeeds(baseCount);
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(wordPositions, 3)
-    );
-    geometry.setAttribute(
-      "aPosLattice",
-      new THREE.BufferAttribute(latticePositions, 3)
-    );
-    geometry.setAttribute("aPosGear", new THREE.BufferAttribute(gearPositions, 3));
-    geometry.setAttribute(
-      "aPosIngot",
-      new THREE.BufferAttribute(ingotPositions, 3)
-    );
-    geometry.setAttribute("aPosRing", new THREE.BufferAttribute(ringPositions, 3));
-    geometry.setAttribute(
-      "aPosCloud",
-      new THREE.BufferAttribute(cloudPositions, 3)
-    );
-    geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 3));
-    geometry.setDrawRange(0, activeCount);
-
-    const initialIdx = targetShapeRef.current;
-
-    let introActive = introRef.current;
-    const introStartMs = performance.now();
-    const INTRO_DURATION_MS = 1500;
-
-    const uniforms = {
-      uTime: { value: 0 },
-      uPixelRatio: { value: dpr },
-      uPointSize: { value: isNarrow ? 15.0 : 19.0 },
-      uFrom: { value: initialIdx },
-      uTo: { value: initialIdx },
-      uMorph: { value: 1 },
-      uIntro: { value: introActive ? 0 : 1 },
-      uOffsetX: {
-        value: (offsetXRef.current / Math.max(width, 1)) * visibleWidth,
-      },
-      uPointer: { value: new THREE.Vector2(999, 999) },
-      uPointerActive: { value: 0 },
-      uRadius: { value: isNarrow ? 1.1 : 1.45 },
-      uPushStrength: { value: isNarrow ? 0.42 : 0.58 },
-      uSteelColor: { value: STEEL_COLOR },
-      uEmberColor: { value: EMBER_COLOR },
+    let geometry: THREE.BufferGeometry | null = null;
+    let material: THREE.ShaderMaterial | null = null;
+    let uniforms: {
+      uTime: { value: number };
+      uPixelRatio: { value: number };
+      uPointSize: { value: number };
+      uFrom: { value: number };
+      uTo: { value: number };
+      uMorph: { value: number };
+      uIntro: { value: number };
+      uOffsetX: { value: number };
+      uPointer: { value: THREE.Vector2 };
+      uPointerActive: { value: number };
+      uRadius: { value: number };
+      uPushStrength: { value: number };
+      uSteelColor: { value: THREE.Color };
+      uEmberColor: { value: THREE.Color };
     };
 
-    const material = new THREE.ShaderMaterial({
-      vertexShader: VERTEX_SHADER,
-      fragmentShader: FRAGMENT_SHADER,
-      uniforms,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.NormalBlending,
-    });
+    const initialIdx = targetShapeRef.current;
+    let introActive = introRef.current;
 
-    const points = new THREE.Points(geometry, material);
-    scene.add(points);
+    try {
+      const wordPositions = sampleWordmarkPositions(baseCount, wordWidth);
+      const latticePositions = sampleCrystalLatticePositions(
+        baseCount,
+        shapeScale
+      );
+      const gearPositions = sampleGearPositions(baseCount, shapeScale * 0.78);
+      const ingotPositions = sampleIngotPositions(baseCount, shapeScale * 0.82);
+      const ringPositions = sampleRingPositions(baseCount, shapeScale);
+      const cloudPositions = sampleCloudPositions(baseCount, shapeScale);
+      const seeds = buildSeeds(baseCount);
+
+      geometry = new THREE.BufferGeometry();
+      geometry.setAttribute(
+        "position",
+        new THREE.BufferAttribute(wordPositions, 3)
+      );
+      geometry.setAttribute(
+        "aPosLattice",
+        new THREE.BufferAttribute(latticePositions, 3)
+      );
+      geometry.setAttribute("aPosGear", new THREE.BufferAttribute(gearPositions, 3));
+      geometry.setAttribute(
+        "aPosIngot",
+        new THREE.BufferAttribute(ingotPositions, 3)
+      );
+      geometry.setAttribute("aPosRing", new THREE.BufferAttribute(ringPositions, 3));
+      geometry.setAttribute(
+        "aPosCloud",
+        new THREE.BufferAttribute(cloudPositions, 3)
+      );
+      geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 3));
+      geometry.setDrawRange(0, activeCount);
+
+      uniforms = {
+        uTime: { value: 0 },
+        uPixelRatio: { value: dpr },
+        uPointSize: { value: isNarrow ? 15.0 : 19.0 },
+        uFrom: { value: initialIdx },
+        uTo: { value: initialIdx },
+        uMorph: { value: 1 },
+        uIntro: { value: introActive ? 0 : 1 },
+        uOffsetX: {
+          value: (offsetXRef.current / Math.max(width, 1)) * visibleWidth,
+        },
+        uPointer: { value: new THREE.Vector2(999, 999) },
+        uPointerActive: { value: 0 },
+        uRadius: { value: isNarrow ? 1.1 : 1.45 },
+        uPushStrength: { value: isNarrow ? 0.42 : 0.58 },
+        uSteelColor: { value: STEEL_COLOR },
+        uEmberColor: { value: EMBER_COLOR },
+      };
+
+      material = new THREE.ShaderMaterial({
+        vertexShader: VERTEX_SHADER,
+        fragmentShader: FRAGMENT_SHADER,
+        uniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.NormalBlending,
+      });
+
+      const points = new THREE.Points(geometry, material);
+      scene.add(points);
+      renderer.compile(scene, camera);
+    } catch (error) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("ParticleCanvas shader/buffer setup failed:", error);
+      }
+      geometry?.dispose();
+      material?.dispose();
+      renderer.dispose();
+      onErrorRef.current?.();
+      return;
+    }
+
+    container.appendChild(renderer.domElement);
 
     const pointerTarget = new THREE.Vector2(0, 0);
     const pointerCurrent = new THREE.Vector2(0, 0);
     const ndcVec = new THREE.Vector3();
     let hasManualPointer = false;
     let isTouchActive = false;
-    let lastInteractionTime = 0;
+    let lastInteractionSec = 0;
+
+    let elapsedSec = 0;
+    let introElapsedSec = 0;
+    let fromIdx = initialIdx;
+    let toIdx = initialIdx;
+    let morphElapsedSec = MORPH_DURATION_SEC;
+    let morphProgress = 1;
 
     function updatePointerFromClient(clientX: number, clientY: number) {
-      const nx = (clientX / window.innerWidth) * 2 - 1;
-      const ny = -(clientY / window.innerHeight) * 2 + 1;
+      const nx = (clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      const ny = -(clientY / Math.max(window.innerHeight, 1)) * 2 + 1;
       ndcVec.set(nx, ny, 0.5).unproject(camera);
       const dir = ndcVec.sub(camera.position).normalize();
+      if (Math.abs(dir.z) < 0.0001) return;
       const distance = -camera.position.z / dir.z;
       const worldPos = camera.position.clone().add(dir.multiplyScalar(distance));
       pointerTarget.set(worldPos.x, worldPos.y);
       hasManualPointer = true;
-      lastInteractionTime = performance.now();
+      lastInteractionSec = elapsedSec;
     }
 
-    function handleMouseMove(e: MouseEvent) {
+    function handlePointerMove(e: PointerEvent) {
+      if (e.pointerType === "touch") return;
       if (isTouchActive) return;
       updatePointerFromClient(e.clientX, e.clientY);
     }
 
-    function handleMouseLeave() {
+    function handlePointerLeave() {
       if (!isTouchActive) hasManualPointer = false;
     }
 
@@ -634,7 +675,7 @@ export default function ParticleCanvas({
       const w = window.innerWidth;
       const h = window.innerHeight;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      camera.aspect = w / h;
+      camera.aspect = w / Math.max(h, 1);
       camera.position.z = w < 768 ? 9.5 : 7.5;
       camera.position.y = w < 768 ? -0.5 : -0.45;
       camera.updateProjectionMatrix();
@@ -646,34 +687,33 @@ export default function ParticleCanvas({
 
     let rafId = 0;
     let paused = document.hidden;
-    let startTime = performance.now();
+    let contextLost = false;
+    let restoreTimer: number | null = null;
     let prevFrameNow = performance.now();
     let fpsFrames = 0;
     let fpsWindowStart = performance.now();
     let perfSamples = 0;
     let perfDurationSum = 0;
 
-    let fromIdx = initialIdx;
-    let toIdx = initialIdx;
-    let morphStartMs = performance.now();
-    let morphProgress = 1;
-
     function renderFrame(now: number) {
-      if (paused || !renderer) return;
+      if (paused || contextLost || !renderer) return;
 
-      const frameMs = Math.min(now - prevFrameNow, 100);
+      const rawFrameMs = now - prevFrameNow;
       prevFrameNow = now;
-      const dtSec = frameMs * 0.001;
+      const clampedFrameMs = Number.isFinite(rawFrameMs)
+        ? Math.min(Math.max(rawFrameMs, 0), 50)
+        : 0;
+      const dtSec = clampedFrameMs * 0.001;
 
       if (!hasReducedParticles) {
-        perfDurationSum += frameMs;
+        perfDurationSum += clampedFrameMs;
         perfSamples += 1;
         if (perfSamples >= 60) {
           const avgFrameMs = perfDurationSum / perfSamples;
           if (avgFrameMs > 22) {
             hasReducedParticles = true;
             activeCount = Math.floor(baseCount * 0.6);
-            geometry.setDrawRange(0, activeCount);
+            geometry?.setDrawRange(0, activeCount);
           }
           perfDurationSum = 0;
           perfSamples = 0;
@@ -686,18 +726,19 @@ export default function ParticleCanvas({
         if (nearerShape === desiredIdx && fromIdx !== toIdx) {
           fromIdx = toIdx;
           toIdx = desiredIdx;
-          morphStartMs = now - (1 - morphProgress) * MORPH_DURATION_MS;
+          morphElapsedSec = (1 - morphProgress) * MORPH_DURATION_SEC;
         } else {
           fromIdx = nearerShape;
           toIdx = desiredIdx;
-          morphStartMs = now;
+          morphElapsedSec = 0;
         }
       }
 
       if (fromIdx === toIdx) {
         morphProgress = 1;
       } else {
-        const linear = Math.min(1, Math.max(0, (now - morphStartMs) / MORPH_DURATION_MS));
+        morphElapsedSec = Math.min(MORPH_DURATION_SEC, morphElapsedSec + dtSec);
+        const linear = Math.min(1, morphElapsedSec / MORPH_DURATION_SEC);
         morphProgress = easeInOutCubic(linear);
         if (linear >= 1) {
           fromIdx = toIdx;
@@ -710,10 +751,8 @@ export default function ParticleCanvas({
       uniforms.uMorph.value = morphProgress;
 
       if (introActive) {
-        const introLinear = Math.min(
-          1,
-          Math.max(0, (now - introStartMs) / INTRO_DURATION_MS)
-        );
+        introElapsedSec = Math.min(INTRO_DURATION_SEC, introElapsedSec + dtSec);
+        const introLinear = Math.min(1, introElapsedSec / INTRO_DURATION_SEC);
         uniforms.uIntro.value = easeInOutCubic(introLinear);
         if (introLinear >= 1) {
           uniforms.uIntro.value = 1;
@@ -729,17 +768,17 @@ export default function ParticleCanvas({
         1 - Math.exp(-8 * dtSec)
       );
 
-      const elapsed = (now - startTime) * 0.001;
-      uniforms.uTime.value = elapsed;
+      elapsedSec += dtSec;
+      uniforms.uTime.value = elapsedSec;
 
       const useWander =
         !hasManualPointer ||
-        (!isTouchActive && now - lastInteractionTime > 4500);
+        (!isTouchActive && elapsedSec - lastInteractionSec > 4.5);
 
       if (useWander) {
         const wanderX =
-          uniforms.uOffsetX.value + Math.sin(elapsed * 0.52) * (wordWidth * 0.34);
-        const wanderY = Math.sin(elapsed * 0.85) * 0.36;
+          uniforms.uOffsetX.value + Math.sin(elapsedSec * 0.52) * (wordWidth * 0.34);
+        const wanderY = Math.sin(elapsedSec * 0.85) * 0.36;
         pointerTarget.set(wanderX, wanderY);
         uniforms.uPointerActive.value = THREE.MathUtils.lerp(
           uniforms.uPointerActive.value,
@@ -759,7 +798,10 @@ export default function ParticleCanvas({
 
       try {
         renderer.render(scene, camera);
-      } catch {
+      } catch (error) {
+        if (process.env.NODE_ENV === "development") {
+          console.error("ParticleCanvas render failed:", error);
+        }
         onErrorRef.current?.();
         return;
       }
@@ -781,6 +823,50 @@ export default function ParticleCanvas({
       rafId = window.requestAnimationFrame(renderFrame);
     }
 
+    function handleContextLost(event: Event) {
+      event.preventDefault();
+      contextLost = true;
+      paused = true;
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (restoreTimer !== null) {
+        window.clearTimeout(restoreTimer);
+      }
+      restoreTimer = window.setTimeout(() => {
+        if (contextLost) {
+          onErrorRef.current?.();
+        }
+      }, 3000);
+    }
+
+    function handleContextRestored() {
+      if (restoreTimer !== null) {
+        window.clearTimeout(restoreTimer);
+        restoreTimer = null;
+      }
+      contextLost = false;
+      if (!renderer) {
+        onErrorRef.current?.();
+        return;
+      }
+      try {
+        renderer.compile(scene, camera);
+      } catch (error) {
+        if (process.env.NODE_ENV === "development") {
+          console.error("ParticleCanvas context restore failed:", error);
+        }
+        onErrorRef.current?.();
+        return;
+      }
+      paused = document.hidden;
+      prevFrameNow = performance.now();
+      if (!paused && rafId === 0) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
+    }
+
     function handleVisibilityChange() {
       if (document.hidden) {
         paused = true;
@@ -788,20 +874,24 @@ export default function ParticleCanvas({
           window.cancelAnimationFrame(rafId);
           rafId = 0;
         }
-      } else if (paused) {
+      } else if (paused && !contextLost) {
         paused = false;
         prevFrameNow = performance.now();
         fpsFrames = 0;
         fpsWindowStart = performance.now();
         perfSamples = 0;
         perfDurationSum = 0;
-        startTime = performance.now() - uniforms.uTime.value * 1000;
         rafId = window.requestAnimationFrame(renderFrame);
       }
     }
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    window.addEventListener("mouseleave", handleMouseLeave);
+    renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
+    renderer.domElement.addEventListener(
+      "webglcontextrestored",
+      handleContextRestored
+    );
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerleave", handlePointerLeave);
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
     window.addEventListener("touchmove", handleTouchMove, { passive: true });
     window.addEventListener("touchend", handleTouchEnd, { passive: true });
@@ -815,22 +905,27 @@ export default function ParticleCanvas({
 
     return () => {
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
-      renderer.domElement.removeEventListener(
+      if (restoreTimer !== null) window.clearTimeout(restoreTimer);
+      renderer?.domElement.removeEventListener(
         "webglcontextlost",
         handleContextLost
       );
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseleave", handleMouseLeave);
+      renderer?.domElement.removeEventListener(
+        "webglcontextrestored",
+        handleContextRestored
+      );
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("touchend", handleTouchEnd);
       window.removeEventListener("touchcancel", handleTouchEnd);
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      geometry.dispose();
-      material.dispose();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
+      geometry?.dispose();
+      material?.dispose();
+      renderer?.dispose();
+      if (renderer?.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
     };
@@ -851,4 +946,6 @@ export default function ParticleCanvas({
       ) : null}
     </>
   );
-}
+});
+
+export default ParticleCanvas;

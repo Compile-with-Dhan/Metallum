@@ -3,7 +3,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-export function TopBarShell({ children }: { children: ReactNode }) {
+export function TopBarShell({
+  hasStageOnHome = false,
+  isAdmin = false,
+  children,
+}: {
+  hasStageOnHome?: boolean;
+  isAdmin?: boolean;
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
@@ -17,7 +25,10 @@ export function TopBarShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
-  const isTransparent = pathname === "/" && !scrolled;
+  const isStageRoute =
+    (pathname === "/" && hasStageOnHome) ||
+    (pathname === "/admin-login" && isAdmin);
+  const isTransparent = (pathname === "/" || isStageRoute) && !scrolled;
 
   return (
     <header

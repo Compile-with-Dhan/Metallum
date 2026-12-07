@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { NavItem } from "@/content/site";
 import { AuthControls } from "./AuthControls";
 
 interface MobileNavProps {
   navItems: NavItem[];
+  hasStageOnHome: boolean;
   showFullNav: boolean;
   isAdmin: boolean;
   userEmail: string | null;
@@ -24,6 +26,7 @@ interface MobileNavProps {
 
 export function MobileNav({
   navItems,
+  hasStageOnHome,
   showFullNav,
   isAdmin,
   userEmail,
@@ -38,9 +41,14 @@ export function MobileNav({
   closeMenuLabel,
   adminSignOutAction,
 }: MobileNavProps) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
+
+  const isStageRoute =
+    (pathname === "/" && hasStageOnHome) ||
+    (pathname === "/admin-login" && isAdmin);
 
   useEffect(() => {
     if (!open) return;
@@ -60,6 +68,24 @@ export function MobileNav({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open]);
+
+  if (isStageRoute) {
+    if (showFullNav && supabaseConfigured) {
+      return (
+        <div className="lg:hidden">
+          <AuthControls
+            userEmail={userEmail}
+            isConfigured={supabaseConfigured}
+            signInLabel={signInLabel}
+            signOutLabel={signOutLabel}
+            profileLabel={profileLabel}
+            unavailableLabel={authUnavailableLabel}
+          />
+        </div>
+      );
+    }
+    return null;
+  }
 
   return (
     <div className="lg:hidden">

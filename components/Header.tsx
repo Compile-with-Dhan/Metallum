@@ -14,12 +14,13 @@ import { TopBarShell } from "./TopBarShell";
 export async function Header() {
   const siteMode = getSiteMode();
   const isAdmin = await isAdminAuthenticated();
-  const showFullNav = siteMode === "live" || isAdmin;
+  const hasStageOnHome = siteMode === "live" || isAdmin;
+  const showFullNav = hasStageOnHome;
   const supabaseConfigured = getSupabaseConfig() !== null;
   const authUser = showFullNav ? await getAuthenticatedUser() : null;
 
   return (
-    <TopBarShell>
+    <TopBarShell hasStageOnHome={hasStageOnHome} isAdmin={isAdmin}>
       <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-4 px-4 py-3.5">
         <div className="flex items-center gap-3">
           <Link
@@ -30,13 +31,19 @@ export async function Header() {
             <span>{siteContent.eventName}</span>
           </Link>
           {isAdmin ? (
-            <span className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 font-mono text-[12px] text-[var(--color-accent)]">
+            <span className="hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 font-mono text-[12px] text-[var(--color-accent)] sm:inline-flex">
               {siteContent.labels.adminPreviewBadge}
             </span>
           ) : null}
         </div>
 
-        {showFullNav ? <DesktopNav navItems={siteContent.navItems} /> : null}
+        {showFullNav ? (
+          <DesktopNav
+            navItems={siteContent.navItems}
+            hasStageOnHome={hasStageOnHome}
+            isAdmin={isAdmin}
+          />
+        ) : null}
 
         <div className="flex items-center gap-2">
           <div className="hidden items-center gap-2 lg:flex">
@@ -75,6 +82,7 @@ export async function Header() {
 
           <MobileNav
             navItems={siteContent.navItems}
+            hasStageOnHome={hasStageOnHome}
             showFullNav={showFullNav}
             isAdmin={isAdmin}
             userEmail={

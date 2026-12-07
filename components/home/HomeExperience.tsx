@@ -11,7 +11,7 @@ import { teamContent } from "@/content/team";
 import { setActiveShape, setHoverShape } from "@/lib/particle-store";
 import {
   getNavSceneByPanel,
-  isPanelId,
+  parsePanelParam,
   type NavSceneItem,
   type PanelId,
   type SceneId,
@@ -29,6 +29,7 @@ const ParticleCanvas = dynamic(() => import("../scene/ParticleCanvas"), {
 });
 
 const INTRO_STORAGE_KEY = "metallum_intro_seen";
+const FORCE_3D_STORAGE_KEY = "metallum_force_3d";
 
 interface NavigatorWithConnection extends Navigator {
   connection?: {
@@ -67,15 +68,11 @@ function isWebGLSupported(): boolean {
   }
 }
 
-function shouldUseStaticFallback(): boolean {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return true;
-  }
-  const nav = navigator as NavigatorWithConnection;
-  if (nav.connection?.saveData) {
-    return true;
-  }
-  return !isWebGLSupported();
+function parsePanelFromLocation(): PanelId | null {
+  const params = new URLSearchParams(window.location.search);
+  const values = params.getAll("panel");
+  if (values.length !== 1) return null;
+  return parsePanelParam(values[0]);
 }
 
 export function HomeExperience({
@@ -84,7 +81,10 @@ export function HomeExperience({
   initialPanel?: PanelId | null;
 }) {
   const [mounted, setMounted] = useState(false);
-  const [useFallback, setUseFallback] = useState(false);
+  const [webglSupported, setWebglSupported] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [saveData, setSaveData] = useState(false);
+  const [force3d, setForce3d] = useState(false);
   const [canvasError, setCanvasError] = useState(false);
   const [introActive, setIntroActive] = useState(false);
   const [activePanel, setActivePanel] = useState<PanelId | null>(initialPanel);
@@ -103,12 +103,27 @@ export function HomeExperience({
     setActiveShape(initialScene.shape);
 
     let introTimer: number | null = null;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const rafId = window.requestAnimationFrame(() => {
-      const fallbackNeeded = shouldUseStaticFallback();
-      let shouldRunIntro = false;
+      const nav = navigator as NavigatorWithConnection;
+      const isSaveData = Boolean(nav.connection?.saveData);
+      const isReduced = motionQuery.matches;
+      const hasWebgl = isWebGLSupported();
 
-      if (!fallbackNeeded && initialPanel === null) {
+      let savedForce3d = false;
+      try {
+        savedForce3d =
+          window.sessionStorage.getItem(FORCE_3D_STORAGE_KEY) === "1";
+      } catch {
+        savedForce3d = false;
+      }
+
+      const canRunCanvas =
+        hasWebgl && !isSaveData && (!isReduced || savedForce3d);
+
+      let shouldRunIntro = false;
+      if (canRunCanvas && !isReduced && initialPanel === null) {
         try {
           if (window.sessionStorage.getItem(INTRO_STORAGE_KEY) !== "1") {
             window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
@@ -119,7 +134,10 @@ export function HomeExperience({
         }
       }
 
-      setUseFallback(fallbackNeeded);
+      setWebglSupported(hasWebgl);
+      setSaveData(isSaveData);
+      setReducedMotion(isReduced);
+      setForce3d(savedForce3d);
       setIntroActive(shouldRunIntro);
       setViewportWidth(window.innerWidth);
       setMounted(true);
@@ -131,18 +149,24 @@ export function HomeExperience({
       }
     });
 
+    function handleMotionChange(event: MediaQueryListEvent) {
+      setReducedMotion(event.matches);
+    }
+
     function handleResize() {
       setViewportWidth(window.innerWidth);
     }
 
     function handlePopState() {
-      const param = new URLSearchParams(window.location.search).get("panel");
-      const nextPanel = isPanelId(param) ? param : null;
+      const nextPanel = parsePanelFromLocation();
       setActivePanel(nextPanel);
+      setHoverItem(null);
+      setHoverTop(null);
       setHoverShape(null);
       setActiveShape(getNavSceneByPanel(nextPanel).shape);
     }
 
+    motionQuery.addEventListener("change", handleMotionChange);
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("popstate", handlePopState);
 
@@ -151,6 +175,7 @@ export function HomeExperience({
       if (introTimer !== null) {
         window.clearTimeout(introTimer);
       }
+      motionQuery.removeEventListener("change", handleMotionChange);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("popstate", handlePopState);
     };
@@ -185,7 +210,11 @@ export function HomeExperience({
       } else {
         url.searchParams.delete("panel");
       }
-      window.history.pushState({ panel: nextPanel }, "", url.toString());
+      window.history.pushState(
+        { panel: nextPanel },
+        "",
+        `${url.pathname}${url.search}`
+      );
     },
     [activePanel]
   );
@@ -198,7 +227,7 @@ export function HomeExperience({
 
     const url = new URL(window.location.href);
     url.searchParams.delete("panel");
-    window.history.pushState({ panel: null }, "", url.toString());
+    window.history.pushState({ panel: null }, "", `${url.pathname}${url.search}`);
 
     window.requestAnimationFrame(() => {
       navLinkRefs.current[closingId]?.focus();
@@ -223,10 +252,40 @@ export function HomeExperience({
     setIntroActive(false);
   }, []);
 
+  const handleToggle3d = useCallback(() => {
+    const next = !force3d;
+    setForce3d(next);
+    if (next) {
+      setIntroActive(false);
+    }
+    try {
+      if (next) {
+        window.sessionStorage.setItem(FORCE_3D_STORAGE_KEY, "1");
+      } else {
+        window.sessionStorage.removeItem(FORCE_3D_STORAGE_KEY);
+      }
+    } catch {
+      return;
+    }
+  }, [force3d]);
+
   const isMobileDimmed = activePanel !== null && viewportWidth < 1024;
   const offsetX = computeDesktopOffsetX(activePanel !== null, viewportWidth);
   const activeItem = activePanel ? getNavSceneByPanel(activePanel) : null;
-  const showFallbackImage = mounted && (useFallback || canvasError);
+
+  const canRender3d =
+    mounted &&
+    webglSupported &&
+    !saveData &&
+    !canvasError &&
+    (!reducedMotion || force3d);
+  const showFallbackImage = mounted && !canRender3d;
+  const canOffer3dToggle =
+    mounted &&
+    webglSupported &&
+    !saveData &&
+    !canvasError &&
+    (reducedMotion || force3d);
 
   return (
     <div className="relative min-h-[calc(100vh-7.5rem)]">
@@ -256,7 +315,7 @@ export function HomeExperience({
             </div>
           </div>
         </div>
-      ) : mounted ? (
+      ) : canRender3d ? (
         <div
           aria-hidden="true"
           className={
@@ -277,9 +336,35 @@ export function HomeExperience({
       <HudFrame />
       <SpeedLinesBurst burstId={burstId} />
 
+      {canOffer3dToggle ? (
+        <div className="absolute bottom-3 left-14 z-20 sm:bottom-4 sm:left-20">
+          <button
+            type="button"
+            aria-pressed={force3d}
+            aria-label={siteContent.stage.toggle3dAriaLabel}
+            onClick={handleToggle3d}
+            className="hud-btn-press inline-flex min-h-11 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+          >
+            <span
+              className={
+                force3d
+                  ? "hud-btn-clip inline-flex min-h-9 bg-[var(--color-accent)] p-[1px]"
+                  : "hud-btn-clip inline-flex min-h-9 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]"
+              }
+            >
+              <span className="hud-btn-clip inline-flex min-h-[34px] items-center bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text)]">
+                {force3d
+                  ? siteContent.stage.toggle3dOnLabel
+                  : siteContent.stage.toggle3dOffLabel}
+              </span>
+            </span>
+          </button>
+        </div>
+      ) : null}
+
       <section
         aria-label={siteContent.stage.hiddenHeading}
-        className="relative z-10 flex min-h-[calc(100vh-7.5rem)] flex-col items-center justify-end pb-6 pl-6 pr-14 pt-10 text-center sm:px-16 lg:px-[240px]"
+        className="relative z-10 flex min-h-[calc(100vh-7.5rem)] flex-col items-center justify-end pb-16 pl-6 pr-14 pt-10 text-center sm:px-16 sm:pb-12 lg:px-[240px] lg:pb-8"
       >
         <h1 className="sr-only">{siteContent.stage.hiddenHeading}</h1>
 

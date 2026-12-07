@@ -4,8 +4,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavItem } from "@/content/site";
 
-export function DesktopNav({ navItems }: { navItems: NavItem[] }) {
+export function DesktopNav({
+  navItems,
+  hasStageOnHome,
+  isAdmin,
+}: {
+  navItems: NavItem[];
+  hasStageOnHome: boolean;
+  isAdmin: boolean;
+}) {
   const pathname = usePathname();
+  const isStageRoute =
+    (pathname === "/" && hasStageOnHome) ||
+    (pathname === "/admin-login" && isAdmin);
+
+  if (isStageRoute) {
+    return null;
+  }
 
   return (
     <nav
@@ -13,7 +28,10 @@ export function DesktopNav({ navItems }: { navItems: NavItem[] }) {
       className="hidden items-center gap-1 lg:flex"
     >
       {navItems.map((item) => {
-        const isActive = item.href === "/merch" && pathname === "/merch";
+        const isActive =
+          item.href === "/"
+            ? pathname === "/"
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
         return (
           <Link

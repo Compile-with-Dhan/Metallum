@@ -13,20 +13,20 @@ import { sponsorsContent } from "@/content/sponsors";
 import { teamContent } from "@/content/team";
 import { getSiteMode } from "@/lib/admin-auth";
 import { isAdminAuthenticated } from "@/lib/admin-session";
-import { isPanelId } from "@/lib/scenes";
+import { parsePanelParam } from "@/lib/scenes";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ authError?: string; panel?: string }>;
+  searchParams: Promise<{ authError?: string; panel?: string | string[] }>;
 }) {
   const { authError, panel } = await searchParams;
   const siteMode = getSiteMode();
   const isAdmin = await isAdminAuthenticated();
   const isComingSoonPublic = siteMode === "coming-soon" && !isAdmin;
   const supabaseConfigured = getSupabaseConfig() !== null;
-  const initialPanel = isPanelId(panel) ? panel : null;
+  const initialPanel = parsePanelParam(panel);
 
   if (siteMode === "live" || isAdmin) {
     return (

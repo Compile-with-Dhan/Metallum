@@ -5,7 +5,7 @@ import { AdminLoginForm } from "@/components/AdminLoginForm";
 import { HomeExperience } from "@/components/home/HomeExperience";
 import { siteContent } from "@/content/site";
 import { isAdminAuthenticated } from "@/lib/admin-session";
-import { isPanelId } from "@/lib/scenes";
+import { parsePanelParam } from "@/lib/scenes";
 
 export const metadata: Metadata = {
   title: siteContent.adminLogin.title,
@@ -16,11 +16,11 @@ export const metadata: Metadata = {
 export default async function AdminLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ panel?: string }>;
+  searchParams: Promise<{ panel?: string | string[] }>;
 }) {
   const isAdmin = await isAdminAuthenticated();
   const { panel } = await searchParams;
-  const initialPanel = isPanelId(panel) ? panel : null;
+  const initialPanel = parsePanelParam(panel);
 
   if (isAdmin) {
     return (

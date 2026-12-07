@@ -94,6 +94,9 @@ export interface SiteConfig {
     bootLine: string;
     fallbackImage: string;
     fallbackAlt: string;
+    toggle3dOffLabel: string;
+    toggle3dOnLabel: string;
+    toggle3dAriaLabel: string;
     registrationPending: string;
     scrollHint: string;
   };
@@ -213,13 +216,13 @@ export const siteContent: SiteConfig = {
   contactEmail: "TBA",
   contactPhone: "TBA",
   navItems: [
-    { label: "Home", href: "/#home" },
-    { label: "About", href: "/#about" },
-    { label: "Events", href: "/#events" },
-    { label: "Merchs", href: "/merch" },
-    { label: "Sponsors", href: "/#sponsors" },
-    { label: "Team", href: "/#team" },
-    { label: "Stay", href: "/#stay" },
+    { label: "Home", href: "/" },
+    { label: "About", href: "/about" },
+    { label: "Events", href: "/events" },
+    { label: "Merch", href: "/merch" },
+    { label: "Sponsors", href: "/sponsors" },
+    { label: "Team", href: "/team" },
+    { label: "Accommodation", href: "/accommodation" },
   ],
   labels: {
     skipToContent: "Skip to content",
@@ -281,6 +284,9 @@ export const siteContent: SiteConfig = {
     bootLine: "BOOTING METALLUM 8.0...",
     fallbackImage: "/images/scene-01-fallback.webp",
     fallbackAlt: "Metallum 8.0 particle wordmark",
+    toggle3dOffLabel: "3D STAGE: OFF",
+    toggle3dOnLabel: "3D STAGE: ON",
+    toggle3dAriaLabel: "Toggle interactive 3D particle stage",
     registrationPending: "REGISTRATIONS OPEN SOON",
     scrollHint: "Scroll for location, contact and merchandise",
   },

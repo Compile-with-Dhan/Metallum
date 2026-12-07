@@ -87,6 +87,13 @@ export function isPanelId(value: string | null | undefined): value is PanelId {
   );
 }
 
+export function parsePanelParam(
+  value: string | string[] | null | undefined
+): PanelId | null {
+  if (typeof value !== "string") return null;
+  return isPanelId(value) ? value : null;
+}
+
 export function getNavSceneByPanel(
   panel: PanelId | null
 ): NavSceneItem {
