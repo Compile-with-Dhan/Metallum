@@ -115,7 +115,7 @@ export function LeftNav({
         </div>
 
         <nav aria-label="Primary stage sections">
-          <ul className="space-y-2.5">
+          <ul className="space-y-2">
             {NAV_SCENES.map((item) => {
               const isActive = item.id === activeSceneId;
               return (
@@ -138,14 +138,26 @@ export function LeftNav({
                     onBlur={scheduleHidePreview}
                     className={
                       isActive
-                        ? "group flex min-h-11 items-center gap-2.5 font-display text-[24px] font-bold uppercase leading-none tracking-wide text-[var(--color-accent)]"
-                        : "group flex min-h-11 items-center gap-2.5 font-display text-[24px] font-bold uppercase leading-none tracking-wide text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-text)] focus-visible:text-[var(--color-text)]"
+                        ? "group flex min-h-11 items-center gap-2 font-display text-[22px] font-bold uppercase leading-none tracking-wide text-[var(--color-accent)]"
+                        : "group flex min-h-11 items-center gap-2 font-display text-[22px] font-bold uppercase leading-none tracking-wide text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-text)] focus-visible:text-[var(--color-text)]"
                     }
                   >
+                    <span
+                      aria-hidden="true"
+                      className="hud-nav-marker flex shrink-0 items-center gap-1"
+                    >
+                      <span className="h-5 w-[2px] bg-[var(--color-accent)]" />
+                      <span className="hud-nav-triangle" />
+                    </span>
                     <span className="font-mono text-[12px] font-semibold">
                       {item.number}
                     </span>
-                    <span>{item.label}</span>
+                    <span className="hud-nav-shift flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span>{item.label}</span>
+                      <span className="font-mono text-[10px] font-semibold tracking-wider text-[var(--color-muted)]">
+                        {item.tag}
+                      </span>
+                    </span>
                   </a>
                 </li>
               );
@@ -161,10 +173,12 @@ export function LeftNav({
           onClick={() => setMobileOpen(true)}
           aria-expanded={mobileOpen}
           aria-controls="stage-mobile-nav"
-          className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]"
+          className="hud-btn-clip hud-btn-press inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)] focus-visible:bg-[var(--color-accent)]"
         >
-          <span className="text-[var(--color-accent)]">MENU</span>
-          <span aria-hidden="true">☰</span>
+          <span className="hud-btn-clip inline-flex min-h-[42px] items-center gap-2 bg-[var(--color-surface)] px-3.5 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]">
+            <span className="text-[var(--color-accent)]">MENU</span>
+            <span aria-hidden="true">☰</span>
+          </span>
         </button>
       </div>
 
@@ -190,9 +204,11 @@ export function LeftNav({
                 setMobileOpen(false);
                 mobileTriggerRef.current?.focus();
               }}
-              className="min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]"
+              className="hud-btn-clip hud-btn-press inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)] focus-visible:bg-[var(--color-accent)]"
             >
-              CLOSE
+              <span className="hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-surface)] px-4 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]">
+                CLOSE
+              </span>
             </button>
           </div>
 
@@ -212,12 +228,15 @@ export function LeftNav({
                       }}
                       className={
                         isActive
-                          ? "flex min-h-11 items-center gap-3 font-display text-[36px] font-bold uppercase leading-none text-[var(--color-accent)]"
-                          : "flex min-h-11 items-center gap-3 font-display text-[36px] font-bold uppercase leading-none text-[var(--color-text)]"
+                          ? "flex min-h-11 flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-[36px] font-bold uppercase leading-none text-[var(--color-accent)]"
+                          : "flex min-h-11 flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-[36px] font-bold uppercase leading-none text-[var(--color-text)]"
                       }
                     >
                       <span className="font-mono text-[14px]">{item.number}</span>
                       <span>{item.label}</span>
+                      <span className="font-mono text-[12px] font-semibold tracking-wider text-[var(--color-muted)]">
+                        {item.tag}
+                      </span>
                     </a>
                   </li>
                 );

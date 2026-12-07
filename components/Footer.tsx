@@ -28,10 +28,12 @@ export function Footer() {
                 href={siteContent.venueMapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
+                className="hud-btn-clip hud-btn-press inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)] focus-visible:bg-[var(--color-accent)]"
               >
-                <span>{siteContent.labels.openMap}</span>
-                <span aria-hidden="true">→</span>
+                <span className="hud-btn-clip inline-flex min-h-[42px] items-center gap-2 bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]">
+                  <span>{siteContent.labels.openMap}</span>
+                  <span aria-hidden="true">→</span>
+                </span>
               </a>
             </div>
             <CampusMap />

@@ -31,11 +31,19 @@ export function EventsPanel() {
               onClick={() => setActiveCategory(category)}
               className={
                 isSelected
-                  ? "min-h-11 rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-bg)] px-4 py-2 font-mono text-[13px] font-semibold text-[var(--color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
-                  : "min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 font-mono text-[13px] font-semibold text-[var(--color-muted)] hover:border-[var(--color-text)] hover:text-[var(--color-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+                  ? "hud-btn-clip hud-btn-press inline-flex min-h-11 bg-[var(--color-accent)] p-[1px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+                  : "hud-btn-clip hud-btn-press inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
               }
             >
-              {category}
+              <span
+                className={
+                  isSelected
+                    ? "hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-bg)] px-4 py-2 font-mono text-[13px] font-semibold text-[var(--color-accent)]"
+                    : "hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-bg)] px-4 py-2 font-mono text-[13px] font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)]"
+                }
+              >
+                {category}
+              </span>
             </button>
           );
         })}

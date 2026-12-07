@@ -14,6 +14,7 @@ export interface NavSceneItem {
   number: string;
   id: SceneId;
   label: string;
+  tag: string;
   panel: PanelId | null;
   shape: ShapeId;
   href: string;
@@ -24,6 +25,7 @@ export const NAV_SCENES: readonly NavSceneItem[] = [
     number: "01",
     id: "home",
     label: "HOME",
+    tag: "HUB",
     panel: null,
     shape: "wordmark",
     href: "?panel=",
@@ -32,6 +34,7 @@ export const NAV_SCENES: readonly NavSceneItem[] = [
     number: "02",
     id: "about",
     label: "ABOUT",
+    tag: "INTEL",
     panel: "about",
     shape: "lattice",
     href: "?panel=about",
@@ -40,6 +43,7 @@ export const NAV_SCENES: readonly NavSceneItem[] = [
     number: "03",
     id: "events",
     label: "EVENTS",
+    tag: "QUESTS",
     panel: "events",
     shape: "gear",
     href: "?panel=events",
@@ -48,6 +52,7 @@ export const NAV_SCENES: readonly NavSceneItem[] = [
     number: "04",
     id: "sponsors",
     label: "SPONSORS",
+    tag: "ALLIES",
     panel: "sponsors",
     shape: "ingot",
     href: "?panel=sponsors",
@@ -56,6 +61,7 @@ export const NAV_SCENES: readonly NavSceneItem[] = [
     number: "05",
     id: "team",
     label: "TEAM",
+    tag: "CREW",
     panel: "team",
     shape: "ring",
     href: "?panel=team",
@@ -64,6 +70,7 @@ export const NAV_SCENES: readonly NavSceneItem[] = [
     number: "06",
     id: "accommodation",
     label: "ACCOMMODATION",
+    tag: "BASE CAMP",
     panel: "accommodation",
     shape: "cloud",
     href: "?panel=accommodation",

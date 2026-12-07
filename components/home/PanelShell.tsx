@@ -77,42 +77,50 @@ export function PanelShell({
         aria-label={item ? item.label : "Panel"}
         className={
           isOpen
-            ? "fixed inset-0 z-40 flex flex-col border-r border-[var(--color-border)] bg-[var(--color-surface)] transition-transform duration-300 ease-out lg:bottom-0 lg:left-[220px] lg:right-auto lg:top-[68px] lg:w-[min(560px,calc(100vw-220px))] lg:translate-x-0"
-            : "pointer-events-none fixed inset-0 z-40 flex -translate-x-full flex-col border-r border-[var(--color-border)] bg-[var(--color-surface)] transition-transform duration-300 ease-out lg:bottom-0 lg:left-[220px] lg:right-auto lg:top-[68px] lg:w-[min(560px,calc(100vw-220px))]"
+            ? "hud-panel-clip fixed inset-0 z-40 flex bg-[var(--color-border)] p-[1px] transition-transform duration-300 ease-out lg:bottom-0 lg:left-[220px] lg:right-auto lg:top-[68px] lg:w-[min(560px,calc(100vw-220px))] lg:translate-x-0"
+            : "hud-panel-clip pointer-events-none fixed inset-0 z-40 flex -translate-x-full bg-[var(--color-border)] p-[1px] transition-transform duration-300 ease-out lg:bottom-0 lg:left-[220px] lg:right-auto lg:top-[68px] lg:w-[min(560px,calc(100vw-220px))]"
         }
       >
-        {isOpen ? (
-          <>
-            <div className="flex items-center justify-between border-b border-[var(--color-border)] px-6 py-4">
-              <p className="font-mono text-[12px] font-semibold tracking-wider text-[var(--color-accent)]">
-                {item.number} / {item.label}
-              </p>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close panel"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] font-mono text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
-              >
-                ✕
-              </button>
-            </div>
+        <div className="hud-panel-clip flex h-full w-full flex-col bg-[var(--color-surface)]">
+          {isOpen ? (
+            <>
+              <div className="flex items-center justify-between border-b border-[var(--color-border)] px-6 py-4">
+                <p className="font-mono text-[12px] font-semibold tracking-wider text-[var(--color-accent)]">
+                  {item.number} / {item.label}{" "}
+                  <span className="text-[var(--color-muted)]">
+                    {"// "}
+                    {item.tag}
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close panel"
+                  className="hud-btn-clip hud-btn-press inline-flex h-11 w-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)] focus-visible:bg-[var(--color-accent)]"
+                >
+                  <span className="hud-btn-clip inline-flex h-full w-full items-center justify-center bg-[var(--color-bg)] font-mono text-[14px] font-semibold text-[var(--color-text)]">
+                    ✕
+                  </span>
+                </button>
+              </div>
 
-            <div
-              data-lenis-prevent
-              className="flex-1 space-y-6 overflow-y-auto p-6"
-            >
-              <h2
-                ref={headingRef}
-                tabIndex={-1}
-                className="font-display text-[36px] font-bold uppercase leading-[0.95] text-[var(--color-text)] outline-none md:text-[44px]"
+              <div
+                data-lenis-prevent
+                className="flex-1 space-y-6 overflow-y-auto p-6"
               >
-                {item.label}
-              </h2>
-              <p className="text-[16px] text-[var(--color-muted)]">{summary}</p>
-              {activePanel ? renderPanelBody(activePanel) : null}
-            </div>
-          </>
-        ) : null}
+                <h2
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="font-display text-[36px] font-bold uppercase leading-[0.95] text-[var(--color-text)] outline-none md:text-[44px]"
+                >
+                  {item.label}
+                </h2>
+                <p className="text-[16px] text-[var(--color-muted)]">{summary}</p>
+                {activePanel ? renderPanelBody(activePanel) : null}
+              </div>
+            </>
+          ) : null}
+        </div>
       </aside>
     </>
   );

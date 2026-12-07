@@ -88,6 +88,8 @@ export interface SiteConfig {
   };
   stage: {
     hiddenHeading: string;
+    hudStatus: string;
+    hudVersion: string;
     registrationPending: string;
     scrollHint: string;
   };
@@ -269,6 +271,8 @@ export const siteContent: SiteConfig = {
   },
   stage: {
     hiddenHeading: "Metallum 8.0",
+    hudStatus: "METALLUM 8.0 // IIEST SHIBPUR // ONLINE",
+    hudVersion: "v8.0",
     registrationPending: "Registrations open soon",
     scrollHint: "Scroll for location, contact and merchandise",
   },

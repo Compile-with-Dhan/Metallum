@@ -62,6 +62,89 @@ a {
   box-shadow: none;
 }
 
+.hud-panel-clip {
+  --hud-cut: 12px;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--hud-cut)) 0,
+    100% var(--hud-cut),
+    100% 100%,
+    0 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .hud-panel-clip {
+    --hud-cut: 24px;
+  }
+}
+
+.hud-card-clip {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    0 100%
+  );
+}
+
+.hud-btn-clip,
+.btn-3d-primary,
+.btn-3d-secondary {
+  clip-path: polygon(
+    8px 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%,
+    0 8px
+  );
+}
+
+.hud-btn-press:not(:disabled):active,
+.btn-3d-primary:not(:disabled):active,
+.btn-3d-secondary:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.hud-nav-triangle {
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid var(--color-accent);
+}
+
+.hud-nav-marker {
+  opacity: 0;
+  transition: opacity 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hud-nav-shift {
+  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .group:hover .hud-nav-marker {
+    opacity: 1;
+  }
+
+  .group:hover .hud-nav-shift {
+    transform: translateX(4px);
+  }
+}
+
+.group:focus-visible .hud-nav-marker,
+.group[aria-current="page"] .hud-nav-marker {
+  opacity: 1;
+}
+
+.group:focus-visible .hud-nav-shift,
+.group[aria-current="page"] .hud-nav-shift {
+  transform: translateX(4px);
+}
+
 @media (hover: hover) {
   .btn-3d-primary:not(:disabled):hover {
     opacity: 0.92;
@@ -110,5 +193,15 @@ textarea:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .hud-nav-shift,
+  .group:hover .hud-nav-shift,
+  .group:focus-visible .hud-nav-shift,
+  .group[aria-current="page"] .hud-nav-shift,
+  .hud-btn-press:not(:disabled):active,
+  .btn-3d-primary:not(:disabled):active,
+  .btn-3d-secondary:not(:disabled):active {
+    transform: none !important;
   }
 }

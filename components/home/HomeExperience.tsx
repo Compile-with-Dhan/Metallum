@@ -15,6 +15,7 @@ import {
   type PanelId,
   type SceneId,
 } from "@/lib/scenes";
+import { HudFrame } from "./HudFrame";
 import { LeftNav } from "./LeftNav";
 import { PanelShell } from "./PanelShell";
 import { PreviewCard } from "./PreviewCard";
@@ -164,6 +165,8 @@ export function HomeExperience({
           <ParticleCanvas offsetX={offsetX} showStats={false} />
         </div>
       ) : null}
+
+      <HudFrame />
 
       <section
         aria-label={siteContent.stage.hiddenHeading}
