@@ -373,7 +373,7 @@ export default async function HomePage({
                 {siteContent.home.mainEventsNote}
               </p>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {mainEvents.map((event) => (
                 <EventCard
                   key={event.slug}
@@ -393,7 +393,7 @@ export default async function HomePage({
                 {siteContent.home.preEventsNote}
               </p>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {preEvents.map((event) => (
                 <EventCard
                   key={event.slug}

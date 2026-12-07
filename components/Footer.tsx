@@ -10,25 +10,36 @@ export function Footer() {
 
   return (
     <footer className="relative z-10 border-t border-[var(--color-border)] bg-[var(--color-bg)]">
-      <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-8 px-4 py-8 md:grid-cols-[1.1fr_1fr_auto] md:items-start">
-        <div className="space-y-2">
-          <p className="text-[16px] font-semibold text-[var(--color-text)]">
+      <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-8 px-4 py-10 md:grid-cols-[1.1fr_1fr_auto] md:items-start">
+        <div className="space-y-3">
+          <p className="font-display text-[22px] font-bold uppercase tracking-wide text-[var(--color-text)]">
             {siteContent.edition}
           </p>
           <p className="text-[14px] text-[var(--color-muted)]">
             {siteContent.shortIntro}
           </p>
-          <p className="text-[14px] text-[var(--color-muted)]">
+          <p className="font-mono text-[12px] text-[var(--color-muted)]">
             {siteContent.venue}
           </p>
+          <div className="pt-1">
+            <a
+              href={siteContent.venueMapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
+            >
+              <span>{siteContent.labels.openMap}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
 
-        <div className="min-w-0">
+        <div className="min-w-0 space-y-2">
           <CampusMap />
         </div>
 
         <div className="flex flex-col gap-6 text-[14px] sm:flex-row sm:gap-8">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <p className="font-semibold text-[var(--color-text)]">
               {siteContent.labels.contactHeading}
             </p>
