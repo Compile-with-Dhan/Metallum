@@ -16,6 +16,6 @@
     <line x1="250" y1="250" x2="235" y2="265"/>
   </g>
   <polygon points="320,164 334,180 320,196 306,180" fill="#B45309"/>
-  <text x="32" y="42" fill="#57534E" font-family="system-ui, sans-serif" font-size="12" font-weight="600" letter-spacing="1.5">02 / MEMORIAL QUIZ</text>
+  <text x="32" y="42" fill="#57534E" font-family="system-ui, sans-serif" font-size="12" font-weight="600" letter-spacing="1.5">MAIN EVENTS / MEMORIAL QUIZ</text>
   <text x="608" y="324" text-anchor="end" fill="#57534E" font-family="system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="1">OPEN STAGE</text>
 </svg>

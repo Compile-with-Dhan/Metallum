@@ -7,6 +7,7 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { AuthControls } from "./AuthControls";
 import { DesktopNav } from "./DesktopNav";
+import { MetallumLogo } from "./MetallumLogo";
 import { MobileNav } from "./MobileNav";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -23,12 +24,9 @@ export async function Header() {
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-[20px] font-semibold tracking-tight text-[var(--color-text)]"
+            className="inline-flex items-center gap-2.5 text-[20px] font-semibold tracking-tight text-[var(--color-text)]"
           >
-            <span
-              aria-hidden="true"
-              className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--color-accent)]"
-            />
+            <MetallumLogo className="h-7 w-7 shrink-0" />
             <span>{siteContent.eventName}</span>
           </Link>
           {isAdmin ? (
@@ -46,7 +44,7 @@ export async function Header() {
             darkLabel={siteContent.labels.toggleDarkMode}
           />
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             {showFullNav ? (
               <AuthControls
                 userEmail={

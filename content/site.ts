@@ -100,7 +100,22 @@ export interface SiteConfig {
     bannerText: string;
     eventsHeading: string;
     eventsNote: string;
+    mainEventsHeading: string;
+    mainEventsNote: string;
+    preEventsHeading: string;
+    preEventsNote: string;
     viewAllEventsLabel: string;
+    merchHeading: string;
+    merchLinkLabel: string;
+    participationHeading: string;
+    participationSteps: Array<{
+      step: string;
+      title: string;
+      detail: string;
+    }>;
+    scheduleHeading: string;
+    scheduleValue: string;
+    scheduleFaqLabel: string;
     aboutHeading: string;
     aboutLinkLabel: string;
     accommodationHeading: string;
@@ -197,6 +212,7 @@ export const siteContent: SiteConfig = {
     { label: "Home", href: "/" },
     { label: "About", href: "/about" },
     { label: "Events", href: "/events" },
+    { label: "Merchs", href: "/merch" },
     { label: "Sponsors", href: "/sponsors" },
     { label: "Team", href: "/team" },
     { label: "Accommodation", href: "/accommodation" },
@@ -291,7 +307,39 @@ export const siteContent: SiteConfig = {
       "Public visitors currently see the coming-soon waiting page. You are viewing the main panel as an admin.",
     eventsHeading: "Events",
     eventsNote: "Event schedule, rules, fees, and prizes: TBA",
+    mainEventsHeading: "Main Events",
+    mainEventsNote:
+      "Flagship metallurgy, materials testing, engineering design, quiz, and placement tracks.",
+    preEventsHeading: "Pre-Events",
+    preEventsNote:
+      "Warmup tournaments and competitions in chess, esports, and programming.",
     viewAllEventsLabel: "View all events",
+    merchHeading: "Merchs",
+    merchLinkLabel: "View official merchandise",
+    participationHeading: "How participation works",
+    participationSteps: [
+      {
+        step: "01",
+        title: "Sign in with Google",
+        detail:
+          "Use your Google account once to create your participant profile before registering.",
+      },
+      {
+        step: "02",
+        title: "Register for open events",
+        detail:
+          "Submit your phone and college details (plus In-Game Name and BGMI or Riot ID for esports).",
+      },
+      {
+        step: "03",
+        title: "Track status in Profile",
+        detail:
+          "Check your registered events and campus accommodation request status anytime under Profile.",
+      },
+    ],
+    scheduleHeading: "Schedule & announcements",
+    scheduleValue: "Event dates, reporting times, and room allocations: TBA",
+    scheduleFaqLabel: "View About & FAQs",
     aboutHeading: "About Metallum",
     aboutLinkLabel: "Read about the event and organisers",
     accommodationHeading: "Accommodation",

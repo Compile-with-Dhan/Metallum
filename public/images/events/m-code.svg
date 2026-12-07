@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#1C1917"/>
+  <rect x="16" y="16" width="608" height="328" rx="4" stroke="#292524" stroke-width="1"/>
+  <rect x="148" y="84" width="344" height="192" rx="6" fill="#292524" stroke="#44403C" stroke-width="1.5"/>
+  <line x1="148" y1="116" x2="492" y2="116" stroke="#44403C" stroke-width="1"/>
+  <circle cx="170" cy="100" r="4" fill="#F59E0B"/>
+  <circle cx="186" cy="100" r="4" fill="#57534E"/>
+  <circle cx="202" cy="100" r="4" fill="#57534E"/>
+  <g stroke="#FAFAF9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="246,162 214,196 246,230"/>
+    <polyline points="394,162 426,196 394,230"/>
+  </g>
+  <path d="M286 226 V164 L320 202 L354 164 V226" stroke="#F59E0B" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <text x="32" y="42" fill="#A8A29E" font-family="system-ui, sans-serif" font-size="12" font-weight="600" letter-spacing="1.5">PRE-EVENTS / CODING</text>
+</svg>

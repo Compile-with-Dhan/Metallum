@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EventCard } from "@/components/EventCard";
 import { eventsContent } from "@/content/events";
+import { siteContent } from "@/content/site";
 
 export const metadata: Metadata = {
   title: eventsContent.heading,
@@ -16,9 +17,7 @@ export default async function EventsPage({
   const { category } = await searchParams;
   const activeCategory = category?.trim() || "";
 
-  const categories = Array.from(
-    new Set(eventsContent.items.map((event) => event.category))
-  );
+  const categories = eventsContent.categories;
 
   const filteredEvents = activeCategory
     ? eventsContent.items.filter(
@@ -26,6 +25,11 @@ export default async function EventsPage({
           event.category.toLowerCase() === activeCategory.toLowerCase()
       )
     : eventsContent.items;
+
+  const categoryNotes: Record<string, string> = {
+    "Main Events": siteContent.home.mainEventsNote,
+    "Pre-Events": siteContent.home.preEventsNote,
+  };
 
   return (
     <div className="space-y-10 md:space-y-16">
@@ -43,42 +47,86 @@ export default async function EventsPage({
               aria-label={eventsContent.filterLabel}
               className="flex flex-wrap gap-2 pt-2"
             >
-            <Link
-              href="/events"
-              aria-current={!activeCategory ? "page" : undefined}
-              className={
-                !activeCategory
-                  ? "btn-3d-primary inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
-                  : "btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
-              }
-            >
-              {eventsContent.allCategoriesLabel}
-            </Link>
-            {categories.map((cat) => {
-              const isSelected =
-                activeCategory.toLowerCase() === cat.toLowerCase();
-              return (
-                <Link
-                  key={cat}
-                  href={`/events?category=${encodeURIComponent(cat)}`}
-                  aria-current={isSelected ? "page" : undefined}
-                  className={
-                    isSelected
-                      ? "btn-3d-primary inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
-                      : "btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
-                  }
-                >
-                  {cat}
-                </Link>
-              );
-            })}
-          </nav>
-        ) : null}
+              <Link
+                href="/events"
+                aria-current={!activeCategory ? "page" : undefined}
+                className={
+                  !activeCategory
+                    ? "btn-3d-primary inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
+                    : "btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+                }
+              >
+                {eventsContent.allCategoriesLabel} ({eventsContent.items.length})
+              </Link>
+              {categories.map((cat) => {
+                const isSelected =
+                  activeCategory.toLowerCase() === cat.toLowerCase();
+                const count = eventsContent.items.filter(
+                  (event) => event.category === cat
+                ).length;
+                return (
+                  <Link
+                    key={cat}
+                    href={`/events?category=${encodeURIComponent(cat)}`}
+                    aria-current={isSelected ? "page" : undefined}
+                    className={
+                      isSelected
+                        ? "btn-3d-primary inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
+                        : "btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+                    }
+                  >
+                    {cat} ({count})
+                  </Link>
+                );
+              })}
+            </nav>
+          ) : null}
         </div>
       </header>
 
-      {filteredEvents.length > 0 ? (
-        <section className="grid gap-4 sm:grid-cols-2">
+      {!activeCategory ? (
+        <div className="space-y-10">
+          {categories.map((cat, index) => {
+            const groupItems = eventsContent.items.filter(
+              (event) => event.category === cat
+            );
+            return (
+              <section
+                key={cat}
+                className="space-y-5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border)] pb-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2.5">
+                      <span aria-hidden="true" className="section-index">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+                        {cat}
+                      </h2>
+                    </div>
+                    <p className="text-[14px] text-[var(--color-muted)]">
+                      {categoryNotes[cat] ?? ""}
+                    </p>
+                  </div>
+                  <span className="section-index">{groupItems.length}</span>
+                </div>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {groupItems.map((event) => (
+                    <EventCard
+                      key={event.slug}
+                      event={event}
+                      linkLabel={eventsContent.cardLinkLabel}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : filteredEvents.length > 0 ? (
+        <section className="grid gap-5 sm:grid-cols-2">
           {filteredEvents.map((event) => (
             <EventCard
               key={event.slug}
@@ -88,7 +136,7 @@ export default async function EventsPage({
           ))}
         </section>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
           <p className="text-[16px] text-[var(--color-muted)]">
             {eventsContent.items.length === 0
               ? eventsContent.emptyMessage
@@ -97,7 +145,7 @@ export default async function EventsPage({
           {eventsContent.items.length > 0 && activeCategory ? (
             <Link
               href="/events"
-              className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
+              className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
             >
               {eventsContent.allCategoriesLabel}
             </Link>

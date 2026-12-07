@@ -10,7 +10,7 @@ export function DesktopNav({ navItems }: { navItems: NavItem[] }) {
   return (
     <nav
       aria-label="Primary navigation"
-      className="hidden items-center gap-1 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-1 md:flex"
+      className="hidden items-center gap-0.5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-1 lg:flex"
     >
       {navItems.map((item) => {
         const isActive =
@@ -25,8 +25,8 @@ export function DesktopNav({ navItems }: { navItems: NavItem[] }) {
             aria-current={isActive ? "page" : undefined}
             className={
               isActive
-                ? "rounded-[4px] bg-[var(--color-bg)] px-3 py-1.5 text-[14px] font-semibold text-[var(--color-accent)] shadow-[inset_0_-2px_0_0_var(--color-accent)]"
-                : "rounded-[4px] px-3 py-1.5 text-[14px] font-normal text-[var(--color-muted)] hover:bg-[var(--color-bg)] hover:text-[var(--color-text)]"
+                ? "whitespace-nowrap rounded-[4px] bg-[var(--color-bg)] px-2.5 py-1.5 text-[14px] font-semibold text-[var(--color-accent)] shadow-[inset_0_-2px_0_0_var(--color-accent)]"
+                : "whitespace-nowrap rounded-[4px] px-2.5 py-1.5 text-[14px] font-normal text-[var(--color-muted)] hover:bg-[var(--color-bg)] hover:text-[var(--color-text)]"
             }
           >
             {item.label}

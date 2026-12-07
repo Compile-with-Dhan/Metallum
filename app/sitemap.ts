@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     "/about",
     "/events",
+    "/merch",
     "/sponsors",
     "/team",
     "/accommodation",

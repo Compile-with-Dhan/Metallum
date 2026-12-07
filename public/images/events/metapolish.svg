@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#F5F5F4"/>
+  <rect x="16" y="16" width="608" height="328" rx="4" stroke="#E7E5E4" stroke-width="1"/>
+  <circle cx="320" cy="180" r="112" fill="#FAFAF9" stroke="#1C1917" stroke-width="2"/>
+  <circle cx="320" cy="180" r="88" stroke="#D6D3D1" stroke-width="1.25" stroke-dasharray="6 4"/>
+  <circle cx="320" cy="180" r="56" stroke="#1C1917" stroke-width="1.5"/>
+  <circle cx="320" cy="180" r="26" fill="#B45309" fill-opacity="0.12" stroke="#B45309" stroke-width="2"/>
+  <g stroke="#B45309" stroke-width="1.5">
+    <line x1="252" y1="112" x2="278" y2="138"/>
+    <line x1="388" y1="248" x2="362" y2="222"/>
+    <line x1="388" y1="112" x2="362" y2="138"/>
+    <line x1="252" y1="248" x2="278" y2="222"/>
+  </g>
+  <circle cx="320" cy="180" r="5" fill="#1C1917"/>
+  <path d="M460 180 A140 140 0 0 1 320 320" stroke="#B45309" stroke-width="1.75" fill="none"/>
+  <polyline points="328,314 318,320 328,326" stroke="#B45309" stroke-width="1.75" fill="none"/>
+  <text x="32" y="42" fill="#57534E" font-family="system-ui, sans-serif" font-size="12" font-weight="600" letter-spacing="1.5">MAIN EVENTS / METALLOGRAPHY</text>
+</svg>
