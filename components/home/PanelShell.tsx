@@ -113,10 +113,12 @@ export function PanelShell({
                   type="button"
                   onClick={onClose}
                   aria-label="Close panel"
-                  className="hud-btn-clip hud-btn-press relative z-10 inline-flex h-11 w-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)] focus-visible:bg-[var(--color-accent)]"
+                  className="hud-btn-press relative z-10 inline-flex h-11 w-11"
                 >
-                  <span className="hud-btn-clip inline-flex h-full w-full items-center justify-center bg-[var(--color-bg)] font-mono text-[14px] font-semibold text-[var(--color-text)]">
-                    ✕
+                  <span className="hud-btn-clip inline-flex h-full w-full bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
+                    <span className="hud-btn-clip inline-flex h-full w-full items-center justify-center bg-[var(--color-bg)] font-mono text-[14px] font-semibold text-[var(--color-text)]">
+                      ✕
+                    </span>
                   </span>
                 </button>
               </div>

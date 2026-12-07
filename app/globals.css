@@ -57,7 +57,14 @@ a {
 }
 
 .btn-3d-primary,
-.btn-3d-secondary,
+.btn-3d-secondary {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
 .card-3d {
   box-shadow: none;
 }
@@ -89,9 +96,7 @@ a {
   );
 }
 
-.hud-btn-clip,
-.btn-3d-primary,
-.btn-3d-secondary {
+.hud-btn-clip {
   clip-path: polygon(
     8px 0,
     100% 0,
@@ -100,6 +105,65 @@ a {
     0 100%,
     0 8px
   );
+}
+
+.btn-3d-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-accent);
+  clip-path: polygon(
+    8px 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%,
+    0 8px
+  );
+  transition: opacity 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.btn-3d-secondary::before,
+.btn-3d-secondary::after {
+  content: "";
+  position: absolute;
+  clip-path: polygon(
+    8px 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%,
+    0 8px
+  );
+}
+
+.btn-3d-secondary::before {
+  inset: 0;
+  z-index: -2;
+  background-color: var(--color-border);
+  transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.btn-3d-secondary::after {
+  inset: 1px;
+  z-index: -1;
+  background-color: var(--color-bg);
+  transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .btn-3d-primary:not(:disabled):hover::before {
+    opacity: 0.92;
+  }
+
+  .btn-3d-secondary:not(:disabled):hover::before {
+    background-color: var(--color-accent);
+  }
+
+  .btn-3d-secondary:not(:disabled):hover::after {
+    background-color: var(--color-surface);
+  }
 }
 
 .hud-btn-press:not(:disabled):active,

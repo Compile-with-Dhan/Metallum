@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { Countdown } from "@/components/Countdown";
 import { eventsContent } from "@/content/events";
 import { siteContent } from "@/content/site";
@@ -15,6 +16,7 @@ import {
   type PanelId,
   type SceneId,
 } from "@/lib/scenes";
+import { BootLine } from "./BootLine";
 import { HudFrame } from "./HudFrame";
 import { LeftNav } from "./LeftNav";
 import { PanelShell } from "./PanelShell";
@@ -25,6 +27,14 @@ import { SpeedLinesBurst } from "./SpeedLinesBurst";
 const ParticleCanvas = dynamic(() => import("../scene/ParticleCanvas"), {
   ssr: false,
 });
+
+const INTRO_STORAGE_KEY = "metallum_intro_seen";
+
+interface NavigatorWithConnection extends Navigator {
+  connection?: {
+    saveData?: boolean;
+  };
+}
 
 const SUMMARIES: Record<SceneId, string> = {
   home: siteContent.shortIntro,
@@ -45,12 +55,38 @@ function computeDesktopOffsetX(
   return occupiedRightEdge / 2;
 }
 
+function isWebGLSupported(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function shouldUseStaticFallback(): boolean {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return true;
+  }
+  const nav = navigator as NavigatorWithConnection;
+  if (nav.connection?.saveData) {
+    return true;
+  }
+  return !isWebGLSupported();
+}
+
 export function HomeExperience({
   initialPanel = null,
 }: {
   initialPanel?: PanelId | null;
 }) {
   const [mounted, setMounted] = useState(false);
+  const [useFallback, setUseFallback] = useState(false);
+  const [canvasError, setCanvasError] = useState(false);
+  const [introActive, setIntroActive] = useState(false);
   const [activePanel, setActivePanel] = useState<PanelId | null>(initialPanel);
   const [hoverItem, setHoverItem] = useState<NavSceneItem | null>(null);
   const [hoverTop, setHoverTop] = useState<number | null>(null);
@@ -66,9 +102,33 @@ export function HomeExperience({
     const initialScene = getNavSceneByPanel(initialPanel);
     setActiveShape(initialScene.shape);
 
+    let introTimer: number | null = null;
+
     const rafId = window.requestAnimationFrame(() => {
-      setMounted(true);
+      const fallbackNeeded = shouldUseStaticFallback();
+      let shouldRunIntro = false;
+
+      if (!fallbackNeeded && initialPanel === null) {
+        try {
+          if (window.sessionStorage.getItem(INTRO_STORAGE_KEY) !== "1") {
+            window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
+            shouldRunIntro = true;
+          }
+        } catch {
+          shouldRunIntro = false;
+        }
+      }
+
+      setUseFallback(fallbackNeeded);
+      setIntroActive(shouldRunIntro);
       setViewportWidth(window.innerWidth);
+      setMounted(true);
+
+      if (shouldRunIntro) {
+        introTimer = window.setTimeout(() => {
+          setIntroActive(false);
+        }, 1550);
+      }
     });
 
     function handleResize() {
@@ -88,6 +148,9 @@ export function HomeExperience({
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      if (introTimer !== null) {
+        window.clearTimeout(introTimer);
+      }
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("popstate", handlePopState);
     };
@@ -106,23 +169,26 @@ export function HomeExperience({
     }
   }, [activePanel]);
 
-  const handleSelect = useCallback((item: NavSceneItem) => {
-    const nextPanel = item.panel;
-    if (nextPanel !== null && nextPanel !== activePanel) {
-      setBurstId((prev) => prev + 1);
-    }
-    setActivePanel(nextPanel);
-    setHoverShape(null);
-    setActiveShape(item.shape);
+  const handleSelect = useCallback(
+    (item: NavSceneItem) => {
+      const nextPanel = item.panel;
+      if (nextPanel !== null && nextPanel !== activePanel) {
+        setBurstId((prev) => prev + 1);
+      }
+      setActivePanel(nextPanel);
+      setHoverShape(null);
+      setActiveShape(item.shape);
 
-    const url = new URL(window.location.href);
-    if (nextPanel) {
-      url.searchParams.set("panel", nextPanel);
-    } else {
-      url.searchParams.delete("panel");
-    }
-    window.history.pushState({ panel: nextPanel }, "", url.toString());
-  }, [activePanel]);
+      const url = new URL(window.location.href);
+      if (nextPanel) {
+        url.searchParams.set("panel", nextPanel);
+      } else {
+        url.searchParams.delete("panel");
+      }
+      window.history.pushState({ panel: nextPanel }, "", url.toString());
+    },
+    [activePanel]
+  );
 
   const handleClosePanel = useCallback(() => {
     const closingId: SceneId = activePanel ?? "home";
@@ -152,13 +218,43 @@ export function HomeExperience({
     [activePanel]
   );
 
+  const handleCanvasError = useCallback(() => {
+    setCanvasError(true);
+    setIntroActive(false);
+  }, []);
+
   const isMobileDimmed = activePanel !== null && viewportWidth < 1024;
   const offsetX = computeDesktopOffsetX(activePanel !== null, viewportWidth);
   const activeItem = activePanel ? getNavSceneByPanel(activePanel) : null;
+  const showFallbackImage = mounted && (useFallback || canvasError);
 
   return (
     <div className="relative min-h-[calc(100vh-8rem)]">
-      {mounted ? (
+      {showFallbackImage ? (
+        <div
+          className={
+            isMobileDimmed
+              ? "pointer-events-none fixed inset-0 z-0 opacity-25 transition-opacity duration-300"
+              : "pointer-events-none fixed inset-0 z-0 opacity-100 transition-opacity duration-300"
+          }
+        >
+          <div
+            style={
+              offsetX > 0 ? { transform: `translateX(${offsetX}px)` } : undefined
+            }
+            className="relative h-full w-full transition-transform duration-300 motion-reduce:transform-none"
+          >
+            <Image
+              src={siteContent.stage.fallbackImage}
+              alt={siteContent.stage.fallbackAlt}
+              fill
+              priority
+              sizes="100vw"
+              className="object-contain opacity-90 sm:object-cover"
+            />
+          </div>
+        </div>
+      ) : mounted ? (
         <div
           aria-hidden="true"
           className={
@@ -167,7 +263,12 @@ export function HomeExperience({
               : "pointer-events-none fixed inset-0 z-0 opacity-100 transition-opacity duration-300"
           }
         >
-          <ParticleCanvas offsetX={offsetX} showStats={false} />
+          <ParticleCanvas
+            offsetX={offsetX}
+            showStats={false}
+            intro={introActive}
+            onError={handleCanvasError}
+          />
         </div>
       ) : null}
 
@@ -187,6 +288,8 @@ export function HomeExperience({
               : "pointer-events-none flex w-full max-w-[460px] flex-col items-center gap-5 opacity-0 transition-opacity duration-200"
           }
         >
+          <BootLine text={siteContent.stage.bootLine} active={introActive} />
+
           <p className="font-mono text-[12px] tracking-wide text-[var(--color-muted)] sm:text-[13px]">
             {siteContent.edition} · {siteContent.dateRangeDisplay} ·{" "}
             {siteContent.venue}

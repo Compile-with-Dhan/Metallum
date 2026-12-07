@@ -173,11 +173,13 @@ export function LeftNav({
           onClick={() => setMobileOpen(true)}
           aria-expanded={mobileOpen}
           aria-controls="stage-mobile-nav"
-          className="hud-btn-clip hud-btn-press inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)] focus-visible:bg-[var(--color-accent)]"
+          className="hud-btn-press inline-flex min-h-11"
         >
-          <span className="hud-btn-clip inline-flex min-h-[42px] items-center gap-2 bg-[var(--color-surface)] px-3.5 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]">
-            <span className="text-[var(--color-accent)]">MENU</span>
-            <span aria-hidden="true">☰</span>
+          <span className="hud-btn-clip inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
+            <span className="hud-btn-clip inline-flex min-h-[42px] items-center gap-2 bg-[var(--color-surface)] px-3.5 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]">
+              <span className="text-[var(--color-accent)]">MENU</span>
+              <span aria-hidden="true">☰</span>
+            </span>
           </span>
         </button>
       </div>
@@ -204,10 +206,12 @@ export function LeftNav({
                 setMobileOpen(false);
                 mobileTriggerRef.current?.focus();
               }}
-              className="hud-btn-clip hud-btn-press inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)] focus-visible:bg-[var(--color-accent)]"
+              className="hud-btn-press inline-flex min-h-11"
             >
-              <span className="hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-surface)] px-4 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]">
-                CLOSE
+              <span className="hud-btn-clip inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
+                <span className="hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-surface)] px-4 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]">
+                  CLOSE
+                </span>
               </span>
             </button>
           </div>

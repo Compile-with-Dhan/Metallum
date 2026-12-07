@@ -30,20 +30,24 @@ export function EventsPanel() {
               role="tab"
               aria-selected={isSelected}
               onClick={() => setActiveCategory(category)}
-              className={
-                isSelected
-                  ? "hud-btn-clip hud-btn-press inline-flex min-h-11 bg-[var(--color-accent)] p-[1px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
-                  : "hud-btn-clip hud-btn-press inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
-              }
+              className="hud-btn-press inline-flex min-h-11"
             >
               <span
                 className={
                   isSelected
-                    ? "hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-bg)] px-4 py-2 font-mono text-[13px] font-semibold text-[var(--color-accent)]"
-                    : "hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-bg)] px-4 py-2 font-mono text-[13px] font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)]"
+                    ? "hud-btn-clip inline-flex min-h-11 bg-[var(--color-accent)] p-[1px]"
+                    : "hud-btn-clip inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-text)]"
                 }
               >
-                {category}
+                <span
+                  className={
+                    isSelected
+                      ? "hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-bg)] px-4 py-2 font-mono text-[13px] font-semibold text-[var(--color-accent)]"
+                      : "hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-bg)] px-4 py-2 font-mono text-[13px] font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)]"
+                  }
+                >
+                  {category}
+                </span>
               </span>
             </button>
           );

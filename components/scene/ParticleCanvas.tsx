@@ -22,6 +22,7 @@ const VERTEX_SHADER = `
   uniform float uFrom;
   uniform float uTo;
   uniform float uMorph;
+  uniform float uIntro;
   uniform float uOffsetX;
   uniform vec2 uPointer;
   uniform float uPointerActive;
@@ -92,6 +93,17 @@ const VERTEX_SHADER = `
     pos.x += sin(uTime * 0.8 + phase * 6.2831853) * 0.036;
     pos.y += cos(uTime * 0.7 + angle * 6.2831853) * 0.036;
     pos.z += sin(uTime * 0.55 + phase * 4.0) * 0.025;
+
+    if (uIntro < 0.999) {
+      float introLocal = clamp((uIntro - delay) / (1.0 - 0.35), 0.0, 1.0);
+      float introEase = smoothstep(0.0, 1.0, introLocal);
+      vec3 scattered = aPosCloud * 1.45 + vec3(
+        cos(angle * 6.2831853),
+        sin(angle * 6.2831853),
+        phase - 0.5
+      ) * 1.5;
+      pos = mix(scattered, pos, introEase);
+    }
 
     pos.x += uOffsetX;
 
@@ -404,18 +416,21 @@ function buildSeeds(count: number): Float32Array {
 export interface ParticleCanvasProps {
   offsetX?: number;
   showStats?: boolean;
+  intro?: boolean;
   onError?: () => void;
 }
 
 export default function ParticleCanvas({
   offsetX = 0,
   showStats = false,
+  intro = false,
   onError,
 }: ParticleCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const { targetShape } = useParticleStore();
   const targetShapeRef = useRef<number>(SHAPE_INDEX[targetShape]);
   const offsetXRef = useRef<number>(offsetX);
+  const introRef = useRef<boolean>(intro);
   const onErrorRef = useRef(onError);
 
   useEffect(() => {
@@ -451,6 +466,11 @@ export default function ParticleCanvas({
         antialias: false,
         powerPreference: "high-performance",
       });
+      if (!renderer.getContext()) {
+        renderer.dispose();
+        onErrorRef.current?.();
+        return;
+      }
     } catch {
       onErrorRef.current?.();
       return;
@@ -526,6 +546,10 @@ export default function ParticleCanvas({
 
     const initialIdx = targetShapeRef.current;
 
+    let introActive = introRef.current;
+    const introStartMs = performance.now();
+    const INTRO_DURATION_MS = 1500;
+
     const uniforms = {
       uTime: { value: 0 },
       uPixelRatio: { value: dpr },
@@ -533,6 +557,7 @@ export default function ParticleCanvas({
       uFrom: { value: initialIdx },
       uTo: { value: initialIdx },
       uMorph: { value: 1 },
+      uIntro: { value: introActive ? 0 : 1 },
       uOffsetX: {
         value: (offsetXRef.current / Math.max(width, 1)) * visibleWidth,
       },
@@ -682,6 +707,18 @@ export default function ParticleCanvas({
       uniforms.uTo.value = toIdx;
       uniforms.uMorph.value = morphProgress;
 
+      if (introActive) {
+        const introLinear = Math.min(
+          1,
+          Math.max(0, (now - introStartMs) / INTRO_DURATION_MS)
+        );
+        uniforms.uIntro.value = easeInOutCubic(introLinear);
+        if (introLinear >= 1) {
+          uniforms.uIntro.value = 1;
+          introActive = false;
+        }
+      }
+
       const targetOffsetWorld =
         (offsetXRef.current / Math.max(window.innerWidth, 1)) * visibleWidth;
       uniforms.uOffsetX.value = THREE.MathUtils.lerp(
@@ -718,7 +755,12 @@ export default function ParticleCanvas({
       pointerCurrent.lerp(pointerTarget, useWander ? 0.05 : 0.18);
       uniforms.uPointer.value.copy(pointerCurrent);
 
-      renderer.render(scene, camera);
+      try {
+        renderer.render(scene, camera);
+      } catch {
+        onErrorRef.current?.();
+        return;
+      }
 
       if (showStats) {
         fpsFrames += 1;

@@ -28,9 +28,10 @@ export function EventCard({ event, linkLabel, questCode }: EventCardProps) {
   return (
     <Link
       href={`/events/${event.slug}`}
-      className="hud-card-clip group flex flex-col bg-[var(--color-border)] p-[1px] transition-colors duration-200 hover:bg-[var(--color-accent)] focus-visible:bg-[var(--color-accent)]"
+      className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
     >
-      <div className="hud-card-clip flex h-full flex-col bg-[var(--color-surface)]">
+      <div className="hud-card-clip flex h-full flex-col bg-[var(--color-border)] p-[1px] transition-colors duration-200 group-hover:bg-[var(--color-accent)] group-focus-visible:bg-[var(--color-accent)]">
+        <div className="hud-card-clip flex h-full flex-col bg-[var(--color-surface)]">
         <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] px-3 py-2">
           <span className="font-mono text-[11px] font-semibold tracking-wider text-[var(--color-text)]">
             {resolvedCode}
@@ -105,6 +106,7 @@ export function EventCard({ event, linkLabel, questCode }: EventCardProps) {
             </span>
           </span>
         </div>
+      </div>
       </div>
     </Link>
   );

@@ -91,6 +91,9 @@ export interface SiteConfig {
     hiddenHeading: string;
     hudStatus: string;
     hudVersion: string;
+    bootLine: string;
+    fallbackImage: string;
+    fallbackAlt: string;
     registrationPending: string;
     scrollHint: string;
   };
@@ -275,6 +278,9 @@ export const siteContent: SiteConfig = {
     hiddenHeading: "Metallum 8.0",
     hudStatus: "METALLUM 8.0 // IIEST SHIBPUR // ONLINE",
     hudVersion: "v8.0",
+    bootLine: "BOOTING METALLUM 8.0...",
+    fallbackImage: "/images/scene-01-fallback.webp",
+    fallbackAlt: "Metallum 8.0 particle wordmark",
     registrationPending: "REGISTRATIONS OPEN SOON",
     scrollHint: "Scroll for location, contact and merchandise",
   },
