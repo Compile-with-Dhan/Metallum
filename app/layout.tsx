@@ -9,18 +9,24 @@ import { siteContent } from "@/content/site";
 const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
   weight: ["600", "700"],
+  display: "swap",
+  adjustFontFallback: true,
   variable: "--font-barlow-condensed",
 });
 
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
+  adjustFontFallback: true,
   variable: "--font-inter",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "600"],
+  display: "swap",
+  adjustFontFallback: true,
   variable: "--font-jetbrains-mono",
 });
 

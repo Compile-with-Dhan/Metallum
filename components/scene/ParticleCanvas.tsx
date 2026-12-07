@@ -938,10 +938,10 @@ const ParticleCanvas = memo(function ParticleCanvas({
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0"
       />
-      {showStats ? (
-        <div className="pointer-events-none fixed bottom-3 right-3 z-40 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[12px] text-[var(--color-text)]">
+      {process.env.NODE_ENV === "development" && showStats ? (
+        <div className="pointer-events-none fixed bottom-2 right-3 z-40 font-mono text-[11px] text-[var(--color-muted)]">
           {stats.fps} FPS · {stats.count.toLocaleString()} PTS
-          {stats.reduced ? " (60%)" : ""}
+          {stats.reduced ? " (60%)" : ""} · SHAPE: {targetShape} · FALLBACK: none
         </div>
       ) : null}
     </>

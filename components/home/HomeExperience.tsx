@@ -87,6 +87,7 @@ export function HomeExperience({
   const [force3d, setForce3d] = useState(false);
   const [canvasError, setCanvasError] = useState(false);
   const [introActive, setIntroActive] = useState(false);
+  const [debugParticles, setDebugParticles] = useState(false);
   const [activePanel, setActivePanel] = useState<PanelId | null>(initialPanel);
   const [hoverItem, setHoverItem] = useState<NavSceneItem | null>(null);
   const [hoverTop, setHoverTop] = useState<number | null>(null);
@@ -139,6 +140,11 @@ export function HomeExperience({
       setReducedMotion(isReduced);
       setForce3d(savedForce3d);
       setIntroActive(shouldRunIntro);
+      setDebugParticles(
+        process.env.NODE_ENV === "development" &&
+          new URLSearchParams(window.location.search).get("debug") ===
+            "particles"
+      );
       setViewportWidth(window.innerWidth);
       setMounted(true);
 
@@ -286,6 +292,21 @@ export function HomeExperience({
     !saveData &&
     !canvasError &&
     (reducedMotion || force3d);
+  const fallbackReason = !webglSupported
+    ? "no-webgl"
+    : saveData
+      ? "save-data"
+      : canvasError
+        ? "webgl-error"
+        : reducedMotion && !force3d
+          ? "reduced-motion"
+          : "none";
+  const debugShape =
+    hoverItem && activePanel === null
+      ? hoverItem.shape
+      : activeItem
+        ? activeItem.shape
+        : "wordmark";
 
   return (
     <div className="relative min-h-[calc(100vh-7.5rem)]">
@@ -326,7 +347,7 @@ export function HomeExperience({
         >
           <ParticleCanvas
             offsetX={offsetX}
-            showStats={false}
+            showStats={debugParticles}
             intro={introActive}
             onError={handleCanvasError}
           />
@@ -336,28 +357,30 @@ export function HomeExperience({
       <HudFrame />
       <SpeedLinesBurst burstId={burstId} />
 
+      {process.env.NODE_ENV === "development" &&
+      debugParticles &&
+      showFallbackImage ? (
+        <div className="pointer-events-none fixed bottom-2 right-3 z-40 font-mono text-[11px] text-[var(--color-muted)]">
+          0 FPS · 0 PTS · SHAPE: {debugShape} · FALLBACK: {fallbackReason}
+        </div>
+      ) : null}
+
       {canOffer3dToggle ? (
-        <div className="absolute bottom-3 left-14 z-20 sm:bottom-4 sm:left-20">
+        <div className="absolute bottom-0 left-14 z-20 sm:bottom-2 sm:left-20">
           <button
             type="button"
             aria-pressed={force3d}
             aria-label={siteContent.stage.toggle3dAriaLabel}
             onClick={handleToggle3d}
-            className="hud-btn-press inline-flex min-h-11 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+            className={
+              force3d
+                ? "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                : "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+            }
           >
-            <span
-              className={
-                force3d
-                  ? "hud-btn-clip inline-flex min-h-9 bg-[var(--color-accent)] p-[1px]"
-                  : "hud-btn-clip inline-flex min-h-9 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]"
-              }
-            >
-              <span className="hud-btn-clip inline-flex min-h-[34px] items-center bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text)]">
-                {force3d
-                  ? siteContent.stage.toggle3dOnLabel
-                  : siteContent.stage.toggle3dOffLabel}
-              </span>
-            </span>
+            {force3d
+              ? siteContent.stage.toggle3dOnLabel
+              : siteContent.stage.toggle3dOffLabel}
           </button>
         </div>
       ) : null}
