@@ -105,7 +105,7 @@ export function LeftNav({
     <>
       <aside
         aria-label="Stage navigation"
-        className="fixed bottom-0 left-0 top-[68px] z-30 hidden w-[220px] flex-col justify-center px-5 lg:flex"
+        className="fixed bottom-0 left-0 top-[68px] z-40 hidden w-[220px] flex-col justify-center px-5 lg:flex"
       >
         <div className="mb-6 flex items-center gap-2.5">
           <MetallumLogo className="h-6 w-6 shrink-0" />

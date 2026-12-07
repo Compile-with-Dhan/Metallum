@@ -500,6 +500,7 @@ export default function ParticleCanvas({
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
     camera.position.z = isNarrow ? 9.5 : 7.5;
+    camera.position.y = isNarrow ? -0.5 : -0.45;
 
     function getVisibleWidthAtZ0(): number {
       const vFov = THREE.MathUtils.degToRad(camera.fov);
@@ -635,6 +636,7 @@ export default function ParticleCanvas({
       const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
       camera.aspect = w / h;
       camera.position.z = w < 768 ? 9.5 : 7.5;
+      camera.position.y = w < 768 ? -0.5 : -0.45;
       camera.updateProjectionMatrix();
       visibleWidth = getVisibleWidthAtZ0();
       renderer.setPixelRatio(nextDpr);

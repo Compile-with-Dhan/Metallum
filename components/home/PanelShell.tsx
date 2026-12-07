@@ -77,8 +77,8 @@ export function PanelShell({
         aria-label={item ? item.label : "Panel"}
         className={
           isOpen
-            ? "hud-panel-clip fixed inset-0 z-40 flex bg-[var(--color-border)] p-[1px] transition-transform duration-300 ease-out lg:bottom-0 lg:left-[220px] lg:right-auto lg:top-[68px] lg:w-[min(560px,calc(100vw-220px))] lg:translate-x-0"
-            : "hud-panel-clip pointer-events-none fixed inset-0 z-40 flex -translate-x-full bg-[var(--color-border)] p-[1px] transition-transform duration-300 ease-out lg:bottom-0 lg:left-[220px] lg:right-auto lg:top-[68px] lg:w-[min(560px,calc(100vw-220px))]"
+            ? "hud-panel-clip visible fixed inset-0 z-40 flex translate-x-0 bg-[var(--color-border)] p-[1px] opacity-100 transition-[transform,opacity] duration-300 ease-out lg:bottom-0 lg:left-[220px] lg:right-auto lg:top-[68px] lg:z-30 lg:w-[min(560px,calc(100vw-220px))]"
+            : "hud-panel-clip invisible pointer-events-none fixed inset-0 z-40 flex -translate-x-full bg-[var(--color-border)] p-[1px] opacity-0 transition-[transform,opacity,visibility] duration-300 ease-out lg:bottom-0 lg:left-[220px] lg:right-auto lg:top-[68px] lg:z-30 lg:w-[min(560px,calc(100vw-220px))]"
         }
       >
         <div className="hud-panel-clip flex h-full w-full flex-col bg-[var(--color-surface)]">

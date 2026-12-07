@@ -229,7 +229,7 @@ export function HomeExperience({
   const showFallbackImage = mounted && (useFallback || canvasError);
 
   return (
-    <div className="relative min-h-[calc(100vh-8rem)]">
+    <div className="relative min-h-[calc(100vh-7.5rem)]">
       {showFallbackImage ? (
         <div
           className={
@@ -242,16 +242,18 @@ export function HomeExperience({
             style={
               offsetX > 0 ? { transform: `translateX(${offsetX}px)` } : undefined
             }
-            className="relative h-full w-full transition-transform duration-300 motion-reduce:transform-none"
+            className="relative flex h-full w-full items-center justify-center transition-transform duration-300 motion-reduce:transform-none"
           >
-            <Image
-              src={siteContent.stage.fallbackImage}
-              alt={siteContent.stage.fallbackAlt}
-              fill
-              priority
-              sizes="100vw"
-              className="object-contain opacity-90 sm:object-cover"
-            />
+            <div className="relative h-[55vh] w-full max-w-[1100px] -translate-y-12 sm:-translate-y-16">
+              <Image
+                src={siteContent.stage.fallbackImage}
+                alt={siteContent.stage.fallbackAlt}
+                fill
+                priority
+                sizes="(max-width: 1100px) 100vw, 1100px"
+                className="object-contain opacity-90"
+              />
+            </div>
           </div>
         </div>
       ) : mounted ? (
@@ -277,15 +279,15 @@ export function HomeExperience({
 
       <section
         aria-label={siteContent.stage.hiddenHeading}
-        className="relative z-10 flex min-h-[calc(100vh-8rem)] flex-col items-center justify-end pb-8 pl-6 pr-14 pt-24 text-center sm:px-16 lg:px-[240px]"
+        className="relative z-10 flex min-h-[calc(100vh-7.5rem)] flex-col items-center justify-end pb-6 pl-6 pr-14 pt-10 text-center sm:px-16 lg:px-[240px]"
       >
         <h1 className="sr-only">{siteContent.stage.hiddenHeading}</h1>
 
         <div
           className={
             activePanel === null
-              ? "flex w-full max-w-[460px] flex-col items-center gap-5 opacity-100 transition-opacity duration-200"
-              : "pointer-events-none flex w-full max-w-[460px] flex-col items-center gap-5 opacity-0 transition-opacity duration-200"
+              ? "flex w-full max-w-[460px] flex-col items-center gap-3.5 opacity-100 transition-opacity duration-200"
+              : "pointer-events-none flex w-full max-w-[460px] flex-col items-center gap-3.5 opacity-0 transition-opacity duration-200"
           }
         >
           <BootLine text={siteContent.stage.bootLine} active={introActive} />

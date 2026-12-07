@@ -28,7 +28,7 @@ export default async function HomePage({
   const supabaseConfigured = getSupabaseConfig() !== null;
   const initialPanel = isPanelId(panel) ? panel : null;
 
-  if (siteMode === "live") {
+  if (siteMode === "live" || isAdmin) {
     return (
       <div className="space-y-6">
         {authError === "1" ? (
