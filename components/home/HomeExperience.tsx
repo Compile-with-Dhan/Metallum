@@ -277,7 +277,7 @@ export function HomeExperience({
 
       <section
         aria-label={siteContent.stage.hiddenHeading}
-        className="relative z-10 flex min-h-[calc(100vh-8rem)] flex-col items-center justify-end px-11 pb-8 pt-24 text-center sm:px-14 lg:px-[240px]"
+        className="relative z-10 flex min-h-[calc(100vh-8rem)] flex-col items-center justify-end pb-8 pl-6 pr-14 pt-24 text-center sm:px-16 lg:px-[240px]"
       >
         <h1 className="sr-only">{siteContent.stage.hiddenHeading}</h1>
 

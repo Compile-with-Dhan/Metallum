@@ -70,7 +70,7 @@ export default async function HomePage({
 
   if (isComingSoonPublic) {
     return (
-      <div className="space-y-10 md:space-y-12">
+      <div className="space-y-10 pr-12 sm:pr-14 md:space-y-12 lg:pr-0">
           {authError === "1" ? (
             <AuthErrorBanner
               message={siteContent.auth.callbackError}
@@ -124,7 +124,7 @@ export default async function HomePage({
   }
 
   return (
-    <div className="space-y-20 md:space-y-28">
+    <div className="space-y-20 pr-12 sm:pr-14 md:space-y-28 lg:pr-0">
         {authError === "1" ? (
           <AuthErrorBanner
             message={siteContent.auth.callbackError}

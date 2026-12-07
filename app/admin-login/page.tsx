@@ -27,9 +27,9 @@ export default async function AdminLoginPage({
       <div className="space-y-6">
         <aside className="relative z-10 mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 lg:ml-[220px] lg:mt-0">
           <div className="space-y-1">
-            <h1 className="text-[20px] font-semibold leading-tight text-[var(--color-text)]">
+            <p className="text-[20px] font-semibold leading-tight text-[var(--color-text)]">
               {siteContent.adminLogin.signedInHeading}
-            </h1>
+            </p>
             <p className="text-[14px] text-[var(--color-muted)]">
               {siteContent.adminLogin.signedInText}
             </p>

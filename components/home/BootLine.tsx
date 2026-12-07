@@ -34,15 +34,12 @@ export function BootLine({ text, active }: BootLineProps) {
     };
   }, [active, text]);
 
-  if (!active) return null;
-
   return (
     <p
       aria-hidden="true"
       className="min-h-[1.25rem] font-mono text-[12px] font-semibold tracking-[0.16em] text-[var(--color-accent)] motion-reduce:hidden"
     >
-      {text.slice(0, visibleCount)}
-      {visibleCount < text.length ? "_" : ""}
+      {active ? `${text.slice(0, visibleCount)}${visibleCount < text.length ? "_" : ""}` : ""}
     </p>
   );
 }
