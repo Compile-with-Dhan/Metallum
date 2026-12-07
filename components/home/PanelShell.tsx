@@ -2,12 +2,32 @@
 
 import { useEffect, useRef } from "react";
 import type { NavSceneItem, PanelId } from "@/lib/scenes";
+import { AboutPanel } from "./panels/AboutPanel";
+import { AccommodationPanel } from "./panels/AccommodationPanel";
+import { EventsPanel } from "./panels/EventsPanel";
+import { SponsorsPanel } from "./panels/SponsorsPanel";
+import { TeamPanel } from "./panels/TeamPanel";
 
 interface PanelShellProps {
   activePanel: PanelId | null;
   item: NavSceneItem | null;
   summary: string;
   onClose: () => void;
+}
+
+function renderPanelBody(panel: PanelId) {
+  switch (panel) {
+    case "about":
+      return <AboutPanel />;
+    case "events":
+      return <EventsPanel />;
+    case "sponsors":
+      return <SponsorsPanel />;
+    case "team":
+      return <TeamPanel />;
+    case "accommodation":
+      return <AccommodationPanel />;
+  }
 }
 
 export function PanelShell({
@@ -89,12 +109,7 @@ export function PanelShell({
                 {item.label}
               </h2>
               <p className="text-[16px] text-[var(--color-muted)]">{summary}</p>
-              <div className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
-                <p className="font-mono text-[12px] text-[var(--color-muted)]">
-                  Panel content placeholder for {item.label}. Full section
-                  content will be added in Step 9.
-                </p>
-              </div>
+              {activePanel ? renderPanelBody(activePanel) : null}
             </div>
           </>
         ) : null}
