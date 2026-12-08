@@ -16,7 +16,7 @@ export function DesktopNav({
   const pathname = usePathname();
   const isStageRoute =
     (pathname === "/" && hasStageOnHome) ||
-    (pathname === "/admin-login" && isAdmin);
+    ((pathname === "/admin-login" || pathname === "/lab") && isAdmin);
 
   if (isStageRoute) {
     return null;

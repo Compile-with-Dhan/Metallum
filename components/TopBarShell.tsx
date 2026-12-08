@@ -27,7 +27,7 @@ export function TopBarShell({
 
   const isStageRoute =
     (pathname === "/" && hasStageOnHome) ||
-    (pathname === "/admin-login" && isAdmin);
+    ((pathname === "/admin-login" || pathname === "/lab") && isAdmin);
   const isTransparent = (pathname === "/" || isStageRoute) && !scrolled;
 
   return (

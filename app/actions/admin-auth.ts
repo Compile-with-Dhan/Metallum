@@ -27,9 +27,11 @@ export async function adminSignIn(
 
   const rawId = formData.get("adminId");
   const rawPassword = formData.get("password");
+  const rawRedirect = formData.get("redirectTo");
 
   const adminId = typeof rawId === "string" ? rawId.trim() : "";
   const password = typeof rawPassword === "string" ? rawPassword : "";
+  const targetPath = rawRedirect === "/lab" ? "/lab" : "/";
 
   if (!adminId || !password) {
     return { message: "Enter both Admin ID and password." };
@@ -63,11 +65,17 @@ export async function adminSignIn(
     maxAge: 60 * 60 * 24 * 7,
   });
 
-  redirect("/");
+  redirect(targetPath);
 }
 
 export async function adminSignOut(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(ADMIN_COOKIE_NAME);
   redirect("/");
+}
+
+export async function adminSignOutLab(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(ADMIN_COOKIE_NAME);
+  redirect("/lab");
 }

@@ -48,7 +48,7 @@ export function MobileNav({
 
   const isStageRoute =
     (pathname === "/" && hasStageOnHome) ||
-    (pathname === "/admin-login" && isAdmin);
+    ((pathname === "/admin-login" || pathname === "/lab") && isAdmin);
 
   useEffect(() => {
     if (!open) return;

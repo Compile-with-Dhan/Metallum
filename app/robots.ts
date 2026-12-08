@@ -17,6 +17,7 @@ export default function robots(): MetadataRoute.Robots {
       disallow: isComingSoon
         ? [
             "/admin-login",
+            "/lab",
             "/profile",
             "/auth",
             "/about",
@@ -25,7 +26,7 @@ export default function robots(): MetadataRoute.Robots {
             "/team",
             "/accommodation",
           ]
-        : ["/admin-login", "/profile", "/auth"],
+        : ["/admin-login", "/lab", "/profile", "/auth"],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
   };

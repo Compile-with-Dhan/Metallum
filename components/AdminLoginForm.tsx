@@ -10,6 +10,7 @@ interface AdminLoginFormProps {
   hidePasswordLabel: string;
   submitLabel: string;
   submittingLabel: string;
+  redirectTo?: string;
 }
 
 const INITIAL_STATE: AdminLoginState = { message: null };
@@ -21,6 +22,7 @@ export function AdminLoginForm({
   hidePasswordLabel,
   submitLabel,
   submittingLabel,
+  redirectTo,
 }: AdminLoginFormProps) {
   const [state, formAction, isPending] = useActionState(
     adminSignIn,
@@ -30,6 +32,9 @@ export function AdminLoginForm({
 
   return (
     <form action={formAction} className="max-w-[400px] space-y-4">
+      {redirectTo ? (
+        <input type="hidden" name="redirectTo" value={redirectTo} />
+      ) : null}
       <div className="space-y-1">
         <label
           htmlFor="adminId"

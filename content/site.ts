@@ -194,6 +194,37 @@ export interface SiteConfig {
     intro: string;
     sections: PrivacySection[];
   };
+  labStage: {
+    metadataTitle: string;
+    metadataDescription: string;
+    bannerLabel: string;
+    bannerText: string;
+    backToAdminLabel: string;
+    heroVideoUrl: string;
+    heroPosterUrl: string;
+    tagline: string;
+    ctaLabel: string;
+    scrollCue: string;
+    cardActionLabel: string;
+    controls: {
+      videoOnLabel: string;
+      videoOffLabel: string;
+      videoAriaLabel: string;
+      particlesOnLabel: string;
+      particlesOffLabel: string;
+      particlesAriaLabel: string;
+      sunToLightLabel: string;
+      sunToDarkLabel: string;
+    };
+    cards: Array<{
+      code: string;
+      tag: string;
+      title: string;
+      summary: string;
+      meta: string;
+      panel: "about" | "events" | "accommodation";
+    }>;
+  };
 }
 
 export const siteContent: SiteConfig = {
@@ -443,6 +474,59 @@ export const siteContent: SiteConfig = {
       {
         heading: "Data retention and removal",
         body: "Registration data is kept for the duration of the event and removed after post-event wrap-up. To request correction or deletion of your data, write to the official event contact email.",
+      },
+    ],
+  },
+  labStage: {
+    metadataTitle: "Metallum 8.0 Lab",
+    metadataDescription:
+      "Isolated experimental preview for the Metallum 8.0 video stage and theme controls.",
+    bannerLabel: "LAB SANDBOX // ISOLATED PREVIEW",
+    bannerText: "Experimental video stage preview. Public / remains unchanged.",
+    backToAdminLabel: "Admin preview",
+    heroVideoUrl: "/videos/lab-hero.mp4",
+    heroPosterUrl: "/videos/lab-hero-poster.webp",
+    tagline: "FORGE PROTOCOL // LAB BUILD",
+    ctaLabel: "EXPLORE QUESTS",
+    scrollCue: "Scroll to ignite the forge",
+    cardActionLabel: "Open panel",
+    controls: {
+      videoOnLabel: "VIDEO: ON",
+      videoOffLabel: "VIDEO: OFF",
+      videoAriaLabel: "Toggle background stage video",
+      particlesOnLabel: "3D: ON",
+      particlesOffLabel: "3D: OFF",
+      particlesAriaLabel: "Toggle 3D ember particle overlay",
+      sunToLightLabel: "Switch lab preview to light mode",
+      sunToDarkLabel: "Switch lab preview to dark mode",
+    },
+    cards: [
+      {
+        code: "02",
+        tag: "INTEL",
+        title: "About",
+        summary:
+          "The Annual Technical Fest of the Department of Metallurgy and Materials Engineering, IIEST Shibpur, where innovation meets industry, culture, and competition.",
+        meta: "IIEST Shibpur · 1 January 2027",
+        panel: "about",
+      },
+      {
+        code: "03",
+        tag: "QUESTS",
+        title: "Events",
+        summary:
+          "Main flagship competitions and Pre-Events at Metallum 8.0. Detailed schedules, rules, and prizes will be updated here.",
+        meta: "Fees & Prizes: TBA",
+        panel: "events",
+      },
+      {
+        code: "06",
+        tag: "BASE CAMP",
+        title: "Accommodation",
+        summary:
+          "Campus stay information for visiting participants. Online requests will open once registration begins.",
+        meta: "Charges & Dates: TBA",
+        panel: "accommodation",
       },
     ],
   },
