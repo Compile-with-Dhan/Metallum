@@ -268,7 +268,11 @@ export interface SiteConfig {
     auditHeading: string;
     noAuditLogs: string;
     healthHeading: string;
+    supabaseHostLabel: string;
     dbStatusLabel: string;
+    eventsTableStatusLabel: string;
+    eventsReadySuffix: string;
+    eventsMissingLabel: string;
     okLabel: string;
     missingLabel: string;
     weakSecretLabel: string;
@@ -292,6 +296,8 @@ export interface SiteConfig {
     };
     eventsManager: {
       heading: string;
+      notInitializedBanner: string;
+      readOnlyBadge: string;
       addToggleLabel: string;
       closeFormLabel: string;
       createSubmitLabel: string;
@@ -682,7 +688,11 @@ export const siteContent: SiteConfig = {
     auditHeading: "Recent Admin Audit Log",
     noAuditLogs: "No admin audit log entries recorded yet.",
     healthHeading: "System Health",
+    supabaseHostLabel: "Supabase Project Host",
     dbStatusLabel: "Supabase Live Connectivity",
+    eventsTableStatusLabel: "Events Table (public.events)",
+    eventsReadySuffix: "rows",
+    eventsMissingLabel: "MISSING / NOT EXPOSED",
     okLabel: "OK",
     missingLabel: "MISSING",
     weakSecretLabel: "WEAK (< 32 CHARS)",
@@ -706,6 +716,9 @@ export const siteContent: SiteConfig = {
     },
     eventsManager: {
       heading: "Manage Events",
+      notInitializedBanner:
+        "EVENTS TABLE NOT INITIALIZED (PGRST205) — Run supabase/fix-events-table.sql in Supabase SQL Editor",
+      readOnlyBadge: "READ-ONLY FALLBACK",
       addToggleLabel: "+ Add Event",
       closeFormLabel: "Close Form",
       createSubmitLabel: "Create Event",

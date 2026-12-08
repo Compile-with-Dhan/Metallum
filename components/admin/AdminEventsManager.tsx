@@ -13,6 +13,8 @@ import type { AdminManagedEventRow } from "@/lib/admin-types";
 
 interface AdminEventsManagerProps {
   serviceConfigured: boolean;
+  tableReady: boolean;
+  tableCode: string | null;
   events: AdminManagedEventRow[];
 }
 
@@ -398,6 +400,8 @@ function EventEditorForm({
 
 export function AdminEventsManager({
   serviceConfigured,
+  tableReady,
+  tableCode,
   events,
 }: AdminEventsManagerProps) {
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -447,22 +451,42 @@ export function AdminEventsManager({
   return (
     <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
-          {copy.heading}
-        </h2>
-        <button
-          type="button"
-          onClick={() => {
-            setEditingSlug(null);
-            setShowCreateForm((prev) => !prev);
-          }}
-          className="hud-btn-press inline-flex min-h-11"
-        >
-          <span className="hud-btn-clip inline-flex min-h-11 items-center bg-[var(--color-accent)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)]">
-            {showCreateForm ? copy.closeFormLabel : copy.addToggleLabel}
-          </span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
+            {copy.heading}
+          </h2>
+          {!tableReady ? (
+            <span className="rounded-[4px] border border-[var(--color-accent)] bg-[var(--color-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--color-accent)]">
+              {copy.readOnlyBadge}
+            </span>
+          ) : null}
+        </div>
+        {tableReady ? (
+          <button
+            type="button"
+            onClick={() => {
+              setEditingSlug(null);
+              setShowCreateForm((prev) => !prev);
+            }}
+            className="hud-btn-press inline-flex min-h-11"
+          >
+            <span className="hud-btn-clip inline-flex min-h-11 items-center bg-[var(--color-accent)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)]">
+              {showCreateForm ? copy.closeFormLabel : copy.addToggleLabel}
+            </span>
+          </button>
+        ) : null}
       </div>
+
+      {!tableReady ? (
+        <aside
+          role="status"
+          className="rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] font-semibold text-[var(--color-accent)]"
+        >
+          {tableCode && tableCode !== "PGRST205"
+            ? `${copy.notInitializedBanner} (${tableCode})`
+            : copy.notInitializedBanner}
+        </aside>
+      ) : null}
 
       {rowFeedback ? (
         <p
@@ -538,7 +562,7 @@ export function AdminEventsManager({
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    disabled={isMutating}
+                    disabled={!tableReady || isMutating}
                     onClick={() => {
                       setShowCreateForm(false);
                       setConfirmDeleteSlug(null);
@@ -546,16 +570,16 @@ export function AdminEventsManager({
                         prev === ev.slug ? null : ev.slug
                       );
                     }}
-                    className="min-h-10 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 font-mono text-[12px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
+                    className="min-h-10 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 font-mono text-[12px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     {copy.editLabel}
                   </button>
 
                   <button
                     type="button"
-                    disabled={isMutating}
+                    disabled={!tableReady || isMutating}
                     onClick={() => handleToggleActive(ev.slug, ev.is_active)}
-                    className="min-h-10 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 font-mono text-[12px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] disabled:opacity-60"
+                    className="min-h-10 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 font-mono text-[12px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     {ev.is_active ? copy.archiveLabel : copy.restoreLabel}
                   </button>
@@ -564,7 +588,7 @@ export function AdminEventsManager({
                     <>
                       <button
                         type="button"
-                        disabled={isMutating}
+                        disabled={!tableReady || isMutating}
                         onClick={() => handleDelete(ev.slug)}
                         className="min-h-10 rounded-[6px] bg-[var(--color-accent)] px-3 py-1.5 font-mono text-[12px] font-semibold uppercase text-[var(--color-accent-text)] disabled:opacity-60"
                       >
@@ -572,7 +596,7 @@ export function AdminEventsManager({
                       </button>
                       <button
                         type="button"
-                        disabled={isMutating}
+                        disabled={!tableReady || isMutating}
                         onClick={() => setConfirmDeleteSlug(null)}
                         className="min-h-10 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 font-mono text-[12px] text-[var(--color-muted)]"
                       >
@@ -582,7 +606,7 @@ export function AdminEventsManager({
                   ) : (
                     <button
                       type="button"
-                      disabled={isMutating || hasRegs}
+                      disabled={!tableReady || isMutating || hasRegs}
                       title={hasRegs ? copy.deleteBlockedHint : undefined}
                       onClick={() => setConfirmDeleteSlug(ev.slug)}
                       className="min-h-10 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 font-mono text-[12px] font-semibold text-[var(--color-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-45"

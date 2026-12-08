@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
   eventsContent,
@@ -5,7 +6,10 @@ import {
   type EventItem,
 } from "@/content/events";
 import { requireAdminSession } from "@/lib/admin-session";
-import type { AdminManagedEventRow } from "@/lib/admin-types";
+import type {
+  AdminEventsLoadResult,
+  AdminManagedEventRow,
+} from "@/lib/admin-types";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
@@ -27,6 +31,9 @@ interface DbEventRow {
   sort_order: number;
 }
 
+const SCHEMA_FALLBACK_CODES = new Set(["PGRST205", "42P01", "42501"]);
+let loggedMissingEventsOnce = false;
+
 function createPublicEventsClient() {
   const config = getSupabaseConfig();
   if (!config) {
@@ -39,6 +46,25 @@ function createPublicEventsClient() {
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
+  });
+}
+
+function logEventsFallbackOnce(code: string | null | undefined, message: string) {
+  if (code && SCHEMA_FALLBACK_CODES.has(code)) {
+    if (loggedMissingEventsOnce) {
+      return;
+    }
+    loggedMissingEventsOnce = true;
+    console.warn(
+      "[events] public.events missing or not exposed; falling back to content/events.ts. Run supabase/fix-events-table.sql in Supabase SQL Editor and reload PostgREST schema cache",
+      { code, message }
+    );
+    return;
+  }
+
+  console.error("[events] public events query failed; using static fallback", {
+    code: code ?? null,
+    message,
   });
 }
 
@@ -79,7 +105,32 @@ function mapDbEventToEventItem(row: DbEventRow): EventItem {
   };
 }
 
-export async function getPublicEvents(): Promise<EventItem[]> {
+function mapStaticEventsToAdminFallback(
+  countBySlug: Map<string, number>
+): AdminManagedEventRow[] {
+  const staticItems: EventItem[] = eventsContent.items;
+  return staticItems.map((item, idx) => ({
+    slug: item.slug,
+    quest_code:
+      item.questCode ?? `Q-${String(idx + 1).padStart(2, "0")}`,
+    title: item.name,
+    category: item.category === "Pre-Events" ? "pre" : "main",
+    tagline: item.summary,
+    description: item.description,
+    event_date: item.dateTime,
+    venue: item.venue,
+    prize: item.prize,
+    fee: item.fee,
+    team_size: item.teamSize,
+    poster_url: item.image || null,
+    rules: item.rules,
+    is_active: true,
+    sort_order: (idx + 1) * 10,
+    registrationCount: countBySlug.get(item.slug) ?? 0,
+  }));
+}
+
+export const getPublicEvents = cache(async (): Promise<EventItem[]> => {
   const supabase = createPublicEventsClient();
   if (!supabase) {
     return eventsContent.items;
@@ -95,123 +146,146 @@ export async function getPublicEvents(): Promise<EventItem[]> {
       .order("sort_order", { ascending: true })
       .order("quest_code", { ascending: true });
 
-    if (error || !data || data.length === 0) {
-      if (error) {
-        console.error("[events] failed to load public events", {
-          code: error.code ?? null,
-          message: error.message,
-        });
-      }
+    if (error) {
+      logEventsFallbackOnce(error.code, error.message);
+      return eventsContent.items;
+    }
+
+    if (!data || data.length === 0) {
       return eventsContent.items;
     }
 
     return (data as DbEventRow[]).map(mapDbEventToEventItem);
   } catch (err) {
-    console.error("[events] unexpected public events error", {
-      message: err instanceof Error ? err.message : "unknown",
-    });
+    logEventsFallbackOnce(
+      null,
+      err instanceof Error ? err.message : "unknown"
+    );
     return eventsContent.items;
   }
-}
+});
 
-export async function getPublicEventBySlug(
-  slug: string
-): Promise<EventItem | null> {
-  const normalizedSlug = slug.trim().toLowerCase();
-  if (!normalizedSlug) {
-    return null;
-  }
-
-  const supabase = createPublicEventsClient();
-  if (!supabase) {
-    return getStaticEventBySlug(normalizedSlug) ?? null;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from("events")
-      .select(
-        "slug, quest_code, title, category, tagline, description, event_date, venue, prize, fee, team_size, poster_url, rules, is_active, sort_order"
-      )
-      .eq("slug", normalizedSlug)
-      .eq("is_active", true)
-      .maybeSingle();
-
-    if (error) {
-      console.error("[events] failed to load event by slug", {
-        slug: normalizedSlug,
-        code: error.code ?? null,
-        message: error.message,
-      });
-      return getStaticEventBySlug(normalizedSlug) ?? null;
-    }
-
-    if (!data) {
+export const getPublicEventBySlug = cache(
+  async (slug: string): Promise<EventItem | null> => {
+    const normalizedSlug = slug.trim().toLowerCase();
+    if (!normalizedSlug) {
       return null;
     }
 
-    return mapDbEventToEventItem(data as DbEventRow);
-  } catch (err) {
-    console.error("[events] unexpected slug lookup error", {
-      slug: normalizedSlug,
-      message: err instanceof Error ? err.message : "unknown",
-    });
-    return getStaticEventBySlug(normalizedSlug) ?? null;
-  }
-}
+    const supabase = createPublicEventsClient();
+    if (!supabase) {
+      return getStaticEventBySlug(normalizedSlug) ?? null;
+    }
 
-export async function getAllEventsForAdmin(): Promise<AdminManagedEventRow[]> {
+    try {
+      const { data, error } = await supabase
+        .from("events")
+        .select(
+          "slug, quest_code, title, category, tagline, description, event_date, venue, prize, fee, team_size, poster_url, rules, is_active, sort_order"
+        )
+        .eq("slug", normalizedSlug)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (error) {
+        logEventsFallbackOnce(error.code, error.message);
+        return getStaticEventBySlug(normalizedSlug) ?? null;
+      }
+
+      if (!data) {
+        return null;
+      }
+
+      return mapDbEventToEventItem(data as DbEventRow);
+    } catch (err) {
+      logEventsFallbackOnce(
+        null,
+        err instanceof Error ? err.message : "unknown"
+      );
+      return getStaticEventBySlug(normalizedSlug) ?? null;
+    }
+  }
+);
+
+export async function getAllEventsForAdmin(): Promise<AdminEventsLoadResult> {
   await requireAdminSession();
 
   const adminClient = createAdminSupabaseClient();
   if (!adminClient) {
-    return [];
+    return {
+      tableReady: false,
+      tableCode: "SECRET_MISSING",
+      events: mapStaticEventsToAdminFallback(new Map()),
+    };
   }
 
-  const [eventsRes, regRes] = await Promise.all([
-    adminClient
-      .from("events")
-      .select(
-        "slug, quest_code, title, category, tagline, description, event_date, venue, prize, fee, team_size, poster_url, rules, is_active, sort_order"
-      )
-      .order("sort_order", { ascending: true })
-      .order("quest_code", { ascending: true }),
-    adminClient.from("event_registrations").select("event_slug"),
-  ]);
+  try {
+    const [eventsRes, regRes] = await Promise.all([
+      adminClient
+        .from("events")
+        .select(
+          "slug, quest_code, title, category, tagline, description, event_date, venue, prize, fee, team_size, poster_url, rules, is_active, sort_order"
+        )
+        .order("sort_order", { ascending: true })
+        .order("quest_code", { ascending: true }),
+      adminClient.from("event_registrations").select("event_slug"),
+    ]);
 
-  if (eventsRes.error) {
-    console.error("[admin-events] failed to load admin events", {
-      code: eventsRes.error.code ?? null,
-      message: eventsRes.error.message,
+    const countBySlug = new Map<string, number>();
+    if (!regRes.error && Array.isArray(regRes.data)) {
+      for (const row of regRes.data as Array<{ event_slug: string }>) {
+        const slug = String(row.event_slug);
+        countBySlug.set(slug, (countBySlug.get(slug) ?? 0) + 1);
+      }
+    }
+
+    if (eventsRes.error) {
+      console.error("[admin-events] failed to load admin events", {
+        code: eventsRes.error.code ?? null,
+        message: eventsRes.error.message,
+      });
+      return {
+        tableReady: false,
+        tableCode: eventsRes.error.code ?? "DB_ERROR",
+        events: mapStaticEventsToAdminFallback(countBySlug),
+      };
+    }
+
+    return {
+      tableReady: true,
+      tableCode: null,
+      events: ((eventsRes.data ?? []) as DbEventRow[]).map((row) => ({
+        slug: String(row.slug),
+        quest_code: String(row.quest_code),
+        title: String(row.title),
+        category: row.category === "pre" ? "pre" : "main",
+        tagline: row.tagline || "TBA",
+        description: row.description || "TBA",
+        event_date: row.event_date || "TBA",
+        venue: row.venue || "TBA",
+        prize: row.prize || "TBA",
+        fee: row.fee || "TBA",
+        team_size: row.team_size || "TBA",
+        poster_url:
+          typeof row.poster_url === "string" && row.poster_url.trim()
+            ? row.poster_url.trim()
+            : null,
+        rules: parseRulesList(row.rules),
+        is_active: Boolean(row.is_active),
+        sort_order: Number.isFinite(row.sort_order)
+          ? Number(row.sort_order)
+          : 100,
+        registrationCount: countBySlug.get(String(row.slug)) ?? 0,
+      })),
+    };
+  } catch (err) {
+    console.error("[admin-events] unexpected load error", {
+      message: err instanceof Error ? err.message : "unknown",
     });
-    return [];
+    return {
+      tableReady: false,
+      tableCode: "NETWORK",
+      events: mapStaticEventsToAdminFallback(new Map()),
+    };
   }
-
-  const countBySlug = new Map<string, number>();
-  for (const row of (regRes.data ?? []) as Array<{ event_slug: string }>) {
-    const slug = String(row.event_slug);
-    countBySlug.set(slug, (countBySlug.get(slug) ?? 0) + 1);
-  }
-
-  return ((eventsRes.data ?? []) as DbEventRow[]).map((row) => ({
-    slug: String(row.slug),
-    quest_code: String(row.quest_code),
-    title: String(row.title),
-    category: row.category === "pre" ? "pre" : "main",
-    tagline: row.tagline || "TBA",
-    description: row.description || "TBA",
-    event_date: row.event_date || "TBA",
-    venue: row.venue || "TBA",
-    prize: row.prize || "TBA",
-    fee: row.fee || "TBA",
-    team_size: row.team_size || "TBA",
-    poster_url:
-      typeof row.poster_url === "string" && row.poster_url.trim()
-        ? row.poster_url.trim()
-        : null,
-    rules: parseRulesList(row.rules),
-    is_active: Boolean(row.is_active),
-    sort_order: Number.isFinite(row.sort_order) ? Number(row.sort_order) : 100,
-    registrationCount: countBySlug.get(String(row.slug)) ?? 0,
-  }));
 }

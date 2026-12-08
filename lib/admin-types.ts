@@ -57,6 +57,12 @@ export interface AdminManagedEventRow {
   registrationCount: number;
 }
 
+export interface AdminEventsLoadResult {
+  tableReady: boolean;
+  tableCode: string | null;
+  events: AdminManagedEventRow[];
+}
+
 export interface AdminEnvHealthItem {
   key: string;
   present: boolean;
@@ -65,10 +71,14 @@ export interface AdminEnvHealthItem {
 
 export interface AdminDashboardData {
   adminEmail: string;
+  supabaseHost: string | null;
   serviceConfigured: boolean;
   dbConnected: boolean;
   dbLatencyMs: number | null;
   dbDiagnostic: string | null;
+  eventsTableReady: boolean;
+  eventsRowCount: number | null;
+  eventsTableDiagnostic: string | null;
   metrics: {
     profilesCount: number;
     registrationsCount: number;

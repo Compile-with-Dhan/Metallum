@@ -17,9 +17,29 @@ interface ConnectivityResult {
   diagnostic: string | null;
 }
 
+interface EventsTableHealthResult {
+  ready: boolean;
+  rowCount: number | null;
+  diagnostic: string | null;
+}
+
 function assertServerOnly(): void {
   if (typeof window !== "undefined") {
     throw new Error("Server-only module accessed from client");
+  }
+}
+
+export function getSupabaseProjectHost(): string | null {
+  assertServerOnly();
+  const rawUrl =
+    getSupabaseConfig()?.url ?? process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (!rawUrl) {
+    return null;
+  }
+  try {
+    return new URL(rawUrl).host;
+  } catch {
+    return null;
   }
 }
 
@@ -180,6 +200,66 @@ async function checkAdminConnectivity(
   }
 }
 
+async function checkEventsTableHealth(
+  adminClient: SupabaseClient | null
+): Promise<EventsTableHealthResult> {
+  if (!adminClient) {
+    return {
+      ready: false,
+      rowCount: null,
+      diagnostic: "SECRET_MISSING",
+    };
+  }
+
+  try {
+    const { count, error, status } = await adminClient
+      .from("events")
+      .select("slug", { count: "exact", head: true });
+
+    if (error) {
+      console.error("[admin-health] public.events check failed", {
+        code: error.code ?? null,
+        status: status ?? null,
+        message: error.message,
+      });
+      if (error.code === "PGRST205" || error.code === "42P01") {
+        return {
+          ready: false,
+          rowCount: null,
+          diagnostic: "MISSING / NOT EXPOSED (PGRST205)",
+        };
+      }
+      if (error.code === "42501") {
+        return {
+          ready: false,
+          rowCount: null,
+          diagnostic: "MISSING / NOT EXPOSED (42501)",
+        };
+      }
+      return {
+        ready: false,
+        rowCount: null,
+        diagnostic: `MISSING / NOT EXPOSED (${error.code ?? status ?? "ERROR"})`,
+      };
+    }
+
+    return {
+      ready: true,
+      rowCount: count ?? 0,
+      diagnostic: null,
+    };
+  } catch (err) {
+    console.error("[admin-health] public.events check threw", {
+      message: err instanceof Error ? err.message : "unknown",
+    });
+    return {
+      ready: false,
+      rowCount: null,
+      diagnostic: "MISSING / NOT EXPOSED (NETWORK)",
+    };
+  }
+}
+
 function normalizeStatus(raw: unknown): "pending" | "approved" | "rejected" {
   if (raw === "approved" || raw === "rejected") {
     return raw;
@@ -221,17 +301,25 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
   assertServerOnly();
   const session = await requireAdminSession();
 
+  const supabaseHost = getSupabaseProjectHost();
   const health = getAdminEnvHealth();
   const adminClient = createAdminSupabaseClient();
-  const connectivity = await checkAdminConnectivity(adminClient);
+  const [connectivity, eventsHealth] = await Promise.all([
+    checkAdminConnectivity(adminClient),
+    checkEventsTableHealth(adminClient),
+  ]);
 
   if (!adminClient) {
     return {
       adminEmail: session.email,
+      supabaseHost,
       serviceConfigured: false,
       dbConnected: connectivity.connected,
       dbLatencyMs: connectivity.latencyMs,
       dbDiagnostic: connectivity.diagnostic,
+      eventsTableReady: eventsHealth.ready,
+      eventsRowCount: eventsHealth.rowCount,
+      eventsTableDiagnostic: eventsHealth.diagnostic,
       metrics: {
         profilesCount: 0,
         registrationsCount: 0,
@@ -269,11 +357,13 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
       .select("id, admin_email, action, target, created_at")
       .order("created_at", { ascending: false })
       .limit(20),
-    adminClient
-      .from("events")
-      .select("slug, title, sort_order, quest_code")
-      .order("sort_order", { ascending: true })
-      .order("quest_code", { ascending: true }),
+    eventsHealth.ready
+      ? adminClient
+          .from("events")
+          .select("slug, title, sort_order, quest_code")
+          .order("sort_order", { ascending: true })
+          .order("quest_code", { ascending: true })
+      : Promise.resolve({ data: null, error: null }),
   ]);
 
   const registrationsRaw = (regRes.data ?? []) as Array<{
@@ -381,10 +471,14 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
 
   return {
     adminEmail: session.email,
+    supabaseHost,
     serviceConfigured: true,
     dbConnected: connectivity.connected,
     dbLatencyMs: connectivity.latencyMs,
     dbDiagnostic: connectivity.diagnostic,
+    eventsTableReady: eventsHealth.ready,
+    eventsRowCount: eventsHealth.rowCount,
+    eventsTableDiagnostic: eventsHealth.diagnostic,
     metrics: {
       profilesCount: profilesRes.count ?? 0,
       registrationsCount: registrations.length,

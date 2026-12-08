@@ -27,9 +27,9 @@ function formatTimestamp(iso: string): string {
 export default async function AdminPage() {
   await requireAdminSession();
   const data = await loadAdminDashboardData();
-  const managedEvents = data.serviceConfigured
+  const eventsResult = data.serviceConfigured
     ? await getAllEventsForAdmin()
-    : [];
+    : { tableReady: false, tableCode: null, events: [] };
 
   const statCards = [
     {
@@ -132,7 +132,9 @@ export default async function AdminPage() {
 
       <AdminEventsManager
         serviceConfigured={data.serviceConfigured}
-        events={managedEvents}
+        tableReady={eventsResult.tableReady}
+        tableCode={eventsResult.tableCode}
+        events={eventsResult.events}
       />
 
       <AdminControlClient
@@ -232,6 +234,15 @@ export default async function AdminPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
             <span className="text-[var(--color-text)]">
+              {siteContent.adminControl.supabaseHostLabel}
+            </span>
+            <span className="hud-wrap-anywhere font-semibold text-[var(--color-text)]">
+              {data.supabaseHost ?? siteContent.adminControl.missingLabel}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
+            <span className="text-[var(--color-text)]">
               {siteContent.adminControl.dbStatusLabel}
             </span>
             <span
@@ -244,8 +255,26 @@ export default async function AdminPage() {
               {data.dbConnected
                 ? `${siteContent.adminControl.connectedLabel} (${data.dbLatencyMs ?? 0} ms)`
                 : `${siteContent.adminControl.unreachableLabel}${
-                    data.dbDiagnostic ? ` — ${data.dbDiagnostic}` : ""
+                    data.dbDiagnostic ? ` (${data.dbDiagnostic})` : ""
                   }`}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
+            <span className="text-[var(--color-text)]">
+              {siteContent.adminControl.eventsTableStatusLabel}
+            </span>
+            <span
+              className={
+                data.eventsTableReady
+                  ? "font-semibold text-[var(--color-text)]"
+                  : "font-semibold text-[var(--color-accent)]"
+              }
+            >
+              {data.eventsTableReady
+                ? `READY (${data.eventsRowCount ?? 0} ${siteContent.adminControl.eventsReadySuffix})`
+                : data.eventsTableDiagnostic ??
+                  siteContent.adminControl.eventsMissingLabel}
             </span>
           </div>
         </div>
