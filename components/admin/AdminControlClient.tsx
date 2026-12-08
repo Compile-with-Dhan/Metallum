@@ -1,7 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
+  deleteAccommodationRequestAction,
+  deleteEventRegistrationAction,
   updateAccommodationStatus,
   type AccommodationStatusActionState,
 } from "@/app/actions/admin-control";
@@ -14,7 +17,7 @@ import type {
 
 interface AdminControlClientProps {
   serviceConfigured: boolean;
-  canEditAccommodation: boolean;
+  canManageEntries: boolean;
   eventCounts: AdminEventCount[];
   registrations: AdminRegistrationRow[];
   accommodations: AdminAccommodationRow[];
@@ -31,6 +34,86 @@ function formatDateTime(iso: string): string {
     return iso;
   }
   return parsed.toISOString().slice(0, 10);
+}
+
+function DeleteEntryControl({
+  entryId,
+  itemLabel,
+  onDelete,
+  onDeleted,
+}: {
+  entryId: string;
+  itemLabel: string;
+  onDelete: (id: string) => Promise<{ ok: boolean; message: string | null }>;
+  onDeleted: () => void;
+}) {
+  const [confirming, setConfirming] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  function handleConfirmDelete() {
+    setErrorMessage(null);
+    startTransition(async () => {
+      const result = await onDelete(entryId);
+      if (!result.ok) {
+        setErrorMessage(result.message ?? "Delete failed.");
+        return;
+      }
+      setConfirming(false);
+      onDeleted();
+    });
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      {confirming ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={handleConfirmDelete}
+            aria-label={`${siteContent.adminControl.confirmDeleteLabel} ${itemLabel}`}
+            className="min-h-9 rounded-[4px] border border-[var(--color-accent)] bg-[var(--color-accent)] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase text-[var(--color-accent-text)] disabled:opacity-60"
+          >
+            {isPending
+              ? siteContent.adminControl.deletingLabel
+              : siteContent.adminControl.confirmDeleteLabel}
+          </button>
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() => {
+              setConfirming(false);
+              setErrorMessage(null);
+            }}
+            className="min-h-9 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--color-text)] disabled:opacity-60"
+          >
+            {siteContent.adminControl.cancelDeleteLabel}
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setConfirming(true);
+            setErrorMessage(null);
+          }}
+          aria-label={`${siteContent.adminControl.deleteEntryLabel} ${itemLabel}`}
+          className="min-h-9 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--color-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+        >
+          {siteContent.adminControl.deleteEntryLabel}
+        </button>
+      )}
+      {errorMessage ? (
+        <span
+          role="alert"
+          className="font-mono text-[11px] text-[var(--color-accent)]"
+        >
+          {errorMessage}
+        </span>
+      ) : null}
+    </div>
+  );
 }
 
 function AccommodationStatusForm({
@@ -94,11 +177,12 @@ function AccommodationStatusForm({
 
 export function AdminControlClient({
   serviceConfigured,
-  canEditAccommodation,
+  canManageEntries,
   eventCounts,
   registrations,
   accommodations,
 }: AdminControlClientProps) {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedEventSlug, setSelectedEventSlug] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
@@ -223,7 +307,7 @@ export function AdminControlClient({
 
         {filteredRegistrations.length > 0 ? (
           <div className="w-full overflow-x-auto rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]">
-            <table className="w-full min-w-[780px] border-collapse text-left text-[13px]">
+            <table className="w-full min-w-[820px] border-collapse text-left text-[13px]">
               <thead>
                 <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface)] font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
                   <th className="px-3 py-2.5">
@@ -247,6 +331,11 @@ export function AdminControlClient({
                   <th className="px-3 py-2.5">
                     {siteContent.adminControl.headers.submitted}
                   </th>
+                  {canManageEntries ? (
+                    <th className="px-3 py-2.5">
+                      {siteContent.adminControl.headers.action}
+                    </th>
+                  ) : null}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
@@ -273,6 +362,16 @@ export function AdminControlClient({
                     <td className="px-3 py-2.5 font-mono text-[12px] tabular-nums text-[var(--color-muted)]">
                       {formatDateTime(row.created_at)}
                     </td>
+                    {canManageEntries ? (
+                      <td className="px-3 py-2.5">
+                        <DeleteEntryControl
+                          entryId={row.id}
+                          itemLabel={`${row.full_name} (${row.event_slug})`}
+                          onDelete={deleteEventRegistrationAction}
+                          onDeleted={() => router.refresh()}
+                        />
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>
@@ -323,7 +422,7 @@ export function AdminControlClient({
 
         {filteredAccommodations.length > 0 ? (
           <div className="w-full overflow-x-auto rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]">
-            <table className="w-full min-w-[820px] border-collapse text-left text-[13px]">
+            <table className="w-full min-w-[860px] border-collapse text-left text-[13px]">
               <thead>
                 <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface)] font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
                   <th className="px-3 py-2.5">
@@ -345,7 +444,7 @@ export function AdminControlClient({
                     {siteContent.adminControl.headers.notes}
                   </th>
                   <th className="px-3 py-2.5">
-                    {canEditAccommodation
+                    {canManageEntries
                       ? siteContent.adminControl.headers.action
                       : siteContent.adminControl.headers.status}
                   </th>
@@ -369,15 +468,23 @@ export function AdminControlClient({
                     <td className="px-3 py-2.5 font-mono text-[12px] tabular-nums text-[var(--color-text)]">
                       {row.check_in} → {row.check_out}
                     </td>
-                    <td className="hud-wrap-anywhere px-3 py-2.5 text-[12px] text-[var(--color-muted)]">
+                    <td className="hud-wrap-anywhere px-3 py-2.5 text-[var(--color-muted)] text-[12px]">
                       {row.notes ?? "-"}
                     </td>
                     <td className="px-3 py-2.5">
-                      {canEditAccommodation ? (
-                        <AccommodationStatusForm
-                          requestId={row.id}
-                          currentStatus={row.status}
-                        />
+                      {canManageEntries ? (
+                        <div className="space-y-2">
+                          <AccommodationStatusForm
+                            requestId={row.id}
+                            currentStatus={row.status}
+                          />
+                          <DeleteEntryControl
+                            entryId={row.id}
+                            itemLabel={`${row.full_name} (${row.check_in})`}
+                            onDelete={deleteAccommodationRequestAction}
+                            onDeleted={() => router.refresh()}
+                          />
+                        </div>
                       ) : (
                         <span className="font-mono text-[12px] uppercase text-[var(--color-text)]">
                           {row.status}

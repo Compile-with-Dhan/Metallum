@@ -265,6 +265,10 @@ export interface SiteConfig {
     noAccommodation: string;
     updateStatusLabel: string;
     updatingStatusLabel: string;
+    deleteEntryLabel: string;
+    confirmDeleteLabel: string;
+    cancelDeleteLabel: string;
+    deletingLabel: string;
     auditHeading: string;
     noAuditLogs: string;
     healthHeading: string;
@@ -273,6 +277,10 @@ export interface SiteConfig {
     eventsTableStatusLabel: string;
     eventsReadySuffix: string;
     eventsMissingLabel: string;
+    siteSectionsTableStatusLabel: string;
+    adminAccessTableStatusLabel: string;
+    readyLabel: string;
+    missingTableLabel: string;
     okLabel: string;
     missingLabel: string;
     weakSecretLabel: string;
@@ -774,6 +782,10 @@ export const siteContent: SiteConfig = {
     noAccommodation: "No matching accommodation requests found.",
     updateStatusLabel: "Update",
     updatingStatusLabel: "Saving...",
+    deleteEntryLabel: "Delete",
+    confirmDeleteLabel: "Confirm",
+    cancelDeleteLabel: "Cancel",
+    deletingLabel: "Deleting...",
     auditHeading: "Recent Admin Audit Log",
     noAuditLogs: "No admin audit log entries recorded yet.",
     healthHeading: "System Health",
@@ -782,6 +794,10 @@ export const siteContent: SiteConfig = {
     eventsTableStatusLabel: "Events Table (public.events)",
     eventsReadySuffix: "rows",
     eventsMissingLabel: "MISSING / NOT EXPOSED",
+    siteSectionsTableStatusLabel: "Site Sections Table (public.site_sections)",
+    adminAccessTableStatusLabel: "Admin Access Table (public.admin_access)",
+    readyLabel: "READY",
+    missingTableLabel: "MISSING / NOT EXPOSED",
     okLabel: "OK",
     missingLabel: "MISSING",
     weakSecretLabel: "WEAK (< 32 CHARS)",

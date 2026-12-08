@@ -31,11 +31,32 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
+function resolveMetadataBase(rawUrl: string | undefined): URL {
+  const fallback = new URL("http://localhost:3000");
+  const trimmed = rawUrl?.trim();
+  if (!trimmed) {
+    return fallback;
+  }
+
+  const candidate =
+    trimmed.startsWith("http://") || trimmed.startsWith("https://")
+      ? trimmed
+      : `https://${trimmed}`;
+
+  try {
+    return new URL(candidate);
+  } catch {
+    return fallback;
+  }
+}
+
 const siteDescription = `${siteContent.edition} — ${siteContent.organiser}, ${siteContent.college}`;
 
+const THEME_INIT_SCRIPT =
+  "(function(){try{if(window.localStorage.getItem('metallum_theme')==='light'){document.documentElement.dataset.theme='light';}}catch(e){}})();";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: resolveMetadataBase(process.env.NEXT_PUBLIC_SITE_URL),
   title: {
     default: siteContent.edition,
     template: `%s | ${siteContent.edition}`,
@@ -78,8 +99,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${barlowCondensed.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col bg-[var(--color-bg)] font-sans text-[var(--color-text)] antialiased">
         <SmoothScroll>
           <a

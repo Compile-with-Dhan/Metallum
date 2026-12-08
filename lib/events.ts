@@ -5,7 +5,10 @@ import {
   getEventBySlug as getStaticEventBySlug,
   type EventItem,
 } from "@/content/events";
-import { requireAdminSession } from "@/lib/admin-session";
+import {
+  requireAdminSession,
+  type ResolvedAdminSession,
+} from "@/lib/admin-session";
 import type {
   AdminEventsLoadResult,
   AdminManagedEventRow,
@@ -207,8 +210,12 @@ export const getPublicEventBySlug = cache(
   }
 );
 
-export async function getAllEventsForAdmin(): Promise<AdminEventsLoadResult> {
-  await requireAdminSession();
+export async function getAllEventsForAdmin(
+  existingSession?: ResolvedAdminSession
+): Promise<AdminEventsLoadResult> {
+  if (!existingSession) {
+    await requireAdminSession();
+  }
 
   const adminClient = createAdminSupabaseClient();
   if (!adminClient) {

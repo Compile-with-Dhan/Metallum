@@ -147,13 +147,16 @@ export function HomeExperience({
       try {
         savedForce3d =
           window.sessionStorage.getItem(FORCE_3D_STORAGE_KEY) === "1";
-        const storedTheme = window.sessionStorage.getItem(THEME_STORAGE_KEY);
+        const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
         if (storedTheme === "light") {
           savedLightTheme = true;
           document.documentElement.dataset.theme = "light";
         } else if (storedTheme === "dark") {
           savedLightTheme = false;
           delete document.documentElement.dataset.theme;
+        } else {
+          savedLightTheme =
+            document.documentElement.dataset.theme === "light";
         }
       } catch {
         savedForce3d = false;
@@ -324,7 +327,7 @@ export function HomeExperience({
         delete document.documentElement.dataset.theme;
       }
       try {
-        window.sessionStorage.setItem(
+        window.localStorage.setItem(
           THEME_STORAGE_KEY,
           next ? "light" : "dark"
         );

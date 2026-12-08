@@ -7,6 +7,8 @@ import { getPublicEvents } from "@/lib/events";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: siteContent.profile.heading,
   description: siteContent.profile.signInText,
@@ -76,7 +78,7 @@ export default async function ProfilePage() {
   const displayName =
     typeof profile?.full_name === "string" && profile.full_name.trim()
       ? profile.full_name
-      : "TBA";
+      : authUser.fullName ?? "TBA";
   const displayEmail =
     typeof profile?.email === "string" && profile.email.trim()
       ? profile.email

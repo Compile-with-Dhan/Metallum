@@ -4,7 +4,10 @@ import { merchContent } from "@/content/merch";
 import { siteContent } from "@/content/site";
 import { sponsorsContent } from "@/content/sponsors";
 import { teamContent } from "@/content/team";
-import { requireAdminSession } from "@/lib/admin-session";
+import {
+  requireAdminSession,
+  type ResolvedAdminSession,
+} from "@/lib/admin-session";
 import type {
   LiveAccommodationConfig,
   LiveMerchConfig,
@@ -270,8 +273,12 @@ export async function getTeamConfig(): Promise<LiveTeamConfig> {
   return (await getAllLiveSiteSections()).team;
 }
 
-export async function getSiteSectionsForAdmin(): Promise<LiveSiteSectionsResult> {
-  await requireAdminSession();
+export async function getSiteSectionsForAdmin(
+  existingSession?: ResolvedAdminSession
+): Promise<LiveSiteSectionsResult> {
+  if (!existingSession) {
+    await requireAdminSession();
+  }
 
   const defaults = getDefaultSiteSections();
   const adminClient = createAdminSupabaseClient();

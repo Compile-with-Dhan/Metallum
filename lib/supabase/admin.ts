@@ -1,7 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { eventsContent } from "@/content/events";
 import { getAllowedAdminEmails } from "@/lib/admin-auth";
-import { requireAdminSession, requireOwnerSession } from "@/lib/admin-session";
+import {
+  requireAdminSession,
+  requireOwnerSession,
+  type ResolvedAdminSession,
+} from "@/lib/admin-session";
 import type {
   AdminAccessLoadResult,
   AdminAccessRecord,
@@ -263,19 +267,18 @@ export async function writeAdminAuditLog(
   }
 }
 
-export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
+export async function loadAdminDashboardData(
+  existingSession?: ResolvedAdminSession
+): Promise<AdminDashboardData> {
   assertServerOnly();
-  const session = await requireAdminSession();
+  const session = existingSession ?? (await requireAdminSession());
 
   const supabaseHost = getSupabaseProjectHost();
   const health = getAdminEnvHealth();
   const adminClient = createAdminSupabaseClient();
-  const [connectivity, eventsHealth] = await Promise.all([
-    checkAdminConnectivity(adminClient),
-    checkEventsTableHealth(adminClient),
-  ]);
 
   if (!adminClient) {
+    const connectivity = await checkAdminConnectivity(null);
     return {
       adminEmail: session.email,
       adminRole: session.role,
@@ -284,9 +287,11 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
       dbConnected: connectivity.connected,
       dbLatencyMs: connectivity.latencyMs,
       dbDiagnostic: connectivity.diagnostic,
-      eventsTableReady: eventsHealth.ready,
-      eventsRowCount: eventsHealth.rowCount,
-      eventsTableDiagnostic: eventsHealth.diagnostic,
+      eventsTableReady: false,
+      eventsRowCount: null,
+      eventsTableDiagnostic: "SECRET_MISSING",
+      siteSectionsTableReady: false,
+      siteSectionsTableCode: "SECRET_MISSING",
       metrics: {
         profilesCount: 0,
         registrationsCount: 0,
@@ -305,7 +310,19 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
     };
   }
 
-  const [profilesRes, regRes, accRes, auditRes, eventsRes] = await Promise.all([
+  const [
+    connectivity,
+    eventsHealth,
+    siteSectionsRes,
+    profilesRes,
+    regRes,
+    accRes,
+    auditRes,
+    eventsRes,
+  ] = await Promise.all([
+    checkAdminConnectivity(adminClient),
+    checkEventsTableHealth(adminClient),
+    adminClient.from("site_sections").select("key", { count: "exact", head: true }),
     adminClient.from("profiles").select("id", { count: "exact", head: true }),
     adminClient
       .from("event_registrations")
@@ -324,14 +341,17 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
       .select("id, admin_email, action, target, created_at")
       .order("created_at", { ascending: false })
       .limit(20),
-    eventsHealth.ready
-      ? adminClient
-          .from("events")
-          .select("slug, title, sort_order, quest_code")
-          .order("sort_order", { ascending: true })
-          .order("quest_code", { ascending: true })
-      : Promise.resolve({ data: null, error: null }),
+    adminClient
+      .from("events")
+      .select("slug, title, sort_order, quest_code")
+      .order("sort_order", { ascending: true })
+      .order("quest_code", { ascending: true }),
   ]);
+
+  const siteSectionsTableReady = !siteSectionsRes.error;
+  const siteSectionsTableCode = siteSectionsRes.error
+    ? (siteSectionsRes.error.code ?? "DB_ERROR")
+    : null;
 
   const registrationsRaw = (regRes.data ?? []) as Array<{
     id: string;
@@ -447,6 +467,8 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
     eventsTableReady: eventsHealth.ready,
     eventsRowCount: eventsHealth.rowCount,
     eventsTableDiagnostic: eventsHealth.diagnostic,
+    siteSectionsTableReady,
+    siteSectionsTableCode,
     metrics: {
       profilesCount: profilesRes.count ?? 0,
       registrationsCount: registrations.length,
@@ -495,9 +517,115 @@ export async function updateAccommodationStatusAdmin(
   return { ok: true };
 }
 
-export async function loadAdminAccessForOwner(): Promise<AdminAccessLoadResult> {
+export async function deleteEventRegistrationAdmin(
+  registrationId: string,
+  adminEmail: string
+): Promise<{ ok: true; eventSlug?: string } | { ok: false; error: string }> {
   assertServerOnly();
-  await requireOwnerSession();
+  const adminClient = createAdminSupabaseClient();
+  if (!adminClient) {
+    return { ok: false, error: "Supabase secret key is not configured." };
+  }
+
+  const { data: existing } = await adminClient
+    .from("event_registrations")
+    .select("event_slug, email")
+    .eq("id", registrationId)
+    .maybeSingle();
+
+  if (!existing) {
+    return { ok: false, error: "Registration record not found." };
+  }
+
+  const { error } = await adminClient
+    .from("event_registrations")
+    .delete()
+    .eq("id", registrationId);
+
+  if (error) {
+    console.error("[admin-control] delete registration failed", {
+      code: error.code ?? null,
+      message: error.message,
+    });
+    return { ok: false, error: "Could not delete registration." };
+  }
+
+  const eventSlug =
+    typeof existing.event_slug === "string" && existing.event_slug.trim()
+      ? existing.event_slug.trim()
+      : undefined;
+  const email =
+    typeof existing.email === "string" && existing.email.trim()
+      ? existing.email.trim().toLowerCase()
+      : "";
+
+  await writeAdminAuditLog(
+    adminEmail,
+    "delete_registration",
+    eventSlug && email ? `${eventSlug}:${email}` : registrationId
+  );
+
+  return { ok: true, eventSlug };
+}
+
+export async function deleteAccommodationRequestAdmin(
+  requestId: string,
+  adminEmail: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  assertServerOnly();
+  const adminClient = createAdminSupabaseClient();
+  if (!adminClient) {
+    return { ok: false, error: "Supabase secret key is not configured." };
+  }
+
+  const { data: existing } = await adminClient
+    .from("accommodation_requests")
+    .select("email")
+    .eq("id", requestId)
+    .maybeSingle();
+
+  if (!existing) {
+    return { ok: false, error: "Accommodation request not found." };
+  }
+
+  const { error } = await adminClient
+    .from("accommodation_requests")
+    .delete()
+    .eq("id", requestId);
+
+  if (error) {
+    console.error("[admin-control] delete accommodation failed", {
+      code: error.code ?? null,
+      message: error.message,
+    });
+    return { ok: false, error: "Could not delete accommodation request." };
+  }
+
+  const email =
+    typeof existing.email === "string" && existing.email.trim()
+      ? existing.email.trim().toLowerCase()
+      : "";
+
+  await writeAdminAuditLog(
+    adminEmail,
+    "delete_accommodation",
+    email ? `${email}:${requestId}` : requestId
+  );
+
+  return { ok: true };
+}
+
+export async function loadAdminAccessForOwner(
+  existingSession?: ResolvedAdminSession
+): Promise<AdminAccessLoadResult> {
+  assertServerOnly();
+  if (existingSession) {
+    if (existingSession.role !== "owner") {
+      throw new Error("Forbidden: owner role required");
+    }
+  } else {
+    await requireOwnerSession();
+  }
 
   const ownerEmails = Array.from(getAllowedAdminEmails()).sort();
   const adminClient = createAdminSupabaseClient();

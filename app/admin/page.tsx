@@ -32,16 +32,16 @@ function formatTimestamp(iso: string): string {
 
 export default async function AdminPage() {
   const session = await requireAdminSession();
-  const data = await loadAdminDashboardData();
   const canManageEvents =
     session.role === "owner" || session.role === "admin";
-  const [eventsResult, sectionsResult, accessResult] = await Promise.all([
-    data.serviceConfigured && canManageEvents
-      ? getAllEventsForAdmin()
+  const [data, eventsResult, sectionsResult, accessResult] = await Promise.all([
+    loadAdminDashboardData(session),
+    canManageEvents
+      ? getAllEventsForAdmin(session)
       : Promise.resolve({ tableReady: false, tableCode: null, events: [] }),
-    canManageEvents ? getSiteSectionsForAdmin() : Promise.resolve(null),
+    canManageEvents ? getSiteSectionsForAdmin(session) : Promise.resolve(null),
     session.role === "owner"
-      ? loadAdminAccessForOwner()
+      ? loadAdminAccessForOwner(session)
       : Promise.resolve(null),
   ]);
 
@@ -176,7 +176,7 @@ export default async function AdminPage() {
 
       <AdminControlClient
         serviceConfigured={data.serviceConfigured}
-        canEditAccommodation={canManageEvents}
+        canManageEntries={canManageEvents}
         eventCounts={data.eventCounts}
         registrations={data.registrations}
         accommodations={data.accommodations}
@@ -310,11 +310,55 @@ export default async function AdminPage() {
               }
             >
               {data.eventsTableReady
-                ? `READY (${data.eventsRowCount ?? 0} ${siteContent.adminControl.eventsReadySuffix})`
+                ? `${siteContent.adminControl.readyLabel} (${data.eventsRowCount ?? 0} ${siteContent.adminControl.eventsReadySuffix})`
                 : data.eventsTableDiagnostic ??
                   siteContent.adminControl.eventsMissingLabel}
             </span>
           </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
+            <span className="text-[var(--color-text)]">
+              {siteContent.adminControl.siteSectionsTableStatusLabel}
+            </span>
+            <span
+              className={
+                data.siteSectionsTableReady
+                  ? "font-semibold text-[var(--color-text)]"
+                  : "font-semibold text-[var(--color-accent)]"
+              }
+            >
+              {data.siteSectionsTableReady
+                ? siteContent.adminControl.readyLabel
+                : `${siteContent.adminControl.missingTableLabel}${
+                    data.siteSectionsTableCode
+                      ? ` (${data.siteSectionsTableCode})`
+                      : ""
+                  }`}
+            </span>
+          </div>
+
+          {accessResult ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
+              <span className="text-[var(--color-text)]">
+                {siteContent.adminControl.adminAccessTableStatusLabel}
+              </span>
+              <span
+                className={
+                  accessResult.tableReady
+                    ? "font-semibold text-[var(--color-text)]"
+                    : "font-semibold text-[var(--color-accent)]"
+                }
+              >
+                {accessResult.tableReady
+                  ? siteContent.adminControl.readyLabel
+                  : `${siteContent.adminControl.missingTableLabel}${
+                      accessResult.tableCode
+                        ? ` (${accessResult.tableCode})`
+                        : ""
+                    }`}
+              </span>
+            </div>
+          ) : null}
         </div>
       </section>
     </div>

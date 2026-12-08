@@ -40,6 +40,7 @@ const ParticleCanvas = dynamic(() => import("../scene/ParticleCanvas"), {
 });
 
 const FORCE_3D_STORAGE_KEY = "metallum_force_3d";
+const THEME_STORAGE_KEY = "metallum_theme";
 
 interface NavigatorWithConnection extends Navigator {
   connection?: {
@@ -255,9 +256,18 @@ export function LabExperience({
       const hasWebgl = isWebGLSupported();
 
       let savedForce3d = false;
+      let savedLightTheme = document.documentElement.dataset.theme === "light";
       try {
         savedForce3d =
           window.sessionStorage.getItem(FORCE_3D_STORAGE_KEY) === "1";
+        const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+        if (storedTheme === "light") {
+          savedLightTheme = true;
+          document.documentElement.dataset.theme = "light";
+        } else if (storedTheme === "dark") {
+          savedLightTheme = false;
+          delete document.documentElement.dataset.theme;
+        }
       } catch {
         savedForce3d = false;
       }
@@ -267,6 +277,7 @@ export function LabExperience({
       setSaveData(isSaveData);
       setReducedMotion(isReduced);
       setForce3d(savedForce3d);
+      setIsLightTheme(savedLightTheme);
       setViewportWidth(window.innerWidth);
       setMounted(true);
     });
@@ -298,7 +309,6 @@ export function LabExperience({
       motionQuery.removeEventListener("change", handleMotionChange);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("popstate", handlePopState);
-      delete document.documentElement.dataset.theme;
     };
   }, [initialPanel]);
 
@@ -454,6 +464,14 @@ export function LabExperience({
         document.documentElement.dataset.theme = "light";
       } else {
         delete document.documentElement.dataset.theme;
+      }
+      try {
+        window.localStorage.setItem(
+          THEME_STORAGE_KEY,
+          next ? "light" : "dark"
+        );
+      } catch {
+        return next;
       }
       return next;
     });

@@ -55,6 +55,7 @@ export const eventsContent = {
     viewProfileLabel: "View my registrations",
     phoneLabel: "Phone number (10 digits)",
     collegeLabel: "College / Institution",
+    teamNameLabel: "Team name (optional)",
     inGameNameLabel: "In-game Name",
     bgmiIdLabel: "BGMI ID",
     bgmiIdPlaceholder: "Character ID",

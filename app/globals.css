@@ -255,11 +255,6 @@ a {
     opacity: 0.92;
   }
 
-  .btn-3d-secondary:not(:disabled):hover {
-    border-color: var(--color-text);
-    background-color: var(--color-surface);
-  }
-
   .card-3d:hover {
     border-color: var(--color-accent);
   }

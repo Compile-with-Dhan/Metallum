@@ -76,7 +76,7 @@ export default async function SponsorsPage() {
                         ) : null}
                       </div>
                       {sponsor.logoPath ? (
-                        <div className="relative h-12 w-24 shrink-0 overflow-hidden rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] p-1">
+                        <div className="relative h-12 w-24 shrink-0 overflow-hidden rounded-[4px] border border-[var(--color-border)] bg-[#E8E6E1] p-1">
                           <Image
                             src={sponsor.logoPath}
                             alt={sponsor.name}

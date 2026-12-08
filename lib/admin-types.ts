@@ -153,6 +153,8 @@ export interface AdminDashboardData {
   eventsTableReady: boolean;
   eventsRowCount: number | null;
   eventsTableDiagnostic: string | null;
+  siteSectionsTableReady: boolean;
+  siteSectionsTableCode: string | null;
   metrics: {
     profilesCount: number;
     registrationsCount: number;

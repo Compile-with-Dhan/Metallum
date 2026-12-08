@@ -16,6 +16,7 @@ interface EventRegistrationFormProps {
   eventSlug: string;
   phoneLabel: string;
   collegeLabel: string;
+  teamNameLabel?: string;
   esportsFields?: EsportsFieldsConfig;
   submitLabel: string;
   submittingLabel: string;
@@ -27,6 +28,7 @@ export function EventRegistrationForm({
   eventSlug,
   phoneLabel,
   collegeLabel,
+  teamNameLabel = "Team name (optional)",
   esportsFields,
   submitLabel,
   submittingLabel,
@@ -38,6 +40,7 @@ export function EventRegistrationForm({
 
   const phoneError = state.fieldErrors?.phone;
   const collegeError = state.fieldErrors?.college;
+  const teamNameError = state.fieldErrors?.teamName;
   const inGameNameError = state.fieldErrors?.inGameName;
   const inGameIdError = state.fieldErrors?.inGameId;
 
@@ -165,7 +168,33 @@ export function EventRegistrationForm({
             ) : null}
           </div>
         </>
-      ) : null}
+      ) : (
+        <div className="space-y-1">
+          <label
+            htmlFor="reg-team-name"
+            className="block text-[14px] font-semibold text-[var(--color-text)]"
+          >
+            {teamNameLabel}
+          </label>
+          <input
+            id="reg-team-name"
+            name="teamName"
+            type="text"
+            maxLength={120}
+            aria-invalid={Boolean(teamNameError)}
+            aria-describedby={teamNameError ? "reg-team-name-error" : undefined}
+            className="min-h-11 w-full min-w-0 max-w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+          />
+          {teamNameError ? (
+            <p
+              id="reg-team-name-error"
+              className="text-[14px] text-[var(--color-accent)]"
+            >
+              {teamNameError}
+            </p>
+          ) : null}
+        </div>
+      )}
 
       {state.ok ? (
         <p

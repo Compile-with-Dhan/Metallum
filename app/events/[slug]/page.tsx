@@ -160,8 +160,8 @@ export default async function EventDetailPage({
           {eventsContent.detailLabels.rules}
         </h2>
         <ul className="list-disc space-y-1 pl-5 text-[16px] text-[var(--color-muted)]">
-          {event.rules.map((rule) => (
-            <li key={rule}>{rule}</li>
+          {event.rules.map((rule, index) => (
+            <li key={`${index}-${rule}`}>{rule}</li>
           ))}
         </ul>
       </section>
@@ -213,6 +213,7 @@ export default async function EventDetailPage({
             eventSlug={event.slug}
             phoneLabel={eventsContent.detailLabels.phoneLabel}
             collegeLabel={eventsContent.detailLabels.collegeLabel}
+            teamNameLabel={eventsContent.detailLabels.teamNameLabel}
             esportsFields={
               event.slug === "bgmi"
                 ? {

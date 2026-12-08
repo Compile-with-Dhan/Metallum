@@ -8,6 +8,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let lenis: Lenis | null = null;
     let rafId = 0;
+    let isPaused = false;
 
     function stopLenis() {
       if (rafId !== 0) {
@@ -18,6 +19,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         lenis.destroy();
         lenis = null;
       }
+      isPaused = false;
     }
 
     function startLenis() {
@@ -29,7 +31,23 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       lenis = instance;
 
       const raf = (time: number) => {
-        instance.raf(time);
+        const scrollLocked =
+          document.documentElement.style.overflow === "hidden" ||
+          document.body.style.overflow === "hidden";
+
+        if (scrollLocked) {
+          if (!isPaused) {
+            instance.stop();
+            isPaused = true;
+          }
+        } else {
+          if (isPaused) {
+            instance.start();
+            isPaused = false;
+          }
+          instance.raf(time);
+        }
+
         rafId = window.requestAnimationFrame(raf);
       };
       rafId = window.requestAnimationFrame(raf);

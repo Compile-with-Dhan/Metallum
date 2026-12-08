@@ -42,20 +42,44 @@ function sanitizeNextPath(rawNext: string | null): string {
   }
 }
 
+const VALID_HOST_REGEX = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
+
 function getRedirectBase(request: Request, origin: string): string {
   const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   const isLocalEnv = process.env.NODE_ENV === "development";
 
-  if (!isLocalEnv && configuredSiteUrl) {
-    try {
-      const configuredUrl = new URL(configuredSiteUrl);
-      const forwardedHost = request.headers.get("x-forwarded-host");
-      if (forwardedHost && forwardedHost === configuredUrl.host) {
+  if (!isLocalEnv) {
+    const rawForwardedHost = request.headers.get("x-forwarded-host")?.trim();
+    const forwardedHost =
+      rawForwardedHost && VALID_HOST_REGEX.test(rawForwardedHost)
+        ? rawForwardedHost
+        : null;
+
+    if (configuredSiteUrl) {
+      try {
+        const candidate =
+          configuredSiteUrl.startsWith("http://") ||
+          configuredSiteUrl.startsWith("https://")
+            ? configuredSiteUrl
+            : `https://${configuredSiteUrl}`;
+        const configuredUrl = new URL(candidate);
+        if (
+          forwardedHost &&
+          forwardedHost.toLowerCase() === configuredUrl.host.toLowerCase()
+        ) {
+          return configuredUrl.origin;
+        }
+        if (forwardedHost) {
+          return `https://${forwardedHost}`;
+        }
         return configuredUrl.origin;
+      } catch {
+        return forwardedHost ? `https://${forwardedHost}` : origin;
       }
-      return configuredUrl.origin;
-    } catch {
-      return origin;
+    }
+
+    if (forwardedHost) {
+      return `https://${forwardedHost}`;
     }
   }
 
