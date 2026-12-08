@@ -59,6 +59,13 @@ body {
   overflow-x: clip;
 }
 
+@media (max-height: 500px) and (orientation: landscape) {
+  .hud-stage-content {
+    padding-top: 2.25rem;
+    padding-bottom: 0.25rem;
+  }
+}
+
 .hud-wrap-anywhere {
   overflow-wrap: anywhere;
 }
@@ -92,20 +99,16 @@ a {
   box-shadow: none;
 }
 
-.hud-panel-clip {
-  --hud-cut: 12px;
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--hud-cut)) 0,
-    100% var(--hud-cut),
-    100% 100%,
-    0 100%
-  );
-}
-
 @media (min-width: 1024px) {
   .hud-panel-clip {
     --hud-cut: 24px;
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--hud-cut)) 0,
+      100% var(--hud-cut),
+      100% 100%,
+      0 100%
+    );
   }
 }
 

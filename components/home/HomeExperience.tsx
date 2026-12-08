@@ -385,7 +385,7 @@ export function HomeExperience({
         : "wordmark";
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col justify-between pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
+    <div className="relative flex min-h-[100dvh] w-full flex-col justify-between pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
       {showFallbackImage ? (
         <div
           className={
@@ -400,7 +400,7 @@ export function HomeExperience({
             }
             className="relative flex h-full w-full items-start justify-center pt-16 transition-transform duration-300 motion-reduce:transform-none sm:pt-20 lg:items-center lg:pt-0"
           >
-            <div className="relative h-[32vh] w-full max-w-[1100px] sm:h-[44vh] lg:-translate-y-16 lg:h-[52vh]">
+            <div className="relative h-[22vh] max-h-[160px] w-full max-w-[1100px] sm:h-[34vh] sm:max-h-[260px] lg:h-[52vh] lg:max-h-none lg:-translate-y-16">
               <Image
                 src={siteContent.stage.fallbackImage}
                 alt={siteContent.stage.fallbackAlt}
@@ -441,7 +441,7 @@ export function HomeExperience({
         </div>
       ) : null}
 
-      <div className="relative z-20 flex w-full items-center justify-between gap-2 px-4 lg:justify-end lg:px-6 lg:pt-4">
+      <div className="relative z-20 flex w-full items-center justify-between gap-2 px-5 pt-2 sm:px-6 lg:justify-end lg:px-6 lg:pt-4">
         <StageMenuButton
           buttonRef={mobileTriggerRef}
           onClick={() => setMobileMenuOpen(true)}
@@ -457,7 +457,7 @@ export function HomeExperience({
 
       <section
         aria-label={siteContent.stage.hiddenHeading}
-        className="relative z-20 flex w-full flex-1 flex-col items-center justify-center gap-3 px-4 py-4 pt-[clamp(4.5rem,18vh,11rem)] text-center sm:gap-4 md:px-16 lg:pl-[240px] lg:pr-20"
+        className="hud-stage-content relative z-20 flex w-full flex-1 flex-col items-center justify-center gap-3 px-4 py-4 pt-[clamp(6.5rem,24svh,11rem)] text-center sm:gap-4 sm:pt-[clamp(7.5rem,22svh,11rem)] md:px-16 lg:pl-[240px] lg:pr-20 lg:pt-[clamp(5.5rem,18vh,10rem)]"
       >
         <h1 className="sr-only">{siteContent.stage.hiddenHeading}</h1>
 

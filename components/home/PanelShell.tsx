@@ -164,7 +164,7 @@ export function PanelShell({
                 data-lenis-prevent
                 className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 sm:px-6"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
                     className="inline-block h-8 w-[3px] shrink-0 -skew-x-12 bg-[var(--color-accent)] motion-reduce:skew-x-0 md:h-10"
@@ -172,7 +172,7 @@ export function PanelShell({
                   <h2
                     ref={headingRef}
                     tabIndex={-1}
-                    className="-skew-x-6 font-display text-[32px] font-bold uppercase leading-[0.95] text-[var(--color-text)] outline-none motion-reduce:skew-x-0 sm:text-[36px] md:text-[44px]"
+                    className="min-w-0 break-words -skew-x-6 font-display text-[32px] font-bold uppercase leading-[0.95] text-[var(--color-text)] outline-none motion-reduce:skew-x-0 sm:text-[36px] md:text-[44px]"
                   >
                     {item.label}
                   </h2>

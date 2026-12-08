@@ -38,7 +38,7 @@ export function AuthErrorBanner({
   return (
     <aside
       role="alert"
-      className="flex flex-col justify-between gap-4 rounded-[6px] border border-[var(--color-accent)] p-4 sm:flex-row sm:items-center"
+      className="flex flex-col justify-between gap-4 rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] p-4 sm:flex-row sm:items-center"
     >
       <div className="space-y-1">
         <p className="text-[14px] font-semibold text-[var(--color-text)]">

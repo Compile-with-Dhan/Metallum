@@ -72,7 +72,7 @@ export default async function HomePage({
   return (
     <div className="space-y-4">
       {authError === "1" ? (
-        <div className="mx-auto max-w-[780px] px-4 pt-4">
+        <div className="relative z-30 mx-auto w-full max-w-[780px] px-4 pt-[max(1rem,env(safe-area-inset-top))]">
           <AuthErrorBanner
             message={siteContent.auth.callbackError}
             retryLabel={siteContent.auth.retryLabel}
@@ -81,7 +81,7 @@ export default async function HomePage({
           />
         </div>
       ) : auth === "required" && !authUser ? (
-        <div className="mx-auto max-w-[780px] px-4 pt-4">
+        <div className="relative z-30 mx-auto w-full max-w-[780px] px-4 pt-[max(1rem,env(safe-area-inset-top))]">
           <AuthErrorBanner
             message={siteContent.auth.signInRequired}
             retryLabel={siteContent.labels.signIn}

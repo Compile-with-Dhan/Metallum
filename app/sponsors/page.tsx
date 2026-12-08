@@ -31,8 +31,8 @@ export default async function SponsorsPage() {
       : "";
 
   return (
-    <div className="space-y-10 md:space-y-16">
-      <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
+    <div className="w-full min-w-0 space-y-10 md:space-y-16">
+      <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {liveSponsors.heading}
         </h1>
@@ -98,14 +98,14 @@ export default async function SponsorsPage() {
           ))}
         </div>
       ) : (
-        <section className="card-3d rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+        <section className="card-3d rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
           <p className="text-[16px] text-[var(--color-muted)]">
             {liveSponsors.emptyMessage}
           </p>
         </section>
       )}
 
-      <section className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+      <section className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {liveSponsors.contactHeading}
         </h2>

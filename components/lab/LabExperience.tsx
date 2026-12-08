@@ -508,7 +508,7 @@ export function LabExperience({
       <div
         ref={viewportRef}
         style={INITIAL_LAB_STYLE}
-        className="relative flex min-h-[100svh] w-full flex-col justify-between pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:h-[100svh] lg:overflow-hidden"
+        className="relative flex min-h-[100svh] w-full flex-col justify-between pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:h-[100svh] lg:overflow-hidden"
       >
         <LabVideoStage
           heroVideoUrl={siteContent.labStage.heroVideoUrl}
@@ -543,7 +543,7 @@ export function LabExperience({
         <HudFrame />
         <SpeedLinesBurst burstId={burstId} />
 
-        <div className="relative z-20 flex w-full items-center justify-between gap-2 px-4 lg:justify-end lg:px-6 lg:pt-4">
+        <div className="relative z-20 flex w-full items-center justify-between gap-2 px-5 pt-2 sm:px-6 lg:justify-end lg:px-6 lg:pt-4">
           <StageMenuButton
             buttonRef={mobileTriggerRef}
             onClick={() => setMobileMenuOpen(true)}

@@ -18,8 +18,8 @@ export default async function TeamPage() {
   );
 
   return (
-    <div className="space-y-10 md:space-y-16">
-      <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
+    <div className="w-full min-w-0 space-y-10 md:space-y-16">
+      <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {liveTeam.heading}
         </h1>
@@ -37,7 +37,7 @@ export default async function TeamPage() {
           return (
             <section
               key={group.id}
-              className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6"
+              className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6"
             >
               <div className="flex items-center gap-3 border-b border-[var(--color-border)] pb-3">
                 <span aria-hidden="true" className="section-index">

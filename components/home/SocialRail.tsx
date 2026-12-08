@@ -13,9 +13,9 @@ export function SocialRail() {
   return (
     <nav
       aria-label={socialContent.navLabel}
-      className="relative z-20 flex justify-center md:fixed md:right-5 md:top-1/2 md:z-30 md:-translate-y-1/2"
+      className="relative z-20 flex justify-center lg:fixed lg:right-5 lg:top-1/2 lg:z-30 lg:-translate-y-1/2"
     >
-      <ul className="flex flex-row gap-2 md:flex-col">
+      <ul className="flex flex-row gap-2 lg:flex-col">
         {activeLinks.map((item) => (
           <li key={item.label} className="relative flex items-center justify-end">
             <a
@@ -28,7 +28,7 @@ export function SocialRail() {
               <SocialIcon platform={item.platform} />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute right-full top-1/2 mr-2.5 hidden -translate-y-1/2 whitespace-nowrap rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[12px] text-[var(--color-text)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 md:block"
+                className="pointer-events-none absolute right-full top-1/2 mr-2.5 hidden -translate-y-1/2 whitespace-nowrap rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[12px] text-[var(--color-text)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 lg:block"
               >
                 {item.label}
               </span>

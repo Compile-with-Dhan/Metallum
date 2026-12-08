@@ -503,21 +503,47 @@ const ParticleCanvas = memo(function ParticleCanvas({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.z = isNarrow ? 9.5 : 7.5;
-    camera.position.y = isNarrow ? -0.5 : -0.45;
 
-    function getVisibleWidthAtZ0(): number {
-      const vFov = THREE.MathUtils.degToRad(camera.fov);
-      const visibleHeight = 2 * Math.tan(vFov / 2) * camera.position.z;
-      return visibleHeight * camera.aspect;
+    function applyCameraMetrics(w: number, h: number) {
+      const aspect = w / Math.max(h, 1);
+      const isPortraitMobile = w < 768 && h >= w;
+      const isShortLandscape = h < 520 && w > h;
+
+      camera.aspect = aspect;
+      if (isPortraitMobile) {
+        camera.position.y = -1.15;
+        camera.position.z = aspect < 0.62 ? 10.8 : aspect < 0.75 ? 9.8 : 9.2;
+      } else if (isShortLandscape) {
+        camera.position.y = -0.9;
+        camera.position.z = 9.0;
+      } else {
+        camera.position.y = -0.45;
+        camera.position.z = w < 768 ? 9.5 : 7.5;
+      }
+      camera.updateProjectionMatrix();
     }
 
+    function getVisibleHeightAtZ0(): number {
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      return 2 * Math.tan(vFov / 2) * camera.position.z;
+    }
+
+    function getVisibleWidthAtZ0(): number {
+      return getVisibleHeightAtZ0() * camera.aspect;
+    }
+
+    applyCameraMetrics(width, height);
     let visibleWidth = getVisibleWidthAtZ0();
-    const wordWidth = visibleWidth * (isNarrow ? 0.88 : 0.72);
+    const visibleHeight = getVisibleHeightAtZ0();
+    const isInitialShortLandscape = height < 520 && width > height;
+    const wordWidth = isInitialShortLandscape
+      ? Math.min(visibleWidth * 0.56, visibleHeight * 1.15)
+      : visibleWidth * (isNarrow ? 0.84 : 0.72);
     const shapeScale = isNarrow ? 1.55 : 2.1;
 
     let geometry: THREE.BufferGeometry | null = null;
     let material: THREE.ShaderMaterial | null = null;
+    let points: THREE.Points | null = null;
     let uniforms: {
       uTime: { value: number };
       uPixelRatio: { value: number };
@@ -610,8 +636,9 @@ const ParticleCanvas = memo(function ParticleCanvas({
         blending: THREE.NormalBlending,
       });
 
-      const points = new THREE.Points(geometry, material);
+      points = new THREE.Points(geometry, material);
       scene.add(points);
+      applyPointsScale(width, height);
       renderer.compile(scene, camera);
     } catch (error) {
       if (process.env.NODE_ENV === "development") {
@@ -682,16 +709,35 @@ const ParticleCanvas = memo(function ParticleCanvas({
       hasManualPointer = false;
     }
 
+    function applyPointsScale(w: number, h: number) {
+      if (!points) return;
+      const curVisibleHeight = getVisibleHeightAtZ0();
+      const curVisibleWidth = getVisibleWidthAtZ0();
+      const maxW = curVisibleWidth * (w < 768 ? 0.84 : 0.72);
+      const widthScale = maxW / Math.max(wordWidth, 0.001);
+      const isShortLandscape = h < 520 && w > h;
+      if (isShortLandscape) {
+        const wordHeight = wordWidth * 0.25;
+        const heightScale =
+          (curVisibleHeight * 0.26) / Math.max(wordHeight, 0.001);
+        points.scale.setScalar(
+          THREE.MathUtils.clamp(Math.min(widthScale, heightScale), 0.4, 1.0)
+        );
+      } else {
+        points.scale.setScalar(
+          THREE.MathUtils.clamp(Math.min(1.0, widthScale), 0.45, 1.0)
+        );
+      }
+    }
+
     function handleResize() {
       if (!renderer) return;
       const w = window.innerWidth;
       const h = window.innerHeight;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      camera.aspect = w / Math.max(h, 1);
-      camera.position.z = w < 768 ? 9.5 : 7.5;
-      camera.position.y = w < 768 ? -0.5 : -0.45;
-      camera.updateProjectionMatrix();
+      applyCameraMetrics(w, h);
       visibleWidth = getVisibleWidthAtZ0();
+      applyPointsScale(w, h);
       renderer.setPixelRatio(nextDpr);
       renderer.setSize(w, h, false);
       uniforms.uPixelRatio.value = nextDpr;

@@ -9,8 +9,32 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     let lenis: Lenis | null = null;
     let rafId = 0;
     let isPaused = false;
+    let styleObserver: MutationObserver | null = null;
+
+    function isOverflowLocked(): boolean {
+      return (
+        document.documentElement.style.overflow === "hidden" ||
+        document.body.style.overflow === "hidden"
+      );
+    }
+
+    function syncScrollLock() {
+      if (!lenis) return;
+      const locked = isOverflowLocked();
+      if (locked && !isPaused) {
+        lenis.stop();
+        isPaused = true;
+      } else if (!locked && isPaused) {
+        lenis.start();
+        isPaused = false;
+      }
+    }
 
     function stopLenis() {
+      if (styleObserver) {
+        styleObserver.disconnect();
+        styleObserver = null;
+      }
       if (rafId !== 0) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
@@ -29,25 +53,22 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         anchors: true,
       });
       lenis = instance;
+      syncScrollLock();
+
+      styleObserver = new MutationObserver(syncScrollLock);
+      styleObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["style"],
+      });
+      styleObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ["style"],
+      });
 
       const raf = (time: number) => {
-        const scrollLocked =
-          document.documentElement.style.overflow === "hidden" ||
-          document.body.style.overflow === "hidden";
-
-        if (scrollLocked) {
-          if (!isPaused) {
-            instance.stop();
-            isPaused = true;
-          }
-        } else {
-          if (isPaused) {
-            instance.start();
-            isPaused = false;
-          }
+        if (!isPaused) {
           instance.raf(time);
         }
-
         rafId = window.requestAnimationFrame(raf);
       };
       rafId = window.requestAnimationFrame(raf);
