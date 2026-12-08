@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 
 export default function MerchPage() {
   return (
-    <div className="space-y-10 md:space-y-16">
-      <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
+    <div className="w-full min-w-0 space-y-10 md:space-y-16">
+      <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {merchContent.heading}
         </h1>
@@ -25,7 +25,7 @@ export default function MerchPage() {
         {merchContent.items.map((item) => (
           <article
             key={item.slug}
-            className="card-3d grid gap-6 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6 md:grid-cols-[minmax(0,360px)_1fr]"
+            className="card-3d grid gap-6 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6 md:grid-cols-[minmax(0,360px)_1fr]"
           >
             <div className="relative aspect-square overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]">
               <Image
@@ -38,7 +38,7 @@ export default function MerchPage() {
               />
             </div>
 
-            <div className="flex flex-col justify-between gap-6">
+            <div className="flex min-w-0 flex-col justify-between gap-6">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-0.5 text-[14px] font-semibold text-[var(--color-accent)]">
@@ -60,12 +60,12 @@ export default function MerchPage() {
                   {item.specs.map((spec) => (
                     <div
                       key={spec.label}
-                      className="flex items-center justify-between gap-4 px-4 py-2.5 text-[14px]"
+                      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 text-[14px]"
                     >
-                      <dt className="font-semibold text-[var(--color-text)]">
+                      <dt className="min-w-0 font-semibold text-[var(--color-text)]">
                         {spec.label}
                       </dt>
-                      <dd className="text-[var(--color-muted)]">{spec.value}</dd>
+                      <dd className="min-w-0 hud-wrap-anywhere text-[var(--color-muted)]">{spec.value}</dd>
                     </div>
                   ))}
                 </dl>

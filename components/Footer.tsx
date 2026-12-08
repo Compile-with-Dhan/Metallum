@@ -9,8 +9,8 @@ export function Footer() {
 
   return (
     <footer className="relative z-20 border-t border-[var(--color-border)] bg-[var(--color-bg)]">
-      <div className="mx-auto max-w-[1100px] px-4 py-10">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.2fr_0.8fr_1fr] md:items-start">
+      <div className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:items-start">
           <section className="min-w-0 space-y-4">
             <h2 className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
               {siteContent.labels.locationHeading}
@@ -46,13 +46,13 @@ export function Footer() {
               {siteContent.labels.contactHeading}
             </h2>
             <div className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-              <p className="text-[var(--color-muted)]">
+              <p className="hud-wrap-anywhere text-[var(--color-muted)]">
                 <span className="font-semibold text-[var(--color-text)]">
                   {siteContent.labels.emailPrefix}:{" "}
                 </span>
                 {siteContent.contactEmail}
               </p>
-              <p className="text-[var(--color-muted)]">
+              <p className="hud-wrap-anywhere text-[var(--color-muted)]">
                 <span className="font-semibold text-[var(--color-text)]">
                   {siteContent.labels.phonePrefix}:{" "}
                 </span>
@@ -79,14 +79,14 @@ export function Footer() {
                 <div className="min-w-0 space-y-1.5 text-[14px]">
                   <Link
                     href="/merch"
-                    className="block font-semibold text-[var(--color-text)] underline-offset-4 hover:text-[var(--color-accent)] hover:underline"
+                    className="hud-wrap-anywhere block font-semibold text-[var(--color-text)] underline-offset-4 hover:text-[var(--color-accent)] hover:underline"
                   >
                     {featuredMerch.name}
                   </Link>
-                  <p className="text-[13px] text-[var(--color-muted)]">
+                  <p className="hud-wrap-anywhere text-[13px] text-[var(--color-muted)]">
                     {featuredMerch.summary}
                   </p>
-                  <p className="font-mono text-[12px] text-[var(--color-muted)]">
+                  <p className="hud-wrap-anywhere font-mono text-[12px] text-[var(--color-muted)]">
                     {merchContent.priceLabel}: {featuredMerch.price} ·{" "}
                     {merchContent.statusLabel}: {featuredMerch.status}
                   </p>
@@ -96,7 +96,7 @@ export function Footer() {
           ) : null}
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-[var(--color-border)] pt-5 font-mono text-[12px] text-[var(--color-muted)]">
+        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--color-border)] pt-5 font-mono text-[12px] text-[var(--color-muted)]">
           <Link
             href="/privacy"
             className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[var(--color-text)] hover:underline"

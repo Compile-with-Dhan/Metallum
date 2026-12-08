@@ -42,7 +42,7 @@ export function EventRegistrationForm({
   const inGameIdError = state.fieldErrors?.inGameId;
 
   return (
-    <form action={formAction} className="max-w-[440px] space-y-4">
+    <form action={formAction} className="w-full min-w-0 max-w-[440px] space-y-4">
       <input type="hidden" name="eventSlug" value={eventSlug} />
 
       <div className="space-y-1">
@@ -63,7 +63,7 @@ export function EventRegistrationForm({
           required
           aria-invalid={Boolean(phoneError)}
           aria-describedby={phoneError ? "reg-phone-error" : undefined}
-          className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+          className="min-h-11 w-full min-w-0 max-w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
         />
         {phoneError ? (
           <p
@@ -92,7 +92,7 @@ export function EventRegistrationForm({
           required
           aria-invalid={Boolean(collegeError)}
           aria-describedby={collegeError ? "reg-college-error" : undefined}
-          className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+          className="min-h-11 w-full min-w-0 max-w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
         />
         {collegeError ? (
           <p
@@ -124,7 +124,7 @@ export function EventRegistrationForm({
               aria-describedby={
                 inGameNameError ? "reg-ign-name-error" : undefined
               }
-              className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+              className="min-h-11 w-full min-w-0 max-w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
             />
             {inGameNameError ? (
               <p
@@ -153,7 +153,7 @@ export function EventRegistrationForm({
               required
               aria-invalid={Boolean(inGameIdError)}
               aria-describedby={inGameIdError ? "reg-ign-id-error" : undefined}
-              className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+              className="min-h-11 w-full min-w-0 max-w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
             />
             {inGameIdError ? (
               <p

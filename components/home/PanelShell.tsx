@@ -37,9 +37,19 @@ export function PanelShell({
   onClose,
 }: PanelShellProps) {
   const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const isOpen = activePanel !== null && item !== null;
 
   useEffect(() => {
-    if (!activePanel) return;
+    if (!isOpen) return;
+
+    const lockScroll = window.innerWidth < 1024;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+
+    if (lockScroll) {
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+    }
 
     const rafId = window.requestAnimationFrame(() => {
       headingRef.current?.focus();
@@ -55,10 +65,12 @@ export function PanelShell({
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("keydown", onKeyDown);
+      if (lockScroll) {
+        document.documentElement.style.overflow = prevHtmlOverflow;
+        document.body.style.overflow = prevBodyOverflow;
+      }
     };
-  }, [activePanel, onClose]);
-
-  const isOpen = activePanel !== null && item !== null;
+  }, [isOpen, onClose]);
 
   return (
     <>
@@ -77,14 +89,14 @@ export function PanelShell({
         aria-label={item ? item.label : "Panel"}
         className={
           isOpen
-            ? "hud-panel-clip visible fixed inset-0 z-40 flex translate-x-0 bg-[var(--color-border)] p-[1px] opacity-100 transition-[transform,opacity] duration-300 ease-out lg:bottom-0 lg:left-[220px] lg:right-auto lg:top-[68px] lg:z-30 lg:w-[min(560px,calc(100vw-220px))]"
-            : "hud-panel-clip invisible pointer-events-none fixed inset-0 z-40 flex -translate-x-full bg-[var(--color-border)] p-[1px] opacity-0 transition-[transform,opacity,visibility] duration-300 ease-out lg:bottom-0 lg:left-[220px] lg:right-auto lg:top-[68px] lg:z-30 lg:w-[min(560px,calc(100vw-220px))]"
+            ? "hud-panel-clip visible fixed inset-0 z-50 flex h-[100dvh] w-full translate-x-0 bg-[var(--color-border)] p-[1px] opacity-100 transition-[transform,opacity] duration-300 ease-out lg:inset-y-0 lg:left-[220px] lg:right-auto lg:z-30 lg:h-auto lg:w-[min(560px,calc(100vw-220px))]"
+            : "hud-panel-clip invisible pointer-events-none fixed inset-0 z-50 flex h-[100dvh] w-full -translate-x-full bg-[var(--color-border)] p-[1px] opacity-0 transition-[transform,opacity,visibility] duration-300 ease-out lg:inset-y-0 lg:left-[220px] lg:right-auto lg:z-30 lg:h-auto lg:w-[min(560px,calc(100vw-220px))]"
         }
       >
         <div className="hud-panel-clip flex h-full w-full flex-col bg-[var(--color-surface)]">
           {isOpen ? (
             <>
-              <div className="relative flex items-center justify-between overflow-hidden border-b border-[var(--color-border)] px-6 py-4">
+              <div className="relative flex shrink-0 items-center justify-between gap-3 overflow-hidden border-b border-[var(--color-border)] px-4 py-3.5 sm:px-6">
                 <svg
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 h-full w-full text-[var(--color-text)] opacity-[0.06] motion-reduce:hidden"
@@ -102,7 +114,7 @@ export function PanelShell({
                   <rect width="100%" height="100%" fill="url(#hud-panel-halftone)" />
                 </svg>
 
-                <p className="relative z-10 font-mono text-[12px] font-semibold tracking-wider text-[var(--color-accent)]">
+                <p className="relative z-10 min-w-0 truncate font-mono text-[12px] font-semibold tracking-wider text-[var(--color-accent)]">
                   {item.number} / {item.label}{" "}
                   <span className="text-[var(--color-muted)]">
                     {"// "}
@@ -113,9 +125,9 @@ export function PanelShell({
                   type="button"
                   onClick={onClose}
                   aria-label="Close panel"
-                  className="hud-btn-press relative z-10 inline-flex h-11 w-11"
+                  className="hud-btn-press relative z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
                 >
-                  <span className="hud-btn-clip inline-flex h-full w-full bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
+                  <span className="hud-btn-clip inline-flex h-[44px] w-[44px] bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
                     <span className="hud-btn-clip inline-flex h-full w-full items-center justify-center bg-[var(--color-bg)] font-mono text-[14px] font-semibold text-[var(--color-text)]">
                       ✕
                     </span>
@@ -125,22 +137,24 @@ export function PanelShell({
 
               <div
                 data-lenis-prevent
-                className="flex-1 space-y-6 overflow-y-auto p-6"
+                className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 sm:px-6"
               >
                 <div className="flex items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="inline-block h-8 w-[3px] -skew-x-12 bg-[var(--color-accent)] motion-reduce:skew-x-0 md:h-10"
+                    className="inline-block h-8 w-[3px] shrink-0 -skew-x-12 bg-[var(--color-accent)] motion-reduce:skew-x-0 md:h-10"
                   />
                   <h2
                     ref={headingRef}
                     tabIndex={-1}
-                    className="-skew-x-6 font-display text-[36px] font-bold uppercase leading-[0.95] text-[var(--color-text)] outline-none motion-reduce:skew-x-0 md:text-[44px]"
+                    className="-skew-x-6 font-display text-[32px] font-bold uppercase leading-[0.95] text-[var(--color-text)] outline-none motion-reduce:skew-x-0 sm:text-[36px] md:text-[44px]"
                   >
                     {item.label}
                   </h2>
                 </div>
-                <p className="text-[16px] text-[var(--color-muted)]">{summary}</p>
+                <p className="text-[15px] text-[var(--color-muted)] sm:text-[16px]">
+                  {summary}
+                </p>
                 {activePanel ? renderPanelBody(activePanel) : null}
               </div>
             </>

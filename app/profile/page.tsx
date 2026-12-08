@@ -34,7 +34,7 @@ export default async function ProfilePage() {
 
   if (!supabaseConfigured || !supabase || !authUser) {
     return (
-      <section className="card-3d max-w-[560px] space-y-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
+      <section className="card-3d w-full min-w-0 max-w-[560px] space-y-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {siteContent.profile.signInHeading}
         </h1>
@@ -89,22 +89,22 @@ export default async function ProfilePage() {
       : authUser.email ?? "TBA";
 
   return (
-    <div className="max-w-[780px] space-y-10 md:space-y-16">
+    <div className="w-full min-w-0 max-w-[780px] space-y-10 md:space-y-16">
       <header className="space-y-2">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {siteContent.profile.heading}
         </h1>
       </header>
 
-      <section className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
+      <section className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {siteContent.profile.accountHeading}
         </h2>
-        <p className="text-[14px] text-[var(--color-muted)]">
+        <p className="hud-wrap-anywhere text-[14px] text-[var(--color-muted)]">
           {siteContent.profile.nameLabel}:{" "}
           <span className="text-[var(--color-text)]">{displayName}</span>
         </p>
-        <p className="text-[14px] text-[var(--color-muted)]">
+        <p className="hud-wrap-anywhere text-[14px] text-[var(--color-muted)]">
           {siteContent.profile.emailLabel}:{" "}
           <span className="text-[var(--color-text)]">{displayEmail}</span>
         </p>
@@ -124,15 +124,15 @@ export default async function ProfilePage() {
                   key={reg.id}
                   className="card-3d flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4"
                 >
-                  <div>
-                    <p className="text-[16px] font-semibold text-[var(--color-text)]">
+                  <div className="min-w-0">
+                    <p className="hud-wrap-anywhere text-[16px] font-semibold text-[var(--color-text)]">
                       {eventInfo ? eventInfo.name : reg.event_slug}
                     </p>
-                    <p className="text-[14px] text-[var(--color-muted)]">
+                    <p className="hud-wrap-anywhere text-[14px] text-[var(--color-muted)]">
                       {reg.college}
                     </p>
                     {reg.in_game_name && reg.in_game_id ? (
-                      <p className="text-[14px] text-[var(--color-muted)]">
+                      <p className="hud-wrap-anywhere text-[14px] text-[var(--color-muted)]">
                         {reg.in_game_name} · {reg.in_game_id}
                       </p>
                     ) : null}

@@ -21,14 +21,14 @@ export async function Header() {
 
   return (
     <TopBarShell hasStageOnHome={hasStageOnHome} isAdmin={isAdmin}>
-      <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-4 px-4 py-3.5">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex h-14 max-w-[1100px] items-center justify-between gap-2 px-4">
+        <div className="flex min-w-0 items-center gap-2.5">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)]"
+            className="inline-flex min-w-0 items-center gap-2 font-display text-[22px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[24px]"
           >
             <MetallumLogo className="h-7 w-7 shrink-0" />
-            <span>{siteContent.eventName}</span>
+            <span className="truncate">{siteContent.eventName}</span>
           </Link>
           {isAdmin ? (
             <span className="hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 font-mono text-[12px] text-[var(--color-accent)] sm:inline-flex">
@@ -45,7 +45,7 @@ export async function Header() {
           />
         ) : null}
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <div className="hidden items-center gap-2 lg:flex">
             {showFullNav ? (
               <AuthControls

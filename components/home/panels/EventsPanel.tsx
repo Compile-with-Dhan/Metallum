@@ -59,7 +59,7 @@ export function EventsPanel() {
       {visibleEvents.length > 0 ? (
         <div
           role="tabpanel"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2"
         >
           {visibleEvents.map((event) => (
             <EventCard

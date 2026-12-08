@@ -38,9 +38,16 @@
   --color-line: var(--color-border);
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
   background-color: var(--color-bg);
   color: var(--color-text);
+  overflow-x: clip;
 }
 
 body {
@@ -49,6 +56,11 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
+  overflow-x: clip;
+}
+
+.hud-wrap-anywhere {
+  overflow-wrap: anywhere;
 }
 
 ::selection {

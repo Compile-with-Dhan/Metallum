@@ -1,10 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { MainShell } from "@/components/MainShell";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { siteContent } from "@/content/site";
+import { getSiteMode } from "@/lib/admin-auth";
+import { isAdminAuthenticated } from "@/lib/admin-session";
 
 const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
@@ -41,11 +44,21 @@ export const metadata: Metadata = {
   description: `${siteContent.edition} — ${siteContent.organiser}, ${siteContent.college}`,
 };
 
-export default function RootLayout({
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const siteMode = getSiteMode();
+  const isAdmin = await isAdminAuthenticated();
+  const hasStageOnHome = siteMode === "live" || isAdmin;
+
   return (
     <html
       lang="en"
@@ -60,13 +73,9 @@ export default function RootLayout({
             {siteContent.labels.skipToContent}
           </a>
           <Header />
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className="relative z-10 mx-auto w-full max-w-[1100px] flex-1 px-4 pb-10 pt-24 outline-none md:pb-16 md:pt-28"
-          >
+          <MainShell hasStageOnHome={hasStageOnHome} isAdmin={isAdmin}>
             {children}
-          </main>
+          </MainShell>
           <Footer />
         </SmoothScroll>
       </body>

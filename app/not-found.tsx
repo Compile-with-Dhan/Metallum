@@ -3,8 +3,8 @@ import { siteContent } from "@/content/site";
 
 export default function NotFound() {
   return (
-    <section className="hud-card-clip max-w-[560px] bg-[var(--color-border)] p-[1px]">
-      <div className="hud-card-clip space-y-5 bg-[var(--color-surface)] p-6 sm:p-8">
+    <section className="hud-card-clip w-full min-w-0 max-w-[560px] bg-[var(--color-border)] p-[1px]">
+      <div className="hud-card-clip space-y-5 bg-[var(--color-surface)] p-4 sm:p-8">
         <p className="font-mono text-[12px] font-semibold tracking-[0.14em] text-[var(--color-accent)]">
           {siteContent.errors.notFoundCode}
         </p>

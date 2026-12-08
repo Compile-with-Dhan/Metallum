@@ -14,6 +14,48 @@ interface LeftNavProps {
   onSelect: (item: NavSceneItem) => void;
   onHoverPreview: (item: NavSceneItem | null, anchorTop: number | null) => void;
   navLinkRefs: React.MutableRefObject<Partial<Record<SceneId, HTMLAnchorElement | null>>>;
+  mobileOpen?: boolean;
+  onMobileOpenChange?: (open: boolean) => void;
+  mobileTriggerRef?: React.RefObject<HTMLButtonElement | null>;
+  hideTrigger?: boolean;
+}
+
+export function StageMenuButton({
+  buttonRef,
+  onClick,
+  expanded,
+}: {
+  buttonRef?: React.RefObject<HTMLButtonElement | null>;
+  onClick: () => void;
+  expanded: boolean;
+}) {
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      onClick={onClick}
+      aria-expanded={expanded}
+      aria-controls="stage-mobile-nav"
+      className="hud-btn-press inline-flex min-h-[44px] min-w-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] lg:hidden"
+    >
+      <span className="hud-btn-clip inline-flex min-h-[44px] bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
+        <span className="hud-btn-clip inline-flex min-h-[42px] items-center gap-2 bg-[var(--color-surface)] px-3.5 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]">
+          <span className="text-[var(--color-accent)]">MENU</span>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+          >
+            <path d="M3 5h14M3 10h14M3 15h14" strokeLinecap="round" />
+          </svg>
+        </span>
+      </span>
+    </button>
+  );
 }
 
 export function LeftNav({
@@ -21,11 +63,26 @@ export function LeftNav({
   onSelect,
   onHoverPreview,
   navLinkRefs,
+  mobileOpen: controlledOpen,
+  onMobileOpenChange,
+  mobileTriggerRef: externalTriggerRef,
+  hideTrigger = false,
 }: LeftNavProps) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const mobileOpen = controlledOpen ?? internalOpen;
+
+  const setMobileOpen = (next: boolean) => {
+    if (onMobileOpenChange) {
+      onMobileOpenChange(next);
+    } else {
+      setInternalOpen(next);
+    }
+  };
+
   const enterTimerRef = useRef<number | null>(null);
   const leaveTimerRef = useRef<number | null>(null);
-  const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const internalTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const triggerRef = externalTriggerRef ?? internalTriggerRef;
   const mobileCloseRef = useRef<HTMLButtonElement | null>(null);
 
   function clearTimers() {
@@ -45,18 +102,31 @@ export function LeftNav({
 
   useEffect(() => {
     if (!mobileOpen) return;
-    mobileCloseRef.current?.focus();
+
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    const focusId = window.requestAnimationFrame(() => {
+      mobileCloseRef.current?.focus();
+    });
 
     function handleEsc(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setMobileOpen(false);
-        mobileTriggerRef.current?.focus();
+        triggerRef.current?.focus();
       }
     }
 
     window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
-  }, [mobileOpen]);
+    return () => {
+      window.cancelAnimationFrame(focusId);
+      window.removeEventListener("keydown", handleEsc);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  });
 
   function schedulePreview(item: NavSceneItem, el: HTMLElement | null) {
     if (leaveTimerRef.current !== null) {
@@ -105,7 +175,7 @@ export function LeftNav({
     <>
       <aside
         aria-label="Stage navigation"
-        className="fixed bottom-0 left-0 top-[68px] z-40 hidden w-[220px] flex-col justify-center px-5 lg:flex"
+        className="fixed bottom-0 left-0 top-0 z-40 hidden w-[220px] flex-col justify-center px-5 lg:flex"
       >
         <div className="mb-6 flex items-center gap-2.5">
           <MetallumLogo className="h-6 w-6 shrink-0" />
@@ -166,33 +236,15 @@ export function LeftNav({
         </nav>
       </aside>
 
-      <div className="fixed left-4 top-20 z-30 lg:hidden">
-        <button
-          ref={mobileTriggerRef}
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          aria-expanded={mobileOpen}
-          aria-controls="stage-mobile-nav"
-          className="hud-btn-press inline-flex min-h-11"
-        >
-          <span className="hud-btn-clip inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
-            <span className="hud-btn-clip inline-flex min-h-[42px] items-center gap-2 bg-[var(--color-surface)] px-3.5 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]">
-              <span className="text-[var(--color-accent)]">MENU</span>
-              <svg
-                aria-hidden="true"
-                width="16"
-                height="16"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-              >
-                <path d="M3 5h14M3 10h14M3 15h14" strokeLinecap="round" />
-              </svg>
-            </span>
-          </span>
-        </button>
-      </div>
+      {!hideTrigger ? (
+        <div className="fixed left-4 top-4 z-40 lg:hidden">
+          <StageMenuButton
+            buttonRef={triggerRef}
+            onClick={() => setMobileOpen(true)}
+            expanded={mobileOpen}
+          />
+        </div>
+      ) : null}
 
       {mobileOpen ? (
         <div
@@ -200,7 +252,8 @@ export function LeftNav({
           role="dialog"
           aria-modal="true"
           aria-label="Stage navigation menu"
-          className="fixed inset-0 z-50 flex flex-col justify-between bg-[var(--color-bg)] p-6 lg:hidden"
+          data-lenis-prevent
+          className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between overflow-y-auto overscroll-contain bg-[var(--color-bg)] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] lg:hidden"
         >
           <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-4">
             <div className="flex items-center gap-2.5">
@@ -212,13 +265,14 @@ export function LeftNav({
             <button
               ref={mobileCloseRef}
               type="button"
+              aria-label="Close navigation menu"
               onClick={() => {
                 setMobileOpen(false);
-                mobileTriggerRef.current?.focus();
+                triggerRef.current?.focus();
               }}
-              className="hud-btn-press inline-flex min-h-11"
+              className="hud-btn-press inline-flex min-h-[44px] min-w-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
             >
-              <span className="hud-btn-clip inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
+              <span className="hud-btn-clip inline-flex min-h-[44px] bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
                 <span className="hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-surface)] px-4 py-2 font-mono text-[12px] font-semibold text-[var(--color-text)]">
                   CLOSE
                 </span>
@@ -226,8 +280,8 @@ export function LeftNav({
             </button>
           </div>
 
-          <nav aria-label="Mobile stage links" className="my-auto">
-            <ul className="space-y-4">
+          <nav aria-label="Mobile stage links" className="my-6">
+            <ul className="space-y-3">
               {NAV_SCENES.map((item) => {
                 const isActive = item.id === activeSceneId;
                 return (
@@ -242,8 +296,8 @@ export function LeftNav({
                       }}
                       className={
                         isActive
-                          ? "flex min-h-11 flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-[36px] font-bold uppercase leading-none text-[var(--color-accent)]"
-                          : "flex min-h-11 flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-[36px] font-bold uppercase leading-none text-[var(--color-text)]"
+                          ? "flex min-h-11 flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-[32px] font-bold uppercase leading-none text-[var(--color-accent)] sm:text-[36px]"
+                          : "flex min-h-11 flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-[32px] font-bold uppercase leading-none text-[var(--color-text)] sm:text-[36px]"
                       }
                     >
                       <span className="font-mono text-[14px]">{item.number}</span>

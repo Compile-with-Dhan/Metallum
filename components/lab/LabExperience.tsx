@@ -10,7 +10,7 @@ import {
 import dynamic from "next/dynamic";
 import { Countdown } from "@/components/Countdown";
 import { HudFrame } from "@/components/home/HudFrame";
-import { LeftNav } from "@/components/home/LeftNav";
+import { LeftNav, StageMenuButton } from "@/components/home/LeftNav";
 import { PanelShell } from "@/components/home/PanelShell";
 import { PreviewCard } from "@/components/home/PreviewCard";
 import { SocialRail } from "@/components/home/SocialRail";
@@ -156,6 +156,18 @@ function applyScrollVars(el: HTMLElement, progress: number, reduced: boolean) {
   el.style.setProperty("--lab-c3-y", `${((1 - c3) * 40).toFixed(1)}px`);
 }
 
+function resetMobileVars(el: HTMLElement) {
+  el.style.setProperty("--lab-v-scale", "1");
+  el.style.setProperty("--lab-v-y", "0%");
+  el.style.setProperty("--lab-v-veil", "0");
+  el.style.setProperty("--lab-a1-op", "1");
+  el.style.setProperty("--lab-a1-y", "0px");
+  el.style.setProperty("--lab-s1-op", "0");
+  el.style.setProperty("--lab-s2-op", "0");
+  el.style.setProperty("--lab-s3-op", "0");
+  el.style.setProperty("--lab-s4-op", "0");
+}
+
 function computeDesktopOffsetX(
   panelOpen: boolean,
   viewportWidth: number
@@ -206,12 +218,14 @@ export function LabExperience({
   const [burstId, setBurstId] = useState(0);
   const [activeAct, setActiveAct] = useState<1 | 2 | 3>(1);
   const [isPastStage, setIsPastStage] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const trackRef = useRef<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const navLinkRefs = useRef<Partial<Record<SceneId, HTMLAnchorElement | null>>>(
     {}
   );
+  const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
   const baseTitleRef = useRef<string | null>(null);
   const reducedMotionRef = useRef(false);
 
@@ -285,6 +299,16 @@ export function LabExperience({
       const track = trackRef.current;
       const stage = viewportRef.current;
       if (!track || !stage) return;
+
+      const isDesktop = window.innerWidth >= 1024;
+      if (!isDesktop) {
+        resetMobileVars(stage);
+        setActiveAct(1);
+        const stageRect = stage.getBoundingClientRect();
+        const mobilePast = stageRect.bottom <= 60;
+        setIsPastStage((prev) => (prev === mobilePast ? prev : mobilePast));
+        return;
+      }
 
       const rect = track.getBoundingClientRect();
       const maxScroll = Math.max(track.offsetHeight - window.innerHeight, 1);
@@ -449,11 +473,11 @@ export function LabExperience({
   const useStaticVideoFallback = reducedMotion || saveData;
 
   return (
-    <div ref={trackRef} className="relative min-h-[320vh]">
+    <div ref={trackRef} className="relative w-full lg:min-h-[320vh]">
       <div
         ref={viewportRef}
         style={INITIAL_LAB_STYLE}
-        className="sticky top-0 h-[100svh] w-full overflow-hidden"
+        className="relative flex min-h-[100svh] w-full flex-col justify-between pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:h-[100svh] lg:overflow-hidden"
       >
         <LabVideoStage
           heroVideoUrl={siteContent.labStage.heroVideoUrl}
@@ -485,54 +509,21 @@ export function LabExperience({
         ) : null}
 
         <LabSmokeWipe />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 top-16 z-10 sm:top-[68px]">
-          <HudFrame />
-        </div>
+        <HudFrame />
         <SpeedLinesBurst burstId={burstId} />
 
-        <div className="absolute right-3 top-20 z-30 sm:right-5 lg:top-36">
+        <div className="relative z-20 flex w-full items-center justify-between gap-2 px-4 lg:justify-end lg:px-6 lg:pt-4">
+          <StageMenuButton
+            buttonRef={mobileTriggerRef}
+            onClick={() => setMobileMenuOpen(true)}
+            expanded={mobileMenuOpen}
+          />
           <SunThemeToggle
             isLight={isLightTheme}
             onToggle={handleToggleTheme}
             lightLabel={siteContent.labStage.controls.sunToLightLabel}
             darkLabel={siteContent.labStage.controls.sunToDarkLabel}
           />
-        </div>
-
-        <div className="absolute bottom-0 left-14 z-20 flex items-center gap-3 sm:bottom-2 sm:left-20">
-          {canToggle3d ? (
-            <button
-              type="button"
-              aria-pressed={is3dOn}
-              aria-label={siteContent.labStage.controls.particlesAriaLabel}
-              onClick={handleToggle3d}
-              className={
-                is3dOn
-                  ? "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-                  : "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-              }
-            >
-              {is3dOn
-                ? siteContent.labStage.controls.particlesOnLabel
-                : siteContent.labStage.controls.particlesOffLabel}
-            </button>
-          ) : null}
-
-          <button
-            type="button"
-            aria-pressed={videoEnabled}
-            aria-label={siteContent.labStage.controls.videoAriaLabel}
-            onClick={handleToggleVideo}
-            className={
-              videoEnabled
-                ? "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-                : "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-            }
-          >
-            {videoEnabled
-              ? siteContent.labStage.controls.videoOnLabel
-              : siteContent.labStage.controls.videoOffLabel}
-          </button>
         </div>
 
         <section
@@ -543,21 +534,21 @@ export function LabExperience({
           }}
           className={
             activeAct === 1 && activePanel === null
-              ? "relative z-10 flex h-full flex-col items-center justify-center pb-14 pl-6 pr-14 pt-48 text-center sm:px-16 sm:pt-36 lg:px-[240px]"
-              : "pointer-events-none relative z-10 flex h-full flex-col items-center justify-center pb-14 pl-6 pr-14 pt-48 text-center sm:px-16 sm:pt-36 lg:px-[240px]"
+              ? "relative z-20 flex w-full flex-1 flex-col items-center justify-center gap-3 px-4 py-4 text-center sm:gap-4 md:px-16 lg:pl-[240px] lg:pr-20"
+              : "pointer-events-none relative z-20 flex w-full flex-1 flex-col items-center justify-center gap-3 px-4 py-4 text-center sm:gap-4 md:px-16 lg:pl-[240px] lg:pr-20"
           }
         >
-          <div className="flex w-full max-w-[520px] flex-col items-center gap-4">
+          <div className="flex w-full min-w-0 max-w-[520px] flex-col items-center gap-3 sm:gap-4">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">
               {siteContent.labStage.tagline}
             </p>
 
-            <h1 className="font-display text-[42px] font-bold uppercase leading-[0.9] tracking-tight text-[var(--color-text)] sm:text-[72px]">
+            <h1 className="font-display text-[clamp(2.5rem,11vw,4.5rem)] font-bold uppercase leading-[0.9] tracking-tight text-[var(--color-text)]">
               {siteContent.eventName}{" "}
               <span className="text-[var(--color-accent)]">8.0</span>
             </h1>
 
-            <p className="font-mono text-[12px] tracking-wide text-[var(--color-muted)] sm:text-[13px]">
+            <p className="hud-wrap-anywhere max-w-full font-mono text-[clamp(0.68rem,2.8vw,0.82rem)] tracking-wide text-[var(--color-muted)]">
               {siteContent.edition} · {siteContent.dateRangeDisplay} ·{" "}
               {siteContent.venue}
             </p>
@@ -579,16 +570,11 @@ export function LabExperience({
               <button
                 type="button"
                 onClick={() => handleOpenPanelById("events")}
-                className="btn-3d-primary inline-flex min-h-11 items-center px-6 py-2.5 font-mono text-[13px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)]"
+                className="btn-3d-primary inline-flex min-h-11 max-w-full items-center whitespace-normal px-6 py-2.5 text-center font-mono text-[13px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)]"
               >
                 {siteContent.labStage.ctaLabel}
               </button>
             </div>
-
-            <p className="inline-flex items-center gap-1.5 pt-2 font-mono text-[12px] text-[var(--color-muted)]">
-              <span>{siteContent.labStage.scrollCue}</span>
-              <span aria-hidden="true">↓</span>
-            </p>
           </div>
         </section>
 
@@ -599,11 +585,11 @@ export function LabExperience({
           }}
           className={
             activeAct === 3 && activePanel === null
-              ? "absolute inset-0 z-10 flex flex-col items-center justify-center pb-14 pl-6 pr-14 pt-20 sm:px-16 lg:px-[240px]"
-              : "pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center pb-14 pl-6 pr-14 pt-20 sm:px-16 lg:px-[240px]"
+              ? "hidden lg:absolute lg:inset-0 lg:z-20 lg:flex lg:flex-col lg:items-center lg:justify-center lg:pb-14 lg:pl-[240px] lg:pr-20 lg:pt-16"
+              : "pointer-events-none hidden lg:absolute lg:inset-0 lg:z-20 lg:flex lg:flex-col lg:items-center lg:justify-center lg:pb-14 lg:pl-[240px] lg:pr-20 lg:pt-16"
           }
         >
-          <div className="grid w-full max-w-[900px] grid-cols-1 gap-2.5 sm:gap-4 md:grid-cols-3">
+          <div className="grid w-full max-w-[900px] grid-cols-3 gap-4">
             {siteContent.labStage.cards.map((card, index) => {
               const cardIdx = index + 1;
               return (
@@ -618,8 +604,8 @@ export function LabExperience({
                   className="group block text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
                 >
                   <span className="hud-card-clip block h-full bg-[var(--color-border)] p-[1px] transition-colors duration-150 group-hover:bg-[var(--color-accent)]">
-                    <span className="hud-card-clip flex h-full flex-col justify-between gap-2 bg-[var(--color-surface)] p-3 sm:gap-3 sm:p-5">
-                      <span className="space-y-1.5 sm:space-y-2">
+                    <span className="hud-card-clip flex h-full flex-col justify-between gap-3 bg-[var(--color-surface)] p-5">
+                      <span className="space-y-2">
                         <span className="flex items-center justify-between gap-2">
                           <span className="font-mono text-[11px] font-semibold tracking-wider text-[var(--color-accent)]">
                             {card.code} / {card.tag}
@@ -631,15 +617,15 @@ export function LabExperience({
                             →
                           </span>
                         </span>
-                        <span className="block font-display text-[22px] font-bold uppercase leading-none text-[var(--color-text)] sm:text-[26px]">
+                        <span className="block font-display text-[26px] font-bold uppercase leading-none text-[var(--color-text)]">
                           {card.title}
                         </span>
-                        <span className="line-clamp-2 block text-[13px] leading-snug text-[var(--color-muted)] sm:line-clamp-3">
+                        <span className="line-clamp-3 block text-[13px] leading-snug text-[var(--color-muted)]">
                           {card.summary}
                         </span>
                       </span>
 
-                      <span className="block border-t border-[var(--color-border)] pt-2 font-mono text-[11px] text-[var(--color-muted)] sm:pt-2.5">
+                      <span className="block border-t border-[var(--color-border)] pt-2.5 font-mono text-[11px] text-[var(--color-muted)]">
                         {card.meta}
                       </span>
                     </span>
@@ -650,14 +636,65 @@ export function LabExperience({
           </div>
         </section>
 
+        <div className="relative z-20 flex w-full flex-col items-center gap-2.5 px-4 pb-2 md:px-16 lg:pl-[240px] lg:pr-20">
+          <SocialRail />
+
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] lg:fixed lg:bottom-3 lg:left-20 lg:z-20">
+            <span className="text-[var(--color-muted)] lg:hidden">
+              {siteContent.stage.hudVersion}
+            </span>
+
+            {canToggle3d ? (
+              <button
+                type="button"
+                aria-pressed={is3dOn}
+                aria-label={siteContent.labStage.controls.particlesAriaLabel}
+                onClick={handleToggle3d}
+                className={
+                  is3dOn
+                    ? "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                    : "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                }
+              >
+                {is3dOn
+                  ? siteContent.labStage.controls.particlesOnLabel
+                  : siteContent.labStage.controls.particlesOffLabel}
+              </button>
+            ) : null}
+
+            <button
+              type="button"
+              aria-pressed={videoEnabled}
+              aria-label={siteContent.labStage.controls.videoAriaLabel}
+              onClick={handleToggleVideo}
+              className={
+                videoEnabled
+                  ? "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                  : "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+              }
+            >
+              {videoEnabled
+                ? siteContent.labStage.controls.videoOnLabel
+                : siteContent.labStage.controls.videoOffLabel}
+            </button>
+          </div>
+
+          <p className="hud-wrap-anywhere inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 text-center font-mono text-[11px] text-[var(--color-muted)] sm:text-[12px]">
+            <span>{siteContent.labStage.scrollCue}</span>
+            <span aria-hidden="true">↓</span>
+          </p>
+        </div>
+
         <LeftNav
           activePanel={activePanel}
           onSelect={handleSelect}
           onHoverPreview={handleHoverPreview}
           navLinkRefs={navLinkRefs}
+          mobileOpen={mobileMenuOpen}
+          onMobileOpenChange={setMobileMenuOpen}
+          mobileTriggerRef={mobileTriggerRef}
+          hideTrigger
         />
-
-        <SocialRail />
 
         <PreviewCard
           item={hoverItem}
@@ -672,6 +709,48 @@ export function LabExperience({
           onClose={handleClosePanel}
         />
       </div>
+
+      <section
+        aria-label="Forge overview"
+        className="relative z-20 flex flex-col gap-4 bg-[var(--color-bg)] px-4 py-10 lg:hidden"
+      >
+        {siteContent.labStage.cards.map((card) => (
+          <button
+            key={card.code}
+            type="button"
+            onClick={() => handleOpenPanelById(card.panel)}
+            className="group block w-full min-w-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+          >
+            <span className="hud-card-clip block h-full bg-[var(--color-border)] p-[1px] transition-colors duration-150 group-hover:bg-[var(--color-accent)]">
+              <span className="hud-card-clip flex h-full flex-col justify-between gap-2.5 bg-[var(--color-surface)] p-4">
+                <span className="space-y-1.5">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] font-semibold tracking-wider text-[var(--color-accent)]">
+                      {card.code} / {card.tag}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="font-mono text-[12px] text-[var(--color-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--color-accent)]"
+                    >
+                      →
+                    </span>
+                  </span>
+                  <span className="block font-display text-[24px] font-bold uppercase leading-none text-[var(--color-text)]">
+                    {card.title}
+                  </span>
+                  <span className="block text-[14px] leading-snug text-[var(--color-muted)]">
+                    {card.summary}
+                  </span>
+                </span>
+
+                <span className="block border-t border-[var(--color-border)] pt-2 font-mono text-[11px] text-[var(--color-muted)]">
+                  {card.meta}
+                </span>
+              </span>
+            </span>
+          </button>
+        ))}
+      </section>
     </div>
   );
 }

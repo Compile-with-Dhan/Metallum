@@ -24,8 +24,8 @@ export default async function LabPage({
 
   if (isAdmin) {
     return (
-      <div className="relative -mt-24 md:-mt-28">
-        <aside className="absolute inset-x-0 top-[134px] z-30 px-2 lg:left-[220px] lg:top-[74px]">
+      <div className="relative w-full">
+        <aside className="relative z-40 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] lg:pl-[236px] lg:pr-6">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)] sm:text-[12px]">
@@ -61,7 +61,7 @@ export default async function LabPage({
   }
 
   return (
-    <section className="card-3d max-w-[560px] space-y-6 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
+    <section className="card-3d w-full min-w-0 max-w-[560px] space-y-6 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
       <div className="space-y-2">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)]">
           {siteContent.adminLogin.title}

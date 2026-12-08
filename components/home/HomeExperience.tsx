@@ -18,7 +18,7 @@ import {
 } from "@/lib/scenes";
 import { BootLine } from "./BootLine";
 import { HudFrame } from "./HudFrame";
-import { LeftNav } from "./LeftNav";
+import { LeftNav, StageMenuButton } from "./LeftNav";
 import { PanelShell } from "./PanelShell";
 import { PreviewCard } from "./PreviewCard";
 import { SocialRail } from "./SocialRail";
@@ -93,10 +93,12 @@ export function HomeExperience({
   const [hoverTop, setHoverTop] = useState<number | null>(null);
   const [viewportWidth, setViewportWidth] = useState<number>(1280);
   const [burstId, setBurstId] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinkRefs = useRef<Partial<Record<SceneId, HTMLAnchorElement | null>>>(
     {}
   );
+  const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
   const baseTitleRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -309,7 +311,7 @@ export function HomeExperience({
         : "wordmark";
 
   return (
-    <div className="relative min-h-[calc(100vh-7.5rem)]">
+    <div className="relative flex min-h-[100dvh] w-full flex-col justify-between pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
       {showFallbackImage ? (
         <div
           className={
@@ -322,9 +324,9 @@ export function HomeExperience({
             style={
               offsetX > 0 ? { transform: `translateX(${offsetX}px)` } : undefined
             }
-            className="relative flex h-full w-full items-center justify-center transition-transform duration-300 motion-reduce:transform-none"
+            className="relative flex h-full w-full items-start justify-center pt-16 transition-transform duration-300 motion-reduce:transform-none sm:pt-20 lg:items-center lg:pt-0"
           >
-            <div className="relative h-[55vh] w-full max-w-[1100px] -translate-y-12 sm:-translate-y-16">
+            <div className="relative h-[32vh] w-full max-w-[1100px] sm:h-[44vh] lg:-translate-y-16 lg:h-[52vh]">
               <Image
                 src={siteContent.stage.fallbackImage}
                 alt={siteContent.stage.fallbackAlt}
@@ -365,42 +367,31 @@ export function HomeExperience({
         </div>
       ) : null}
 
-      {canOffer3dToggle ? (
-        <div className="absolute bottom-0 left-14 z-20 sm:bottom-2 sm:left-20">
-          <button
-            type="button"
-            aria-pressed={force3d}
-            aria-label={siteContent.stage.toggle3dAriaLabel}
-            onClick={handleToggle3d}
-            className={
-              force3d
-                ? "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-                : "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-            }
-          >
-            {force3d
-              ? siteContent.stage.toggle3dOnLabel
-              : siteContent.stage.toggle3dOffLabel}
-          </button>
-        </div>
-      ) : null}
+      <div className="relative z-20 flex w-full items-center justify-between gap-2 px-4 lg:hidden">
+        <StageMenuButton
+          buttonRef={mobileTriggerRef}
+          onClick={() => setMobileMenuOpen(true)}
+          expanded={mobileMenuOpen}
+        />
+        <span aria-hidden="true" className="min-w-[44px]" />
+      </div>
 
       <section
         aria-label={siteContent.stage.hiddenHeading}
-        className="relative z-10 flex min-h-[calc(100vh-7.5rem)] flex-col items-center justify-end pb-16 pl-6 pr-14 pt-10 text-center sm:px-16 sm:pb-12 lg:px-[240px] lg:pb-8"
+        className="relative z-20 flex w-full flex-1 flex-col items-center justify-center gap-3 px-4 py-4 pt-[clamp(4.5rem,18vh,11rem)] text-center sm:gap-4 md:px-16 lg:pl-[240px] lg:pr-20"
       >
         <h1 className="sr-only">{siteContent.stage.hiddenHeading}</h1>
 
         <div
           className={
             activePanel === null
-              ? "flex w-full max-w-[460px] flex-col items-center gap-3.5 opacity-100 transition-opacity duration-200"
-              : "pointer-events-none flex w-full max-w-[460px] flex-col items-center gap-3.5 opacity-0 transition-opacity duration-200"
+              ? "flex w-full min-w-0 max-w-[480px] flex-col items-center gap-3 opacity-100 transition-opacity duration-200 sm:gap-4"
+              : "pointer-events-none flex w-full min-w-0 max-w-[480px] flex-col items-center gap-3 opacity-0 transition-opacity duration-200 sm:gap-4"
           }
         >
           <BootLine text={siteContent.stage.bootLine} active={introActive} />
 
-          <p className="font-mono text-[12px] tracking-wide text-[var(--color-muted)] sm:text-[13px]">
+          <p className="hud-wrap-anywhere max-w-full font-mono text-[clamp(0.68rem,2.8vw,0.82rem)] tracking-wide text-[var(--color-muted)]">
             {siteContent.edition} · {siteContent.dateRangeDisplay} ·{" "}
             {siteContent.venue}
           </p>
@@ -418,25 +409,54 @@ export function HomeExperience({
             }}
           />
 
-          <p className="font-mono text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text)]">
+          <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text)] sm:text-[13px]">
             {siteContent.stage.registrationPending}
-          </p>
-
-          <p className="inline-flex items-center gap-1.5 pt-2 font-mono text-[12px] text-[var(--color-muted)]">
-            <span>{siteContent.stage.scrollHint}</span>
-            <span aria-hidden="true">↓</span>
           </p>
         </div>
       </section>
+
+      <div className="relative z-20 flex w-full flex-col items-center gap-2.5 px-4 pb-2 md:px-16 lg:pl-[240px] lg:pr-20">
+        <SocialRail />
+
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] lg:fixed lg:bottom-3 lg:left-20 lg:z-20">
+          <span className="text-[var(--color-muted)] lg:hidden">
+            {siteContent.stage.hudVersion}
+          </span>
+          {canOffer3dToggle ? (
+            <button
+              type="button"
+              aria-pressed={force3d}
+              aria-label={siteContent.stage.toggle3dAriaLabel}
+              onClick={handleToggle3d}
+              className={
+                force3d
+                  ? "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                  : "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+              }
+            >
+              {force3d
+                ? siteContent.stage.toggle3dOnLabel
+                : siteContent.stage.toggle3dOffLabel}
+            </button>
+          ) : null}
+        </div>
+
+        <p className="hud-wrap-anywhere inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 text-center font-mono text-[11px] text-[var(--color-muted)] sm:text-[12px]">
+          <span>{siteContent.stage.scrollHint}</span>
+          <span aria-hidden="true">↓</span>
+        </p>
+      </div>
 
       <LeftNav
         activePanel={activePanel}
         onSelect={handleSelect}
         onHoverPreview={handleHoverPreview}
         navLinkRefs={navLinkRefs}
+        mobileOpen={mobileMenuOpen}
+        onMobileOpenChange={setMobileMenuOpen}
+        mobileTriggerRef={mobileTriggerRef}
+        hideTrigger
       />
-
-      <SocialRail />
 
       <PreviewCard
         item={hoverItem}

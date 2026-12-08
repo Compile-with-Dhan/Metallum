@@ -47,8 +47,8 @@ export default async function AccommodationPage() {
   }
 
   return (
-    <div className="max-w-[780px] space-y-10 md:space-y-16">
-      <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
+    <div className="w-full min-w-0 max-w-[780px] space-y-10 md:space-y-16">
+      <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {siteContent.accommodation.heading}
         </h1>
@@ -66,14 +66,14 @@ export default async function AccommodationPage() {
             <p className="text-[14px] font-semibold text-[var(--color-text)]">
               {row.label}
             </p>
-            <p className="text-[14px] text-[var(--color-muted)] sm:text-right">
+            <p className="hud-wrap-anywhere text-[14px] text-[var(--color-muted)] sm:text-right">
               {row.value}
             </p>
           </div>
         ))}
       </section>
 
-      <section className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
+      <section className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {siteContent.accommodation.formPlaceholderHeading}
         </h2>

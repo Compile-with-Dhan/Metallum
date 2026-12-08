@@ -22,6 +22,13 @@ interface TimeParts {
   seconds: string;
 }
 
+const COMPACT_LABELS: Record<keyof TimeParts, string> = {
+  days: "DAYS",
+  hours: "HRS",
+  minutes: "MIN",
+  seconds: "SEC",
+};
+
 function formatUnit(value: number): string {
   return String(value).padStart(2, "0");
 }
@@ -76,6 +83,45 @@ const PLACEHOLDER_PARTS: TimeParts = {
   seconds: "--",
 };
 
+function CountdownBoxes({
+  units,
+}: {
+  units: Array<{
+    key: keyof TimeParts;
+    label: string;
+    value: string;
+    primary: boolean;
+  }>;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className="mx-auto grid w-full max-w-[310px] grid-cols-4 gap-1.5 sm:max-w-[460px] sm:gap-3"
+    >
+      {units.map((unit) => (
+        <div
+          key={unit.key}
+          className={
+            unit.primary
+              ? "hud-card-clip min-w-0 bg-[var(--color-accent)] p-[1px]"
+              : "hud-card-clip min-w-0 bg-[var(--color-border)] p-[1px]"
+          }
+        >
+          <div className="hud-card-clip bg-[var(--color-surface)] px-1.5 py-2 text-center sm:px-4 sm:py-3">
+            <p className="font-mono text-[clamp(1.2rem,5.8vw,2.5rem)] font-semibold leading-none tabular-nums text-[var(--color-text)]">
+              {unit.value}
+            </p>
+            <p className="mt-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--color-muted)] sm:mt-2 sm:text-xs">
+              <span className="sm:hidden">{COMPACT_LABELS[unit.key]}</span>
+              <span className="hidden sm:inline">{unit.label}</span>
+            </p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function Countdown({
   targetIso,
   heading,
@@ -112,12 +158,12 @@ export function Countdown({
     const parts = getRemainingParts(parsedTarget, nowSec);
     if (parts === null) {
       return (
-        <div className="w-full max-w-[440px] space-y-3">
-          <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
+        <div className="w-full max-w-[460px] space-y-3">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)] sm:text-[12px]">
             {heading}
           </p>
           <div className="hud-btn-clip inline-flex bg-[var(--color-accent)] p-[1px]">
-            <p className="hud-btn-clip bg-[var(--color-surface)] px-5 py-2.5 font-mono text-[16px] font-semibold tracking-wider text-[var(--color-accent)]">
+            <p className="hud-btn-clip bg-[var(--color-surface)] px-5 py-2.5 font-mono text-[15px] font-semibold tracking-wider text-[var(--color-accent)] sm:text-[16px]">
               {liveMessage}
             </p>
           </div>
@@ -125,16 +171,9 @@ export function Countdown({
       );
     }
 
-    const units = [
-      { label: labels.days, value: parts.days, primary: true },
-      { label: labels.hours, value: parts.hours, primary: false },
-      { label: labels.minutes, value: parts.minutes, primary: false },
-      { label: labels.seconds, value: parts.seconds, primary: false },
-    ];
-
     return (
-      <div className="w-full max-w-[440px] space-y-3">
-        <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
+      <div className="w-full max-w-[460px] space-y-2.5 sm:space-y-3">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)] sm:text-[12px]">
           {heading}
         </p>
         {srSummary ? (
@@ -142,67 +181,66 @@ export function Countdown({
             {srSummary}
           </p>
         ) : null}
-        <div
-          aria-hidden="true"
-          className="grid grid-cols-4 gap-1.5 sm:gap-3"
-        >
-          {units.map((unit) => (
-            <div
-              key={unit.label}
-              className={
-                unit.primary
-                  ? "hud-card-clip bg-[var(--color-accent)] p-[1px]"
-                  : "hud-card-clip bg-[var(--color-border)] p-[1px]"
-              }
-            >
-              <div className="hud-card-clip bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4">
-                <p className="font-mono text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[32px]">
-                  {unit.value}
-                </p>
-                <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[var(--color-muted)] sm:text-[12px]">
-                  {unit.label}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <CountdownBoxes
+          units={[
+            { key: "days", label: labels.days, value: parts.days, primary: true },
+            {
+              key: "hours",
+              label: labels.hours,
+              value: parts.hours,
+              primary: false,
+            },
+            {
+              key: "minutes",
+              label: labels.minutes,
+              value: parts.minutes,
+              primary: false,
+            },
+            {
+              key: "seconds",
+              label: labels.seconds,
+              value: parts.seconds,
+              primary: false,
+            },
+          ]}
+        />
       </div>
     );
   }
 
-  const placeholderUnits = [
-    { label: labels.days, value: PLACEHOLDER_PARTS.days, primary: true },
-    { label: labels.hours, value: PLACEHOLDER_PARTS.hours, primary: false },
-    { label: labels.minutes, value: PLACEHOLDER_PARTS.minutes, primary: false },
-    { label: labels.seconds, value: PLACEHOLDER_PARTS.seconds, primary: false },
-  ];
-
   return (
-    <div className="w-full max-w-[440px] space-y-3">
-      <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
+    <div className="w-full max-w-[460px] space-y-2.5 sm:space-y-3">
+      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)] sm:text-[12px]">
         {heading}
       </p>
-      <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
-        {placeholderUnits.map((unit) => (
-          <div
-            key={unit.label}
-            className={
-              unit.primary
-                ? "hud-card-clip bg-[var(--color-accent)] p-[1px]"
-                : "hud-card-clip bg-[var(--color-border)] p-[1px]"
-            }
-          >
-            <div className="hud-card-clip bg-[var(--color-surface)] px-1.5 py-3 text-center sm:px-3 sm:py-4">
-              <p className="font-mono text-[22px] font-semibold leading-none tabular-nums text-[var(--color-text)] sm:text-[32px]">
-                {unit.value}
-              </p>
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[var(--color-muted)] sm:text-[12px]">
-                {unit.label}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
+      <CountdownBoxes
+        units={[
+          {
+            key: "days",
+            label: labels.days,
+            value: PLACEHOLDER_PARTS.days,
+            primary: true,
+          },
+          {
+            key: "hours",
+            label: labels.hours,
+            value: PLACEHOLDER_PARTS.hours,
+            primary: false,
+          },
+          {
+            key: "minutes",
+            label: labels.minutes,
+            value: PLACEHOLDER_PARTS.minutes,
+            primary: false,
+          },
+          {
+            key: "seconds",
+            label: labels.seconds,
+            value: PLACEHOLDER_PARTS.seconds,
+            primary: false,
+          },
+        ]}
+      />
       {!hasValidTarget ? (
         <p className="text-[14px] text-[var(--color-muted)]">{tbaNote}</p>
       ) : null}

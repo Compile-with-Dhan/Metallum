@@ -32,8 +32,8 @@ export default async function EventsPage({
   };
 
   return (
-    <div className="space-y-10 md:space-y-16">
-      <header className="card-3d rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
+    <div className="w-full min-w-0 space-y-10 md:space-y-16">
+      <header className="card-3d rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <div className="max-w-[720px] space-y-4">
           <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
             {eventsContent.heading}

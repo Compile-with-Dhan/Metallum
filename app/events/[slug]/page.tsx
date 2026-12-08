@@ -85,7 +85,7 @@ export default async function EventDetailPage({
   ];
 
   return (
-    <article className="max-w-[780px] space-y-10">
+    <article className="w-full min-w-0 max-w-[780px] space-y-10 hud-wrap-anywhere">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/events"
@@ -99,7 +99,7 @@ export default async function EventDetailPage({
         />
       </div>
 
-      <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
+      <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <p className="text-[14px] font-semibold text-[var(--color-accent)]">
           {event.category}
         </p>
@@ -149,7 +149,7 @@ export default async function EventDetailPage({
         ))}
       </section>
 
-      <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+      <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {eventsContent.detailLabels.description}
         </h2>
@@ -158,7 +158,7 @@ export default async function EventDetailPage({
         </p>
       </section>
 
-      <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+      <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {eventsContent.detailLabels.rules}
         </h2>
@@ -169,7 +169,7 @@ export default async function EventDetailPage({
         </ul>
       </section>
 
-      <section className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+      <section className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {eventsContent.detailLabels.registerHeading}
         </h2>

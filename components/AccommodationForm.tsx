@@ -36,7 +36,7 @@ export function AccommodationForm({
   const checkOutError = state.fieldErrors?.checkOut;
 
   return (
-    <form action={formAction} className="max-w-[440px] space-y-4">
+    <form action={formAction} className="w-full min-w-0 max-w-[440px] space-y-4">
       <div className="space-y-1">
         <label
           htmlFor="acc-phone"
@@ -55,7 +55,7 @@ export function AccommodationForm({
           required
           aria-invalid={Boolean(phoneError)}
           aria-describedby={phoneError ? "acc-phone-error" : undefined}
-          className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+          className="min-h-11 w-full min-w-0 max-w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
         />
         {phoneError ? (
           <p
@@ -84,7 +84,7 @@ export function AccommodationForm({
           required
           aria-invalid={Boolean(collegeError)}
           aria-describedby={collegeError ? "acc-college-error" : undefined}
-          className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+          className="min-h-11 w-full min-w-0 max-w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
         />
         {collegeError ? (
           <p
@@ -97,7 +97,7 @@ export function AccommodationForm({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1">
           <label
             htmlFor="acc-check-in"
             className="block text-[14px] font-semibold text-[var(--color-text)]"
@@ -111,7 +111,7 @@ export function AccommodationForm({
             required
             aria-invalid={Boolean(checkInError)}
             aria-describedby={checkInError ? "acc-check-in-error" : undefined}
-            className="w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+            className="min-h-11 w-full min-w-0 max-w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
           />
           {checkInError ? (
             <p
@@ -123,7 +123,7 @@ export function AccommodationForm({
           ) : null}
         </div>
 
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1">
           <label
             htmlFor="acc-check-out"
             className="block text-[14px] font-semibold text-[var(--color-text)]"
@@ -137,7 +137,7 @@ export function AccommodationForm({
             required
             aria-invalid={Boolean(checkOutError)}
             aria-describedby={checkOutError ? "acc-check-out-error" : undefined}
-            className="w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
+            className="min-h-11 w-full min-w-0 max-w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
           />
           {checkOutError ? (
             <p
