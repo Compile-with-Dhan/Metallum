@@ -1,13 +1,19 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   ADMIN_COOKIE_NAME,
+  ADMIN_SESSION_TTL_SECONDS,
   createAdminSessionToken,
-  verifyAdminCredentials,
+  isEmailAllowlisted,
+  sanitizeAdminNextPath,
+  verifyAdminPasscode,
 } from "@/lib/admin-auth";
+import { getAdminSession } from "@/lib/admin-session";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { writeAdminAuditLog } from "@/lib/supabase/admin";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 export interface AdminLoginState {
   message: string | null;
@@ -17,65 +23,74 @@ export async function adminSignIn(
   _prevState: AdminLoginState,
   formData: FormData
 ): Promise<AdminLoginState> {
+  const authUser = await getAuthenticatedUser();
+  if (!authUser || !authUser.email || !isEmailAllowlisted(authUser.email, authUser.emailVerified)) {
+    return { message: "Access denied." };
+  }
+
   const clientIp = await getClientIp();
-  const allowed = await checkRateLimit("admin-login", clientIp, 5, 900);
+  const rateKey = `${authUser.email.toLowerCase()}:${clientIp}`;
+  const allowed = await checkRateLimit("admin-passcode", rateKey, 5, 900);
   if (!allowed) {
     return {
-      message: "Too many login attempts. Please wait 15 minutes and try again.",
+      message: "Too many attempts. Try again later.",
     };
   }
 
-  const rawId = formData.get("adminId");
-  const rawPassword = formData.get("password");
+  const rawPasscode = formData.get("passcode");
   const rawRedirect = formData.get("redirectTo");
 
-  const adminId = typeof rawId === "string" ? rawId.trim() : "";
-  const password = typeof rawPassword === "string" ? rawPassword : "";
-  const targetPath = rawRedirect === "/lab" ? "/lab" : "/";
+  const passcode = typeof rawPasscode === "string" ? rawPasscode : "";
+  const targetPath = sanitizeAdminNextPath(rawRedirect);
 
-  if (!adminId || !password) {
-    return { message: "Enter both Admin ID and password." };
+  if (!passcode) {
+    return { message: "Enter the admin passcode." };
   }
 
-  if (!verifyAdminCredentials(adminId, password)) {
+  if (passcode.length > 256 || !verifyAdminPasscode(passcode)) {
     await new Promise((resolve) => setTimeout(resolve, 300));
-    return { message: "Invalid credentials." };
+    return { message: "Invalid passcode." };
   }
 
-  const token = createAdminSessionToken();
+  const token = createAdminSessionToken({
+    sub: authUser.id,
+    email: authUser.email,
+  });
+
   if (!token) {
-    return { message: "Admin login is not configured." };
+    return { message: "Admin authentication is not configured." };
   }
-
-  const headerList = await headers();
-  const proto = headerList.get("x-forwarded-proto");
-  const host = headerList.get("host") ?? "";
-  const isHttps =
-    proto === "https" ||
-    (!host.startsWith("localhost") &&
-      !host.startsWith("127.0.0.1") &&
-      process.env.NODE_ENV === "production");
 
   const cookieStore = await cookies();
   cookieStore.set(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isHttps,
+    secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: ADMIN_SESSION_TTL_SECONDS,
   });
+
+  await writeAdminAuditLog(authUser.email, "admin_login", targetPath);
 
   redirect(targetPath);
 }
 
 export async function adminSignOut(): Promise<void> {
+  const session = await getAdminSession();
+  if (session) {
+    await writeAdminAuditLog(session.email, "admin_logout", "/admin");
+  }
   const cookieStore = await cookies();
   cookieStore.delete(ADMIN_COOKIE_NAME);
-  redirect("/");
+  redirect("/admin-login");
 }
 
 export async function adminSignOutLab(): Promise<void> {
+  const session = await getAdminSession();
+  if (session) {
+    await writeAdminAuditLog(session.email, "admin_logout", "/lab");
+  }
   const cookieStore = await cookies();
   cookieStore.delete(ADMIN_COOKIE_NAME);
-  redirect("/lab");
+  redirect("/admin-login?next=%2Flab");
 }

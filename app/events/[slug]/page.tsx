@@ -48,30 +48,18 @@ export default async function EventDetailPage({
   const authUser = supabase ? await getAuthenticatedUser() : null;
   const isAdmin = await isAdminAuthenticated();
 
-  let isRegistrationOpen = event.registrationOpen;
+  const isRegistrationOpen = event.registrationOpen;
   let alreadyRegistered = false;
 
-  if (supabase) {
-    const { data: eventRow } = await supabase
-      .from("events")
-      .select("registration_open")
-      .eq("slug", slug)
+  if (supabase && authUser) {
+    const { data: existingReg } = await supabase
+      .from("event_registrations")
+      .select("id")
+      .eq("event_slug", slug)
+      .eq("user_id", authUser.id)
       .maybeSingle();
 
-    if (eventRow && typeof eventRow.registration_open === "boolean") {
-      isRegistrationOpen = eventRow.registration_open;
-    }
-
-    if (authUser) {
-      const { data: existingReg } = await supabase
-        .from("registrations")
-        .select("id")
-        .eq("event_slug", slug)
-        .eq("user_id", authUser.id)
-        .maybeSingle();
-
-      alreadyRegistered = Boolean(existingReg);
-    }
+    alreadyRegistered = Boolean(existingReg);
   }
 
   const metadataRows = [

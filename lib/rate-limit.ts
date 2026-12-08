@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 interface Bucket {
   count: number;
@@ -46,6 +46,11 @@ export async function getClientIp(): Promise<string> {
   if (realIp) {
     return realIp;
   }
+  const vercelForwarded = headerList.get("x-vercel-forwarded-for");
+  if (vercelForwarded) {
+    const first = vercelForwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
   const forwarded = headerList.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();
@@ -63,9 +68,9 @@ export async function checkRateLimit(
   const key = hashRateKey(`${scope}:${identifier}`);
 
   try {
-    const supabase = await createClient();
-    if (supabase) {
-      const { data, error } = await supabase.rpc("check_rate_limit", {
+    const adminClient = createAdminSupabaseClient();
+    if (adminClient) {
+      const { data, error } = await adminClient.rpc("check_rate_limit", {
         p_key: key,
         p_limit: limit,
         p_window_seconds: windowSeconds,

@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Countdown } from "@/components/Countdown";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { eventsContent } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { sponsorsContent } from "@/content/sponsors";
@@ -16,6 +19,7 @@ import {
   type PanelId,
   type SceneId,
 } from "@/lib/scenes";
+import { createClient } from "@/lib/supabase/client";
 import { BootLine } from "./BootLine";
 import { HudFrame } from "./HudFrame";
 import { LeftNav, StageMenuButton } from "./LeftNav";
@@ -75,11 +79,22 @@ function parsePanelFromLocation(): PanelId | null {
   return parsePanelParam(values[0]);
 }
 
+export interface StageUserSummary {
+  isSignedIn: boolean;
+  displayLabel?: string;
+}
+
 export function HomeExperience({
   initialPanel = null,
+  supabaseConfigured = false,
+  user = { isSignedIn: false },
 }: {
   initialPanel?: PanelId | null;
+  supabaseConfigured?: boolean;
+  user?: StageUserSummary;
 }) {
+  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [webglSupported, setWebglSupported] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -280,6 +295,19 @@ export function HomeExperience({
   const isMobileDimmed = activePanel !== null && viewportWidth < 1024;
   const offsetX = computeDesktopOffsetX(activePanel !== null, viewportWidth);
   const activeItem = activePanel ? getNavSceneByPanel(activePanel) : null;
+  const eventsItem = getNavSceneByPanel("events");
+
+  const handleStageSignOut = useCallback(async () => {
+    if (!supabaseConfigured || signingOut) return;
+    setSigningOut(true);
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  }, [supabaseConfigured, signingOut, router]);
 
   const canRender3d =
     mounted &&
@@ -409,9 +437,65 @@ export function HomeExperience({
             }}
           />
 
-          <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text)] sm:text-[13px]">
-            {siteContent.stage.registrationPending}
-          </p>
+          {supabaseConfigured ? (
+            <div className="flex w-full flex-col items-center gap-2 pt-1">
+              {user.isSignedIn && user.displayLabel ? (
+                <p className="hud-wrap-anywhere max-w-full font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
+                  {siteContent.stage.exploreEventsLabel ? user.displayLabel : ""}
+                </p>
+              ) : null}
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                {user.isSignedIn ? (
+                  <>
+                    <Link
+                      href="/profile"
+                      className="hud-btn-press inline-flex min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                    >
+                      <span className="hud-btn-clip inline-flex min-h-11 items-center bg-[var(--color-accent)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)]">
+                        {siteContent.stage.myProfileLabel}
+                      </span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleStageSignOut}
+                      disabled={signingOut}
+                      className="hud-btn-press inline-flex min-h-11 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                    >
+                      <span className="hud-btn-clip inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
+                        <span className="hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-surface)] px-3.5 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-text)]">
+                          {siteContent.stage.signOutStageLabel}
+                        </span>
+                      </span>
+                    </button>
+                  </>
+                ) : (
+                  <GoogleSignInButton
+                    label={siteContent.stage.signInStageLabel}
+                    nextPath="/profile"
+                    variant="stage"
+                  />
+                )}
+                <a
+                  href={eventsItem.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleSelect(eventsItem);
+                  }}
+                  className="hud-btn-press inline-flex min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                >
+                  <span className="hud-btn-clip inline-flex min-h-11 bg-[var(--color-border)] p-[1px] hover:bg-[var(--color-accent)]">
+                    <span className="hud-btn-clip inline-flex min-h-[42px] items-center bg-[var(--color-surface)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-text)]">
+                      {siteContent.stage.exploreEventsLabel}
+                    </span>
+                  </span>
+                </a>
+              </div>
+            </div>
+          ) : (
+            <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text)] sm:text-[13px]">
+              {siteContent.stage.registrationPending}
+            </p>
+          )}
         </div>
       </section>
 

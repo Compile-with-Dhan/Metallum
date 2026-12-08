@@ -5,6 +5,8 @@ import { getSupabaseConfig } from "./config";
 export interface AuthenticatedUser {
   id: string;
   email: string | null;
+  emailVerified: boolean;
+  fullName: string | null;
 }
 
 export async function createClient() {
@@ -43,11 +45,32 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
     return null;
   }
 
+  const claims = data.claims as Record<string, unknown>;
+  if (claims.is_anonymous === true) {
+    return null;
+  }
+
   const email =
-    typeof data.claims.email === "string" ? data.claims.email : null;
+    typeof claims.email === "string" ? claims.email.trim().toLowerCase() : null;
+
+  const userMetadata =
+    claims.user_metadata && typeof claims.user_metadata === "object"
+      ? (claims.user_metadata as Record<string, unknown>)
+      : null;
+
+  const emailVerified =
+    claims.email_verified === true || userMetadata?.email_verified === true;
+
+  const rawName = userMetadata?.full_name ?? userMetadata?.name;
+  const fullName =
+    typeof rawName === "string" && rawName.trim().length > 0
+      ? rawName.trim()
+      : null;
 
   return {
-    id: data.claims.sub,
+    id: String(claims.sub),
     email,
+    emailVerified,
+    fullName,
   };
 }

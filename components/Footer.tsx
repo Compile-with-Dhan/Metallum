@@ -103,12 +103,6 @@ export function Footer() {
           >
             {siteContent.labels.privacyLink}
           </Link>
-          <Link
-            href="/admin-login"
-            className="inline-flex min-h-11 items-center underline-offset-4 hover:text-[var(--color-text)] hover:underline"
-          >
-            {siteContent.labels.adminLogin}
-          </Link>
         </div>
       </div>
     </footer>

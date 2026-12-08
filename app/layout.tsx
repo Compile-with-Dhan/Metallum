@@ -6,8 +6,6 @@ import { Footer } from "@/components/Footer";
 import { MainShell } from "@/components/MainShell";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { siteContent } from "@/content/site";
-import { getSiteMode } from "@/lib/admin-auth";
-import { isAdminAuthenticated } from "@/lib/admin-session";
 
 const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
@@ -34,6 +32,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
+const siteDescription = `${siteContent.edition} — ${siteContent.organiser}, ${siteContent.college}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -41,7 +40,28 @@ export const metadata: Metadata = {
     default: siteContent.edition,
     template: `%s | ${siteContent.edition}`,
   },
-  description: `${siteContent.edition} — ${siteContent.organiser}, ${siteContent.college}`,
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    url: "/",
+    title: siteContent.edition,
+    description: siteDescription,
+    siteName: siteContent.edition,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: siteContent.edition,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteContent.edition,
+    description: siteDescription,
+    images: ["/opengraph-image"],
+  },
 };
 
 export const viewport: Viewport = {
@@ -50,15 +70,11 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const siteMode = getSiteMode();
-  const isAdmin = await isAdminAuthenticated();
-  const hasStageOnHome = siteMode === "live" || isAdmin;
-
   return (
     <html
       lang="en"
@@ -73,9 +89,7 @@ export default async function RootLayout({
             {siteContent.labels.skipToContent}
           </a>
           <Header />
-          <MainShell hasStageOnHome={hasStageOnHome} isAdmin={isAdmin}>
-            {children}
-          </MainShell>
+          <MainShell>{children}</MainShell>
           <Footer />
         </SmoothScroll>
       </body>

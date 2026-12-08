@@ -17,8 +17,7 @@ interface ProfileRegistrationRow {
   event_slug: string;
   college: string;
   created_at: string;
-  in_game_name?: string | null;
-  in_game_id?: string | null;
+  team_name?: string | null;
 }
 
 function formatStatus(status: string): string {
@@ -58,8 +57,8 @@ export default async function ProfilePage() {
         .eq("id", authUser.id)
         .maybeSingle(),
       supabase
-        .from("registrations")
-        .select("id, event_slug, college, created_at, in_game_name, in_game_id")
+        .from("event_registrations")
+        .select("id, event_slug, college, team_name, created_at")
         .eq("user_id", authUser.id)
         .order("created_at", { ascending: false }),
       supabase
@@ -69,15 +68,7 @@ export default async function ProfilePage() {
         .maybeSingle(),
     ]);
 
-  let registrations: ProfileRegistrationRow[] | null = regFullRes.data;
-  if (regFullRes.error) {
-    const fallbackRes = await supabase
-      .from("registrations")
-      .select("id, event_slug, college, created_at")
-      .eq("user_id", authUser.id)
-      .order("created_at", { ascending: false });
-    registrations = fallbackRes.data;
-  }
+  const registrations: ProfileRegistrationRow[] | null = regFullRes.data;
 
   const displayName =
     typeof profile?.full_name === "string" && profile.full_name.trim()
@@ -131,9 +122,9 @@ export default async function ProfilePage() {
                     <p className="hud-wrap-anywhere text-[14px] text-[var(--color-muted)]">
                       {reg.college}
                     </p>
-                    {reg.in_game_name && reg.in_game_id ? (
+                    {reg.team_name ? (
                       <p className="hud-wrap-anywhere text-[14px] text-[var(--color-muted)]">
-                        {reg.in_game_name} · {reg.in_game_id}
+                        {reg.team_name}
                       </p>
                     ) : null}
                   </div>

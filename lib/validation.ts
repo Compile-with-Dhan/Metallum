@@ -6,16 +6,17 @@ export interface ValidationFieldErrors {
   college?: string;
   inGameName?: string;
   inGameId?: string;
+  teamName?: string;
   checkIn?: string;
   checkOut?: string;
+  notes?: string;
 }
 
 export interface ValidatedRegistration {
   eventSlug: string;
   phone: string;
   college: string;
-  inGameName?: string;
-  inGameId?: string;
+  teamName: string | null;
 }
 
 export interface ValidatedAccommodation {
@@ -23,6 +24,7 @@ export interface ValidatedAccommodation {
   college: string;
   checkIn: string;
   checkOut: string;
+  notes: string | null;
 }
 
 const PHONE_REGEX = /^[0-9]{10}$/;
@@ -57,12 +59,14 @@ export function validateRegistrationInput(raw: {
   college: string;
   inGameName?: string;
   inGameId?: string;
+  teamName?: string;
 }): { data?: ValidatedRegistration; fieldErrors?: ValidationFieldErrors } {
   const eventSlug = raw.eventSlug.trim();
   const phone = raw.phone.trim();
   const college = raw.college.trim();
   const inGameName = (raw.inGameName ?? "").trim();
   const inGameId = (raw.inGameId ?? "").trim();
+  const optionalTeam = (raw.teamName ?? "").trim();
   const fieldErrors: ValidationFieldErrors = {};
 
   if (!eventSlug || !getEventBySlug(eventSlug)) {
@@ -77,6 +81,8 @@ export function validateRegistrationInput(raw: {
     fieldErrors.college = "College name must be 2 to 120 characters.";
   }
 
+  let resolvedTeamName: string | null = null;
+
   if (isEsportsEvent(eventSlug)) {
     if (inGameName.length < 2 || inGameName.length > 60) {
       fieldErrors.inGameName = "In-game name must be 2 to 60 characters.";
@@ -89,25 +95,35 @@ export function validateRegistrationInput(raw: {
     } else if (inGameId.length < 2 || inGameId.length > 60) {
       fieldErrors.inGameId = "BGMI ID must be 2 to 60 characters.";
     }
+
+    if (!fieldErrors.inGameName && !fieldErrors.inGameId) {
+      const combined = `${inGameName} · ${inGameId}`;
+      if (combined.length > 120) {
+        fieldErrors.inGameId = "Combined in-game details exceed 120 characters.";
+      } else {
+        resolvedTeamName = combined;
+      }
+    }
+  } else if (optionalTeam.length > 0) {
+    if (optionalTeam.length < 2 || optionalTeam.length > 120) {
+      fieldErrors.teamName = "Team name must be 2 to 120 characters.";
+    } else {
+      resolvedTeamName = optionalTeam;
+    }
   }
 
   if (Object.keys(fieldErrors).length > 0) {
     return { fieldErrors };
   }
 
-  if (isEsportsEvent(eventSlug)) {
-    return {
-      data: {
-        eventSlug,
-        phone,
-        college,
-        inGameName,
-        inGameId,
-      },
-    };
-  }
-
-  return { data: { eventSlug, phone, college } };
+  return {
+    data: {
+      eventSlug,
+      phone,
+      college,
+      teamName: resolvedTeamName,
+    },
+  };
 }
 
 export function validateAccommodationInput(raw: {
@@ -115,11 +131,13 @@ export function validateAccommodationInput(raw: {
   college: string;
   checkIn: string;
   checkOut: string;
+  notes?: string;
 }): { data?: ValidatedAccommodation; fieldErrors?: ValidationFieldErrors } {
   const phone = raw.phone.trim();
   const college = raw.college.trim();
   const checkIn = raw.checkIn.trim();
   const checkOut = raw.checkOut.trim();
+  const notes = (raw.notes ?? "").trim();
   const fieldErrors: ValidationFieldErrors = {};
 
   if (!PHONE_REGEX.test(phone)) {
@@ -141,13 +159,25 @@ export function validateAccommodationInput(raw: {
     fieldErrors.checkOut = "Enter a valid check-out date.";
   }
 
-  if (checkInValid && checkOutValid && checkOut <= checkIn) {
-    fieldErrors.checkOut = "Check-out date must be after check-in date.";
+  if (checkInValid && checkOutValid && checkOut < checkIn) {
+    fieldErrors.checkOut = "Check-out date cannot be before check-in date.";
+  }
+
+  if (notes.length > 500) {
+    fieldErrors.notes = "Notes must be 500 characters or fewer.";
   }
 
   if (Object.keys(fieldErrors).length > 0) {
     return { fieldErrors };
   }
 
-  return { data: { phone, college, checkIn, checkOut } };
+  return {
+    data: {
+      phone,
+      college,
+      checkIn,
+      checkOut,
+      notes: notes.length > 0 ? notes : null,
+    },
+  };
 }

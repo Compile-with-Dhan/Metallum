@@ -63,6 +63,7 @@ export interface SiteConfig {
   };
   auth: {
     callbackError: string;
+    signInRequired: string;
     retryLabel: string;
     notConfigured: string;
     inAppBrowserHint: string;
@@ -98,6 +99,10 @@ export interface SiteConfig {
     toggle3dOnLabel: string;
     toggle3dAriaLabel: string;
     registrationPending: string;
+    signInStageLabel: string;
+    myProfileLabel: string;
+    signOutStageLabel: string;
+    exploreEventsLabel: string;
     scrollHint: string;
   };
   home: {
@@ -179,8 +184,17 @@ export interface SiteConfig {
   adminLogin: {
     title: string;
     description: string;
+    googleStepHeading: string;
+    googleStepText: string;
+    accessDeniedTitle: string;
+    accessDeniedText: string;
+    passcodeStepHeading: string;
+    passcodeStepText: string;
+    signedInEmailLabel: string;
+    switchAccountLabel: string;
     idLabel: string;
     passwordLabel: string;
+    passcodeLabel: string;
     showPasswordLabel: string;
     hidePasswordLabel: string;
     submitLabel: string;
@@ -200,6 +214,7 @@ export interface SiteConfig {
     bannerLabel: string;
     bannerText: string;
     backToAdminLabel: string;
+    liveHomeLabel: string;
     heroVideoUrl: string;
     heroPosterUrl: string;
     tagline: string;
@@ -224,6 +239,57 @@ export interface SiteConfig {
       meta: string;
       panel: "about" | "events" | "accommodation";
     }>;
+  };
+  adminControl: {
+    metadataTitle: string;
+    metadataDescription: string;
+    bannerCode: string;
+    title: string;
+    subtitle: string;
+    liveSiteLabel: string;
+    labSandboxLabel: string;
+    serviceKeyMissingNotice: string;
+    metrics: {
+      profilesLabel: string;
+      registrationsLabel: string;
+      accommodationLabel: string;
+      pendingAccommodationLabel: string;
+    };
+    registrationsHeading: string;
+    searchPlaceholder: string;
+    allEventsOption: string;
+    exportCsvLabel: string;
+    noRegistrations: string;
+    accommodationHeading: string;
+    allStatusOption: string;
+    noAccommodation: string;
+    updateStatusLabel: string;
+    updatingStatusLabel: string;
+    auditHeading: string;
+    noAuditLogs: string;
+    healthHeading: string;
+    dbStatusLabel: string;
+    okLabel: string;
+    missingLabel: string;
+    weakSecretLabel: string;
+    connectedLabel: string;
+    unreachableLabel: string;
+    headers: {
+      participant: string;
+      email: string;
+      college: string;
+      phone: string;
+      event: string;
+      esports: string;
+      notes: string;
+      dates: string;
+      status: string;
+      submitted: string;
+      action: string;
+      adminEmail: string;
+      auditAction: string;
+      auditTarget: string;
+    };
   };
 }
 
@@ -283,6 +349,7 @@ export const siteContent: SiteConfig = {
   },
   auth: {
     callbackError: "Sign in could not be completed. Please try again.",
+    signInRequired: "Please sign in with Google to view your profile.",
     retryLabel: "Retry Google sign in",
     notConfigured: "Google sign-in is not configured yet.",
     inAppBrowserHint:
@@ -319,6 +386,10 @@ export const siteContent: SiteConfig = {
     toggle3dOnLabel: "3D: ON",
     toggle3dAriaLabel: "Toggle interactive 3D particle stage",
     registrationPending: "REGISTRATIONS OPEN SOON",
+    signInStageLabel: "SIGN IN WITH GOOGLE",
+    myProfileLabel: "MY PROFILE",
+    signOutStageLabel: "SIGN OUT",
+    exploreEventsLabel: "EXPLORE QUESTS",
     scrollHint: "Scroll for location, contact and merchandise",
   },
   home: {
@@ -440,19 +511,30 @@ export const siteContent: SiteConfig = {
     },
   },
   adminLogin: {
-    title: "Admin login",
+    title: "Admin access",
     description:
-      "Sign in with your organiser ID and password to preview the full site while coming-soon mode is active.",
+      "Two-layer organiser authentication: verified Google account plus secondary admin passcode.",
+    googleStepHeading: "Step 1: Sign in with Google",
+    googleStepText:
+      "Sign in with an allowlisted organiser Google account to continue.",
+    accessDeniedTitle: "Access denied",
+    accessDeniedText:
+      "This Google account is not authorised to access admin controls.",
+    passcodeStepHeading: "Step 2: Enter Admin Passcode",
+    passcodeStepText:
+      "Google identity verified. Enter your organiser passcode to unlock the control panel.",
+    signedInEmailLabel: "Google account",
+    switchAccountLabel: "Sign out",
     idLabel: "Admin ID",
     passwordLabel: "Password",
-    showPasswordLabel: "Show password",
-    hidePasswordLabel: "Hide password",
-    submitLabel: "Sign in",
-    submittingLabel: "Signing in...",
+    passcodeLabel: "Admin passcode",
+    showPasswordLabel: "Show passcode",
+    hidePasswordLabel: "Hide passcode",
+    submitLabel: "Unlock admin access",
+    submittingLabel: "Verifying...",
     signedInHeading: "Signed in as admin",
-    signedInText:
-      "Your preview session is active. You can browse the main panel even when the site is in coming-soon mode.",
-    goHomeLabel: "Open main panel",
+    signedInText: "Your admin session is active.",
+    goHomeLabel: "Open control panel",
   },
   privacy: {
     title: "Privacy policy",
@@ -483,7 +565,8 @@ export const siteContent: SiteConfig = {
       "Isolated experimental preview for the Metallum 8.0 video stage and theme controls.",
     bannerLabel: "LAB SANDBOX // ISOLATED PREVIEW",
     bannerText: "Experimental video stage preview. Public / remains unchanged.",
-    backToAdminLabel: "Admin preview",
+    backToAdminLabel: "Admin control",
+    liveHomeLabel: "Live main page",
     heroVideoUrl: "/videos/lab-hero.mp4",
     heroPosterUrl: "/videos/lab-hero-poster.webp",
     tagline: "FORGE PROTOCOL // LAB BUILD",
@@ -529,5 +612,59 @@ export const siteContent: SiteConfig = {
         panel: "accommodation",
       },
     ],
+  },
+  adminControl: {
+    metadataTitle: "Metallum 8.0 Control Panel",
+    metadataDescription:
+      "Restricted administrative control panel for Metallum 8.0 registrations, accommodation, and system health.",
+    bannerCode: "METALLUM 8.0 // ADMIN CONTROL",
+    title: "Admin Control Panel",
+    subtitle:
+      "Manage participant registrations, campus accommodation requests, CSV exports, audit logs, and system health.",
+    liveSiteLabel: "Live main page",
+    labSandboxLabel: "Lab sandbox",
+    serviceKeyMissingNotice:
+      "SUPABASE_SECRET_KEY NOT CONFIGURED — SHOWING HEALTH ONLY",
+    metrics: {
+      profilesLabel: "TOTAL PROFILES",
+      registrationsLabel: "EVENT REGISTRATIONS",
+      accommodationLabel: "ACCOMMODATION REQUESTS",
+      pendingAccommodationLabel: "PENDING ACCOMMODATION",
+    },
+    registrationsHeading: "Event Registrations",
+    searchPlaceholder: "Search name, email, college, phone, or team...",
+    allEventsOption: "All events",
+    exportCsvLabel: "EXPORT CSV",
+    noRegistrations: "No matching event registrations found.",
+    accommodationHeading: "Accommodation Requests",
+    allStatusOption: "All statuses",
+    noAccommodation: "No matching accommodation requests found.",
+    updateStatusLabel: "Update",
+    updatingStatusLabel: "Saving...",
+    auditHeading: "Recent Admin Audit Log",
+    noAuditLogs: "No admin audit log entries recorded yet.",
+    healthHeading: "System Health",
+    dbStatusLabel: "Supabase Live Connectivity",
+    okLabel: "OK",
+    missingLabel: "MISSING",
+    weakSecretLabel: "WEAK (< 32 CHARS)",
+    connectedLabel: "CONNECTED",
+    unreachableLabel: "UNREACHABLE",
+    headers: {
+      participant: "Participant",
+      email: "Email",
+      college: "College",
+      phone: "Phone",
+      event: "Event",
+      esports: "Team / In-Game",
+      notes: "Notes",
+      dates: "Dates",
+      status: "Status",
+      submitted: "Submitted",
+      action: "Action",
+      adminEmail: "Admin Email",
+      auditAction: "Action",
+      auditTarget: "Target",
+    },
   },
 };

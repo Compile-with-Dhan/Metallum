@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { trapFocusOnTab } from "@/lib/focus-trap";
 import type { NavSceneItem, PanelId } from "@/lib/scenes";
 import { AboutPanel } from "./panels/AboutPanel";
 import { AccommodationPanel } from "./panels/AccommodationPanel";
@@ -36,6 +37,7 @@ export function PanelShell({
   summary,
   onClose,
 }: PanelShellProps) {
+  const asideRef = useRef<HTMLElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const isOpen = activePanel !== null && item !== null;
 
@@ -58,7 +60,9 @@ export function PanelShell({
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         onClose();
+        return;
       }
+      trapFocusOnTab(asideRef.current, event);
     }
 
     window.addEventListener("keydown", onKeyDown);
@@ -83,6 +87,7 @@ export function PanelShell({
       ) : null}
 
       <aside
+        ref={asideRef}
         role="dialog"
         aria-modal="true"
         aria-hidden={!isOpen}

@@ -21,7 +21,7 @@ interface EventRegistrationFormProps {
   submittingLabel: string;
 }
 
-const INITIAL_STATE: FormActionState = { ok: false, message: null };
+const INITIAL_STATE: FormActionState = { ok: false, error: null };
 
 export function EventRegistrationForm({
   eventSlug,
@@ -167,17 +167,21 @@ export function EventRegistrationForm({
         </>
       ) : null}
 
-      {state.message ? (
+      {state.ok ? (
         <p
-          role={state.ok ? "status" : "alert"}
-          aria-live={state.ok ? "polite" : "assertive"}
-          className={
-            state.ok
-              ? "text-[14px] font-semibold text-[var(--color-text)]"
-              : "text-[14px] text-[var(--color-accent)]"
-          }
+          role="status"
+          aria-live="polite"
+          className="text-[14px] font-semibold text-[var(--color-text)]"
         >
-          {state.message}
+          {state.data.message}
+        </p>
+      ) : state.error ? (
+        <p
+          role="alert"
+          aria-live="assertive"
+          className="text-[14px] text-[var(--color-accent)]"
+        >
+          {state.error}
         </p>
       ) : null}
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MetallumLogo } from "@/components/MetallumLogo";
+import { trapFocusOnTab } from "@/lib/focus-trap";
 import {
   NAV_SCENES,
   type NavSceneItem,
@@ -71,18 +72,22 @@ export function LeftNav({
   const [internalOpen, setInternalOpen] = useState(false);
   const mobileOpen = controlledOpen ?? internalOpen;
 
-  const setMobileOpen = (next: boolean) => {
-    if (onMobileOpenChange) {
-      onMobileOpenChange(next);
-    } else {
-      setInternalOpen(next);
-    }
-  };
+  const setMobileOpen = useCallback(
+    (next: boolean) => {
+      if (onMobileOpenChange) {
+        onMobileOpenChange(next);
+      } else {
+        setInternalOpen(next);
+      }
+    },
+    [onMobileOpenChange]
+  );
 
   const enterTimerRef = useRef<number | null>(null);
   const leaveTimerRef = useRef<number | null>(null);
   const internalTriggerRef = useRef<HTMLButtonElement | null>(null);
   const triggerRef = externalTriggerRef ?? internalTriggerRef;
+  const mobileDrawerRef = useRef<HTMLDivElement | null>(null);
   const mobileCloseRef = useRef<HTMLButtonElement | null>(null);
 
   function clearTimers() {
@@ -112,21 +117,23 @@ export function LeftNav({
       mobileCloseRef.current?.focus();
     });
 
-    function handleEsc(event: KeyboardEvent) {
+    function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setMobileOpen(false);
         triggerRef.current?.focus();
+        return;
       }
+      trapFocusOnTab(mobileDrawerRef.current, event);
     }
 
-    window.addEventListener("keydown", handleEsc);
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.cancelAnimationFrame(focusId);
-      window.removeEventListener("keydown", handleEsc);
+      window.removeEventListener("keydown", handleKeyDown);
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
     };
-  });
+  }, [mobileOpen, setMobileOpen, triggerRef]);
 
   function schedulePreview(item: NavSceneItem, el: HTMLElement | null) {
     if (leaveTimerRef.current !== null) {
@@ -248,6 +255,7 @@ export function LeftNav({
 
       {mobileOpen ? (
         <div
+          ref={mobileDrawerRef}
           id="stage-mobile-nav"
           role="dialog"
           aria-modal="true"

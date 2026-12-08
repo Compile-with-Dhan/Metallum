@@ -3,19 +3,9 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-export function MainShell({
-  hasStageOnHome = false,
-  isAdmin = false,
-  children,
-}: {
-  hasStageOnHome?: boolean;
-  isAdmin?: boolean;
-  children: ReactNode;
-}) {
+export function MainShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isStageRoute =
-    (pathname === "/" && hasStageOnHome) ||
-    ((pathname === "/admin-login" || pathname === "/lab") && isAdmin);
+  const isStageRoute = pathname === "/" || pathname === "/lab";
 
   return (
     <main

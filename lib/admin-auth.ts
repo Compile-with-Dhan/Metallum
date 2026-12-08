@@ -1,12 +1,14 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 export const ADMIN_COOKIE_NAME = "metallum_admin_session";
-const SESSION_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 7;
+export const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 8;
+const ADMIN_SESSION_TTL_MS = ADMIN_SESSION_TTL_SECONDS * 1000;
 
-export type SiteMode = "coming-soon" | "live";
-
-export function getSiteMode(): SiteMode {
-  return process.env.SITE_MODE === "live" ? "live" : "coming-soon";
+export interface AdminSessionPayload {
+  sub: string;
+  email: string;
+  iat: number;
+  exp: number;
 }
 
 function sha256(value: string): Buffer {
@@ -17,58 +19,144 @@ export function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(sha256(a), sha256(b));
 }
 
-export function verifyAdminCredentials(id: string, password: string): boolean {
-  const expectedId = process.env.ADMIN_ID ?? "";
-  const expectedPassword = process.env.ADMIN_PASSWORD ?? "";
+export function getAllowedAdminEmails(): Set<string> {
+  const raw = process.env.ADMIN_EMAILS ?? "";
+  return new Set(
+    raw
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .filter((item) => item.length > 0 && item.includes("@"))
+  );
+}
 
-  if (!expectedId || !expectedPassword) {
+export function isEmailAllowlisted(
+  email: string | null | undefined,
+  emailVerified: boolean
+): boolean {
+  if (!emailVerified || !email) {
     return false;
   }
-
-  return safeEqual(id, expectedId) && safeEqual(password, expectedPassword);
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) {
+    return false;
+  }
+  return getAllowedAdminEmails().has(normalized);
 }
 
-function signTimestamp(timestamp: string, secret: string): string {
-  return createHmac("sha256", secret).update(timestamp, "utf8").digest("hex");
+export function verifyAdminPasscode(passcode: string): boolean {
+  const expected = process.env.ADMIN_PASSCODE ?? "";
+  if (!expected || !passcode) {
+    return false;
+  }
+  return safeEqual(passcode, expected);
 }
 
-export function createAdminSessionToken(): string | null {
+function signEncodedPayload(encodedPayload: string, secret: string): string {
+  return createHmac("sha256", secret)
+    .update(encodedPayload, "utf8")
+    .digest("base64url");
+}
+
+export function createAdminSessionToken(identity: {
+  sub: string;
+  email: string;
+}): string | null {
   const secret = process.env.ADMIN_SESSION_SECRET ?? "";
   if (secret.length < 16) {
     return null;
   }
 
-  const timestamp = String(Date.now());
-  const signature = signTimestamp(timestamp, secret);
-  return `${timestamp}.${signature}`;
+  const normalizedEmail = identity.email.trim().toLowerCase();
+  if (!identity.sub || !normalizedEmail) {
+    return null;
+  }
+
+  const iat = Date.now();
+  const payload: AdminSessionPayload = {
+    sub: identity.sub,
+    email: normalizedEmail,
+    iat,
+    exp: iat + ADMIN_SESSION_TTL_MS,
+  };
+  const encodedPayload = Buffer.from(JSON.stringify(payload), "utf8").toString(
+    "base64url"
+  );
+  const signature = signEncodedPayload(encodedPayload, secret);
+  return `${encodedPayload}.${signature}`;
 }
 
-export function verifyAdminSessionToken(token: string | undefined): boolean {
+export function parseAndVerifyAdminSessionToken(
+  token: string | undefined
+): AdminSessionPayload | null {
   if (!token) {
-    return false;
+    return null;
   }
 
   const secret = process.env.ADMIN_SESSION_SECRET ?? "";
   if (secret.length < 16) {
-    return false;
+    return null;
   }
 
-  const dotIndex = token.indexOf(".");
-  if (dotIndex <= 0) {
-    return false;
+  const parts = token.split(".");
+  if (parts.length !== 2) {
+    return null;
   }
 
-  const timestamp = token.slice(0, dotIndex);
-  const providedSig = token.slice(dotIndex + 1);
-  if (!/^\d+$/.test(timestamp) || !providedSig) {
-    return false;
+  const [encodedPayload, providedSig] = parts;
+  if (!encodedPayload || !providedSig) {
+    return null;
   }
 
-  const issuedAt = Number(timestamp);
-  if (!Number.isFinite(issuedAt) || Date.now() - issuedAt > SESSION_MAX_AGE_MS) {
-    return false;
+  const expectedSig = signEncodedPayload(encodedPayload, secret);
+  if (!safeEqual(providedSig, expectedSig)) {
+    return null;
   }
 
-  const expectedSig = signTimestamp(timestamp, secret);
-  return safeEqual(providedSig, expectedSig);
+  try {
+    const rawJson = Buffer.from(encodedPayload, "base64url").toString("utf8");
+    const parsed: unknown = JSON.parse(rawJson);
+    if (!parsed || typeof parsed !== "object") {
+      return null;
+    }
+
+    const record = parsed as Record<string, unknown>;
+    if (
+      typeof record.sub !== "string" ||
+      !record.sub ||
+      typeof record.email !== "string" ||
+      !record.email ||
+      typeof record.iat !== "number" ||
+      typeof record.exp !== "number" ||
+      !Number.isFinite(record.iat) ||
+      !Number.isFinite(record.exp) ||
+      record.exp <= record.iat
+    ) {
+      return null;
+    }
+
+    const now = Date.now();
+    if (now > record.exp || record.iat > now + 60_000) {
+      return null;
+    }
+
+    return {
+      sub: record.sub,
+      email: record.email.trim().toLowerCase(),
+      iat: record.iat,
+      exp: record.exp,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function verifyAdminSessionToken(token: string | undefined): boolean {
+  return parseAndVerifyAdminSessionToken(token) !== null;
+}
+
+export function sanitizeAdminNextPath(raw: unknown): "/admin" | "/lab" {
+  if (raw === "/lab") {
+    return "/lab";
+  }
+  return "/admin";
 }

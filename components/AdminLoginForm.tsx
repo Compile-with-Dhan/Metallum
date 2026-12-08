@@ -4,8 +4,7 @@ import { useActionState, useState } from "react";
 import { adminSignIn, type AdminLoginState } from "@/app/actions/admin-auth";
 
 interface AdminLoginFormProps {
-  idLabel: string;
-  passwordLabel: string;
+  passcodeLabel: string;
   showPasswordLabel: string;
   hidePasswordLabel: string;
   submitLabel: string;
@@ -16,8 +15,7 @@ interface AdminLoginFormProps {
 const INITIAL_STATE: AdminLoginState = { message: null };
 
 export function AdminLoginForm({
-  idLabel,
-  passwordLabel,
+  passcodeLabel,
   showPasswordLabel,
   hidePasswordLabel,
   submitLabel,
@@ -28,54 +26,38 @@ export function AdminLoginForm({
     adminSignIn,
     INITIAL_STATE
   );
-  const [showPassword, setShowPassword] = useState(false);
+  const [showPasscode, setShowPasscode] = useState(false);
 
   return (
-    <form action={formAction} className="max-w-[400px] space-y-4">
+    <form action={formAction} className="w-full min-w-0 max-w-[400px] space-y-4">
       {redirectTo ? (
         <input type="hidden" name="redirectTo" value={redirectTo} />
       ) : null}
-      <div className="space-y-1">
-        <label
-          htmlFor="adminId"
-          className="block text-[14px] font-semibold text-[var(--color-text)]"
-        >
-          {idLabel}
-        </label>
-        <input
-          id="adminId"
-          name="adminId"
-          type="text"
-          required
-          autoComplete="username"
-          className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[16px] text-[var(--color-text)]"
-        />
-      </div>
 
       <div className="space-y-1">
         <label
-          htmlFor="password"
+          htmlFor="passcode"
           className="block text-[14px] font-semibold text-[var(--color-text)]"
         >
-          {passwordLabel}
+          {passcodeLabel}
         </label>
         <div className="relative">
           <input
-            id="password"
-            name="password"
-            type={showPassword ? "text" : "password"}
+            id="passcode"
+            name="passcode"
+            type={showPasscode ? "text" : "password"}
             required
             autoComplete="current-password"
-            className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] py-2 pl-3 pr-12 text-[16px] text-[var(--color-text)]"
+            className="min-h-11 w-full min-w-0 max-w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] py-2 pl-3 pr-12 text-[16px] text-[var(--color-text)]"
           />
           <button
             type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
-            aria-label={showPassword ? hidePasswordLabel : showPasswordLabel}
-            aria-pressed={showPassword}
+            onClick={() => setShowPasscode((prev) => !prev)}
+            aria-label={showPasscode ? hidePasswordLabel : showPasswordLabel}
+            aria-pressed={showPasscode}
             className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-r-[6px] text-[var(--color-muted)] hover:text-[var(--color-text)]"
           >
-            {showPassword ? (
+            {showPasscode ? (
               <svg
                 aria-hidden="true"
                 width="20"

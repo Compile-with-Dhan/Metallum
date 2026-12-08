@@ -3,19 +3,43 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 const AUTH_NEXT_COOKIE = "metallum_auth_next";
+const CONTROL_CHAR_REGEX = /[\u0000-\u001f\u007f]/;
 
 function sanitizeNextPath(rawNext: string | null): string {
   if (!rawNext) {
-    return "/";
+    return "/profile";
   }
+
+  let decoded = rawNext.trim();
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch {
+    return "/profile";
+  }
+
   if (
-    !rawNext.startsWith("/") ||
-    rawNext.startsWith("//") ||
-    rawNext.includes("\\")
+    !decoded.startsWith("/") ||
+    decoded.startsWith("//") ||
+    decoded.includes("\\") ||
+    decoded.includes("://") ||
+    CONTROL_CHAR_REGEX.test(decoded)
   ) {
-    return "/";
+    return "/profile";
   }
-  return rawNext;
+
+  try {
+    const parsed = new URL(decoded, "https://metallum.local");
+    if (
+      parsed.origin !== "https://metallum.local" ||
+      !parsed.pathname.startsWith("/") ||
+      parsed.pathname.startsWith("//")
+    ) {
+      return "/profile";
+    }
+    return `${parsed.pathname}${parsed.search}`;
+  } catch {
+    return "/profile";
+  }
 }
 
 function getRedirectBase(request: Request, origin: string): string {
@@ -31,6 +55,7 @@ function getRedirectBase(request: Request, origin: string): string {
       }
       return configuredUrl.origin;
     } catch {
+      return origin;
     }
   }
 
@@ -40,12 +65,13 @@ function getRedirectBase(request: Request, origin: string): string {
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
+  const oauthError = searchParams.get("error");
   const cookieStore = await cookies();
   const cookieNext = cookieStore.get(AUTH_NEXT_COOKIE)?.value ?? null;
   const nextPath = sanitizeNextPath(searchParams.get("next") ?? cookieNext);
   const baseUrl = getRedirectBase(request, origin);
 
-  if (code) {
+  if (code && !oauthError) {
     const supabase = await createClient();
     if (supabase) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);

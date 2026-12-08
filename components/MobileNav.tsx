@@ -4,52 +4,40 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavItem } from "@/content/site";
+import { trapFocusOnTab } from "@/lib/focus-trap";
 import { AuthControls } from "./AuthControls";
 import { MetallumLogo } from "./MetallumLogo";
 
 interface MobileNavProps {
   navItems: NavItem[];
-  hasStageOnHome: boolean;
-  showFullNav: boolean;
-  isAdmin: boolean;
   userEmail: string | null;
   supabaseConfigured: boolean;
   signInLabel: string;
   signOutLabel: string;
   profileLabel: string;
   authUnavailableLabel: string;
-  adminLoginLabel: string;
-  adminSignOutLabel: string;
   openMenuLabel: string;
   closeMenuLabel: string;
-  adminSignOutAction: () => Promise<void>;
 }
 
 export function MobileNav({
   navItems,
-  hasStageOnHome,
-  showFullNav,
-  isAdmin,
   userEmail,
   supabaseConfigured,
   signInLabel,
   signOutLabel,
   profileLabel,
   authUnavailableLabel,
-  adminLoginLabel,
-  adminSignOutLabel,
   openMenuLabel,
   closeMenuLabel,
-  adminSignOutAction,
 }: MobileNavProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
 
-  const isStageRoute =
-    (pathname === "/" && hasStageOnHome) ||
-    ((pathname === "/admin-login" || pathname === "/lab") && isAdmin);
+  const isStageRoute = pathname === "/" || pathname === "/lab";
 
   useEffect(() => {
     if (!open) return;
@@ -67,7 +55,9 @@ export function MobileNav({
       if (event.key === "Escape") {
         setOpen(false);
         triggerRef.current?.focus();
+        return;
       }
+      trapFocusOnTab(drawerRef.current, event);
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -109,6 +99,7 @@ export function MobileNav({
 
       {open ? (
         <div
+          ref={drawerRef}
           id="mobile-navigation"
           role="dialog"
           aria-modal="true"
@@ -149,74 +140,45 @@ export function MobileNav({
             </button>
           </div>
 
-          {showFullNav ? (
-            <nav aria-label="Mobile navigation" className="my-6">
-              <ul className="flex flex-col gap-2">
-                {navItems.map((item) => {
-                  const isActive =
-                    item.href === "/"
-                      ? pathname === "/"
-                      : pathname === item.href ||
-                        pathname.startsWith(`${item.href}/`);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setOpen(false)}
-                        aria-current={isActive ? "page" : undefined}
-                        className={
-                          isActive
-                            ? "block min-h-11 rounded-[6px] bg-[var(--color-surface)] px-3 py-2.5 font-mono text-[15px] font-semibold text-[var(--color-accent)]"
-                            : "block min-h-11 rounded-[6px] px-3 py-2.5 font-mono text-[15px] font-normal text-[var(--color-text)] hover:bg-[var(--color-surface)]"
-                        }
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          ) : null}
+          <nav aria-label="Mobile navigation" className="my-6">
+            <ul className="flex flex-col gap-2">
+              {navItems.map((item) => {
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href ||
+                      pathname.startsWith(`${item.href}/`);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={isActive ? "page" : undefined}
+                      className={
+                        isActive
+                          ? "block min-h-11 rounded-[6px] bg-[var(--color-surface)] px-3 py-2.5 font-mono text-[15px] font-semibold text-[var(--color-accent)]"
+                          : "block min-h-11 rounded-[6px] px-3 py-2.5 font-mono text-[15px] font-normal text-[var(--color-text)] hover:bg-[var(--color-surface)]"
+                      }
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
-          <div
-            className={
-              showFullNav
-                ? "mt-auto flex flex-col gap-3 border-t border-[var(--color-border)] pt-4"
-                : "mt-auto flex flex-col gap-3"
-            }
-          >
-            {showFullNav ? (
-              <AuthControls
-                userEmail={userEmail}
-                isConfigured={supabaseConfigured}
-                signInLabel={signInLabel}
-                signOutLabel={signOutLabel}
-                profileLabel={profileLabel}
-                unavailableLabel={authUnavailableLabel}
-                fullWidth
-                onAction={() => setOpen(false)}
-              />
-            ) : null}
-
-            {isAdmin ? (
-              <form action={adminSignOutAction}>
-                <button
-                  type="submit"
-                  className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
-                >
-                  {adminSignOutLabel}
-                </button>
-              </form>
-            ) : (
-              <Link
-                href="/admin-login"
-                onClick={() => setOpen(false)}
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-[6px] border border-[var(--color-border)] px-4 py-2 text-center text-[14px] font-semibold text-[var(--color-text)]"
-              >
-                {adminLoginLabel}
-              </Link>
-            )}
+          <div className="mt-auto flex flex-col gap-3 border-t border-[var(--color-border)] pt-4">
+            <AuthControls
+              userEmail={userEmail}
+              isConfigured={supabaseConfigured}
+              signInLabel={signInLabel}
+              signOutLabel={signOutLabel}
+              profileLabel={profileLabel}
+              unavailableLabel={authUnavailableLabel}
+              fullWidth
+              onAction={() => setOpen(false)}
+            />
           </div>
         </div>
       ) : null}

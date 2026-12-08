@@ -48,7 +48,7 @@ export const eventsContent = {
     registerNote:
       "Sign-in and individual event registration will be enabled once schedules are finalised.",
     registerAdminClosedHint:
-      "Admin note: set registration_open = true for this event in Supabase public.events to test registration.",
+      "Admin note: set registrationOpen: true for this event in content/events.ts to enable registration.",
     registerSignInPrompt: "Sign in with Google to register for this event.",
     registerAlreadyDone: "You are registered for this event.",
     viewProfileLabel: "View my registrations",
