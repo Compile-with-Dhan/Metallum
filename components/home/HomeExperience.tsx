@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Countdown } from "@/components/Countdown";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { SunThemeToggle } from "@/components/lab/SunThemeToggle";
 import { eventsContent, type EventItem } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { sponsorsContent } from "@/content/sponsors";
@@ -34,6 +35,7 @@ const ParticleCanvas = dynamic(() => import("../scene/ParticleCanvas"), {
 
 const INTRO_STORAGE_KEY = "metallum_intro_seen";
 const FORCE_3D_STORAGE_KEY = "metallum_force_3d";
+const THEME_STORAGE_KEY = "metallum_theme";
 
 interface NavigatorWithConnection extends Navigator {
   connection?: {
@@ -102,6 +104,7 @@ export function HomeExperience({
   const [reducedMotion, setReducedMotion] = useState(false);
   const [saveData, setSaveData] = useState(false);
   const [force3d, setForce3d] = useState(false);
+  const [isLightTheme, setIsLightTheme] = useState(false);
   const [canvasError, setCanvasError] = useState(false);
   const [introActive, setIntroActive] = useState(false);
   const [debugParticles, setDebugParticles] = useState(false);
@@ -132,9 +135,18 @@ export function HomeExperience({
       const hasWebgl = isWebGLSupported();
 
       let savedForce3d = false;
+      let savedLightTheme = document.documentElement.dataset.theme === "light";
       try {
         savedForce3d =
           window.sessionStorage.getItem(FORCE_3D_STORAGE_KEY) === "1";
+        const storedTheme = window.sessionStorage.getItem(THEME_STORAGE_KEY);
+        if (storedTheme === "light") {
+          savedLightTheme = true;
+          document.documentElement.dataset.theme = "light";
+        } else if (storedTheme === "dark") {
+          savedLightTheme = false;
+          delete document.documentElement.dataset.theme;
+        }
       } catch {
         savedForce3d = false;
       }
@@ -158,6 +170,7 @@ export function HomeExperience({
       setSaveData(isSaveData);
       setReducedMotion(isReduced);
       setForce3d(savedForce3d);
+      setIsLightTheme(savedLightTheme);
       setIntroActive(shouldRunIntro);
       setDebugParticles(
         process.env.NODE_ENV === "development" &&
@@ -294,6 +307,26 @@ export function HomeExperience({
     }
   }, [force3d]);
 
+  const handleToggleTheme = useCallback(() => {
+    setIsLightTheme((prev) => {
+      const next = !prev;
+      if (next) {
+        document.documentElement.dataset.theme = "light";
+      } else {
+        delete document.documentElement.dataset.theme;
+      }
+      try {
+        window.sessionStorage.setItem(
+          THEME_STORAGE_KEY,
+          next ? "light" : "dark"
+        );
+      } catch {
+        return next;
+      }
+      return next;
+    });
+  }, []);
+
   const isMobileDimmed = activePanel !== null && viewportWidth < 1024;
   const offsetX = computeDesktopOffsetX(activePanel !== null, viewportWidth);
   const activeItem = activePanel ? getNavSceneByPanel(activePanel) : null;
@@ -397,13 +430,18 @@ export function HomeExperience({
         </div>
       ) : null}
 
-      <div className="relative z-20 flex w-full items-center justify-between gap-2 px-4 lg:hidden">
+      <div className="relative z-20 flex w-full items-center justify-between gap-2 px-4 lg:justify-end lg:px-6 lg:pt-4">
         <StageMenuButton
           buttonRef={mobileTriggerRef}
           onClick={() => setMobileMenuOpen(true)}
           expanded={mobileMenuOpen}
         />
-        <span aria-hidden="true" className="min-w-[44px]" />
+        <SunThemeToggle
+          isLight={isLightTheme}
+          onToggle={handleToggleTheme}
+          lightLabel={siteContent.labels.toggleLightMode}
+          darkLabel={siteContent.labels.toggleDarkMode}
+        />
       </div>
 
       <section

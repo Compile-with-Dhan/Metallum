@@ -6,6 +6,8 @@ import { SHAPE_INDEX, useParticleStore } from "@/lib/particle-store";
 
 const STEEL_COLOR = new THREE.Color("#98A1AD");
 const EMBER_COLOR = new THREE.Color("#FF6A1A");
+const LIGHT_STEEL_COLOR = new THREE.Color("#4E5866");
+const LIGHT_EMBER_COLOR = new THREE.Color("#B83E00");
 const MORPH_DURATION_SEC = 1.2;
 const INTRO_DURATION_SEC = 1.5;
 
@@ -585,8 +587,18 @@ const ParticleCanvas = memo(function ParticleCanvas({
         uPointerActive: { value: 0 },
         uRadius: { value: isNarrow ? 1.1 : 1.45 },
         uPushStrength: { value: isNarrow ? 0.42 : 0.58 },
-        uSteelColor: { value: STEEL_COLOR },
-        uEmberColor: { value: EMBER_COLOR },
+        uSteelColor: {
+          value: (document.documentElement.dataset.theme === "light"
+            ? LIGHT_STEEL_COLOR
+            : STEEL_COLOR
+          ).clone(),
+        },
+        uEmberColor: {
+          value: (document.documentElement.dataset.theme === "light"
+            ? LIGHT_EMBER_COLOR
+            : EMBER_COLOR
+          ).clone(),
+        },
       };
 
       material = new THREE.ShaderMaterial({
@@ -899,6 +911,23 @@ const ParticleCanvas = memo(function ParticleCanvas({
     window.addEventListener("resize", handleResize, { passive: true });
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
+    function syncThemeColors() {
+      if (!material) return;
+      const isLight = document.documentElement.dataset.theme === "light";
+      material.uniforms.uSteelColor.value.copy(
+        isLight ? LIGHT_STEEL_COLOR : STEEL_COLOR
+      );
+      material.uniforms.uEmberColor.value.copy(
+        isLight ? LIGHT_EMBER_COLOR : EMBER_COLOR
+      );
+    }
+
+    const themeObserver = new MutationObserver(syncThemeColors);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
     if (!paused) {
       rafId = window.requestAnimationFrame(renderFrame);
     }
@@ -906,6 +935,7 @@ const ParticleCanvas = memo(function ParticleCanvas({
     return () => {
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
       if (restoreTimer !== null) window.clearTimeout(restoreTimer);
+      themeObserver.disconnect();
       renderer?.domElement.removeEventListener(
         "webglcontextlost",
         handleContextLost

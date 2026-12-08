@@ -50,7 +50,16 @@ export function Footer() {
                 <span className="font-semibold text-[var(--color-text)]">
                   {siteContent.labels.emailPrefix}:{" "}
                 </span>
-                {siteContent.contactEmail}
+                {siteContent.contactEmail !== "TBA" ? (
+                  <a
+                    href={`mailto:${siteContent.contactEmail}`}
+                    className="underline-offset-4 hover:text-[var(--color-accent)] hover:underline"
+                  >
+                    {siteContent.contactEmail}
+                  </a>
+                ) : (
+                  siteContent.contactEmail
+                )}
               </p>
               <p className="hud-wrap-anywhere text-[var(--color-muted)]">
                 <span className="font-semibold text-[var(--color-text)]">

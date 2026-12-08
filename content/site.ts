@@ -378,8 +378,8 @@ export const siteContent: SiteConfig = {
     "https://www.google.com/maps/search/?api=1&query=Indian+Institute+of+Engineering+Science+and+Technology+Shibpur",
   venueMapEmbedUrl:
     "https://maps.google.com/maps?q=IIEST%20Shibpur,%20Howrah&t=&z=15&ie=UTF8&iwloc=&output=embed",
-  contactEmail: "TBA",
-  contactPhone: "TBA",
+  contactEmail: "metallumiiestshibpur@gmail.com",
+  contactPhone: "7439214044, 8102923687",
   navItems: [
     { label: "Home", href: "/" },
     { label: "About", href: "/about" },
