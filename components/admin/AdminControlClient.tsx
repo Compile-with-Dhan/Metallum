@@ -14,6 +14,7 @@ import type {
 
 interface AdminControlClientProps {
   serviceConfigured: boolean;
+  canEditAccommodation: boolean;
   eventCounts: AdminEventCount[];
   registrations: AdminRegistrationRow[];
   accommodations: AdminAccommodationRow[];
@@ -93,6 +94,7 @@ function AccommodationStatusForm({
 
 export function AdminControlClient({
   serviceConfigured,
+  canEditAccommodation,
   eventCounts,
   registrations,
   accommodations,
@@ -343,7 +345,9 @@ export function AdminControlClient({
                     {siteContent.adminControl.headers.notes}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.action}
+                    {canEditAccommodation
+                      ? siteContent.adminControl.headers.action
+                      : siteContent.adminControl.headers.status}
                   </th>
                 </tr>
               </thead>
@@ -369,10 +373,16 @@ export function AdminControlClient({
                       {row.notes ?? "-"}
                     </td>
                     <td className="px-3 py-2.5">
-                      <AccommodationStatusForm
-                        requestId={row.id}
-                        currentStatus={row.status}
-                      />
+                      {canEditAccommodation ? (
+                        <AccommodationStatusForm
+                          requestId={row.id}
+                          currentStatus={row.status}
+                        />
+                      ) : (
+                        <span className="font-mono text-[12px] uppercase text-[var(--color-text)]">
+                          {row.status}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}

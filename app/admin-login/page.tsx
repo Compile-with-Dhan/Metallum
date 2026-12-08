@@ -4,7 +4,7 @@ import { AdminLoginForm } from "@/components/AdminLoginForm";
 import { AuthControls } from "@/components/AuthControls";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { siteContent } from "@/content/site";
-import { isEmailAllowlisted, sanitizeAdminNextPath } from "@/lib/admin-auth";
+import { resolveAdminAccess, sanitizeAdminNextPath } from "@/lib/admin-auth";
 import { getAdminSession } from "@/lib/admin-session";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
@@ -71,7 +71,11 @@ export default async function AdminLoginPage({
     );
   }
 
-  if (!isEmailAllowlisted(authUser.email, authUser.emailVerified)) {
+  const access = await resolveAdminAccess(
+    authUser.email,
+    authUser.emailVerified
+  );
+  if (!access.allowed) {
     return (
       <section className="card-3d w-full min-w-0 max-w-[560px] space-y-5 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <div className="space-y-2">

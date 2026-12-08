@@ -59,12 +59,69 @@ export interface ValidatedAdminEvent {
   sortOrder: number;
 }
 
+export interface AdminAccessFieldErrors {
+  email?: string;
+  role?: string;
+  note?: string;
+}
+
+export interface ValidatedAdminAccess {
+  email: string;
+  role: "admin" | "coordinator";
+  note: string | null;
+}
+
 const PHONE_REGEX = /^[0-9]{10}$/;
 const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 const RIOT_ID_REGEX = /^[^#]{1,48}#[A-Za-z0-9]{2,10}$/;
 const EVENT_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const QUEST_CODE_REGEX = /^[A-Z0-9-]{1,16}$/;
 const CONTROL_CHAR_REGEX = /[\u0000-\u001f\u007f]/;
+const ADMIN_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function normalizeAdminEmail(rawEmail: string): string {
+  return rawEmail.trim().toLowerCase();
+}
+
+export function validateAdminAccessInput(raw: {
+  email: string;
+  role: string;
+  note?: string;
+}): { data?: ValidatedAdminAccess; fieldErrors?: AdminAccessFieldErrors } {
+  const email = normalizeAdminEmail(raw.email);
+  const role = raw.role.trim().toLowerCase();
+  const note = (raw.note ?? "").trim();
+  const fieldErrors: AdminAccessFieldErrors = {};
+
+  if (
+    email.length < 5 ||
+    email.length > 254 ||
+    CONTROL_CHAR_REGEX.test(email) ||
+    !ADMIN_EMAIL_REGEX.test(email)
+  ) {
+    fieldErrors.email = "Enter a valid Google email address (5 to 254 chars).";
+  }
+
+  if (role !== "admin" && role !== "coordinator") {
+    fieldErrors.role = "Role must be admin or coordinator.";
+  }
+
+  if (note.length > 120 || CONTROL_CHAR_REGEX.test(note)) {
+    fieldErrors.note = "Note must be 120 characters or fewer.";
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { fieldErrors };
+  }
+
+  return {
+    data: {
+      email,
+      role: role as "admin" | "coordinator",
+      note: note.length > 0 ? note : null,
+    },
+  };
+}
 
 export function isEsportsEvent(slug: string): boolean {
   return slug === "bgmi" || slug === "valorant";

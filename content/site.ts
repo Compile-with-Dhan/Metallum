@@ -334,6 +334,30 @@ export interface SiteConfig {
         rules: string;
       };
     };
+    accessManager: {
+      heading: string;
+      accessLevelPrefix: string;
+      setupBanner: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      roleLabel: string;
+      adminRoleOption: string;
+      coordinatorRoleOption: string;
+      noteLabel: string;
+      notePlaceholder: string;
+      grantButtonLabel: string;
+      grantingLabel: string;
+      ownerEnvBadge: string;
+      activeBadge: string;
+      revokedBadge: string;
+      addedByPrefix: string;
+      revokeLabel: string;
+      restoreLabel: string;
+      removeLabel: string;
+      confirmRemoveLabel: string;
+      cancelRemoveLabel: string;
+      noEntries: string;
+    };
   };
 }
 
@@ -754,6 +778,31 @@ export const siteContent: SiteConfig = {
         description: "Overview / Description",
         rules: "Rules (one per line)",
       },
+    },
+    accessManager: {
+      heading: "Admin Access Control",
+      accessLevelPrefix: "ACCESS LEVEL",
+      setupBanner:
+        "ADMIN ACCESS TABLE NOT INITIALIZED — Run supabase/add-admin-access.sql in Supabase SQL Editor",
+      emailLabel: "Google Email",
+      emailPlaceholder: "teammate@gmail.com",
+      roleLabel: "Role",
+      adminRoleOption: "Admin (Events, Registrations & Accommodation)",
+      coordinatorRoleOption: "Coordinator (View Registrations & CSV Export)",
+      noteLabel: "Note (optional)",
+      notePlaceholder: "Events Head",
+      grantButtonLabel: "GRANT ACCESS",
+      grantingLabel: "Granting...",
+      ownerEnvBadge: "OWNER (ENV)",
+      activeBadge: "ACTIVE",
+      revokedBadge: "REVOKED",
+      addedByPrefix: "Added by",
+      revokeLabel: "Revoke",
+      restoreLabel: "Re-enable",
+      removeLabel: "Remove",
+      confirmRemoveLabel: "Confirm Remove",
+      cancelRemoveLabel: "Keep",
+      noEntries: "No additional DB admins or coordinators added yet.",
     },
   },
 };

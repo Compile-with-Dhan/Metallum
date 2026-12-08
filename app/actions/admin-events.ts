@@ -48,6 +48,9 @@ export async function createAdminEventAction(
   formData: FormData
 ): Promise<AdminEventActionState> {
   const admin = await requireAdminSession();
+  if (admin.role === "coordinator") {
+    return { ok: false, error: "Coordinators have view-only access." };
+  }
 
   const validated = validateAdminEventInput({
     title: getField(formData, "title"),
@@ -130,6 +133,9 @@ export async function updateAdminEventAction(
   formData: FormData
 ): Promise<AdminEventActionState> {
   const admin = await requireAdminSession();
+  if (admin.role === "coordinator") {
+    return { ok: false, error: "Coordinators have view-only access." };
+  }
 
   const targetSlug = getField(formData, "originalSlug").trim().toLowerCase();
   if (!isValidEventSlug(targetSlug)) {
@@ -213,6 +219,9 @@ export async function toggleAdminEventActiveAction(
   nextActive: boolean
 ): Promise<AdminEventActionState> {
   const admin = await requireAdminSession();
+  if (admin.role === "coordinator") {
+    return { ok: false, error: "Coordinators have view-only access." };
+  }
 
   const normalizedSlug = slug.trim().toLowerCase();
   if (!isValidEventSlug(normalizedSlug) || typeof nextActive !== "boolean") {
@@ -261,6 +270,9 @@ export async function deleteAdminEventAction(
   slug: string
 ): Promise<AdminEventActionState> {
   const admin = await requireAdminSession();
+  if (admin.role === "coordinator") {
+    return { ok: false, error: "Coordinators have view-only access." };
+  }
 
   const normalizedSlug = slug.trim().toLowerCase();
   if (!isValidEventSlug(normalizedSlug)) {

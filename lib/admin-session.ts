@@ -2,14 +2,22 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   ADMIN_COOKIE_NAME,
-  isEmailAllowlisted,
   parseAndVerifyAdminSessionToken,
+  resolveAdminAccess,
   safeEqual,
-  type AdminSessionPayload,
 } from "@/lib/admin-auth";
+import type { AdminRole } from "@/lib/admin-types";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
-export async function getAdminSession(): Promise<AdminSessionPayload | null> {
+export interface ResolvedAdminSession {
+  email: string;
+  sub: string;
+  role: AdminRole;
+  iat: number;
+  exp: number;
+}
+
+export async function getAdminSession(): Promise<ResolvedAdminSession | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
   const cookiePayload = parseAndVerifyAdminSessionToken(token);
@@ -22,10 +30,6 @@ export async function getAdminSession(): Promise<AdminSessionPayload | null> {
     return null;
   }
 
-  if (!isEmailAllowlisted(authUser.email, authUser.emailVerified)) {
-    return null;
-  }
-
   if (
     !safeEqual(authUser.id, cookiePayload.sub) ||
     !safeEqual(authUser.email.toLowerCase(), cookiePayload.email.toLowerCase())
@@ -33,7 +37,21 @@ export async function getAdminSession(): Promise<AdminSessionPayload | null> {
     return null;
   }
 
-  return cookiePayload;
+  const access = await resolveAdminAccess(
+    authUser.email,
+    authUser.emailVerified
+  );
+  if (!access.allowed || !access.role) {
+    return null;
+  }
+
+  return {
+    email: authUser.email.toLowerCase(),
+    sub: authUser.id,
+    role: access.role,
+    iat: cookiePayload.iat,
+    exp: cookiePayload.exp,
+  };
 }
 
 export async function isAdminAuthenticated(): Promise<boolean> {
@@ -43,15 +61,15 @@ export async function isAdminAuthenticated(): Promise<boolean> {
 export async function requireAdminSession(options: {
   redirectOnUnauthenticated: false;
   nextPath?: string;
-}): Promise<AdminSessionPayload | null>;
+}): Promise<ResolvedAdminSession | null>;
 export async function requireAdminSession(options?: {
   redirectOnUnauthenticated?: true;
   nextPath?: string;
-}): Promise<AdminSessionPayload>;
+}): Promise<ResolvedAdminSession>;
 export async function requireAdminSession(options?: {
   redirectOnUnauthenticated?: boolean;
   nextPath?: string;
-}): Promise<AdminSessionPayload | null> {
+}): Promise<ResolvedAdminSession | null> {
   const session = await getAdminSession();
   if (!session) {
     if (options?.redirectOnUnauthenticated === false) {
@@ -62,6 +80,14 @@ export async function requireAdminSession(options?: {
         ? "/admin-login?next=%2Flab"
         : "/admin-login";
     redirect(target);
+  }
+  return session;
+}
+
+export async function requireOwnerSession(): Promise<ResolvedAdminSession> {
+  const session = await requireAdminSession();
+  if (session.role !== "owner") {
+    throw new Error("Forbidden: owner role required");
   }
   return session;
 }

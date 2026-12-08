@@ -1,7 +1,10 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { eventsContent } from "@/content/events";
-import { requireAdminSession } from "@/lib/admin-session";
+import { getAllowedAdminEmails } from "@/lib/admin-auth";
+import { requireAdminSession, requireOwnerSession } from "@/lib/admin-session";
 import type {
+  AdminAccessLoadResult,
+  AdminAccessRecord,
   AdminAccommodationRow,
   AdminAuditLogRow,
   AdminDashboardData,
@@ -9,7 +12,14 @@ import type {
   AdminEventCount,
   AdminRegistrationRow,
 } from "@/lib/admin-types";
+import {
+  assertServerOnly,
+  createAdminSupabaseClient,
+  getSupabaseProjectHost,
+} from "@/lib/supabase/admin-client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+
+export { createAdminSupabaseClient };
 
 interface ConnectivityResult {
   connected: boolean;
@@ -21,50 +31,6 @@ interface EventsTableHealthResult {
   ready: boolean;
   rowCount: number | null;
   diagnostic: string | null;
-}
-
-function assertServerOnly(): void {
-  if (typeof window !== "undefined") {
-    throw new Error("Server-only module accessed from client");
-  }
-}
-
-export function getSupabaseProjectHost(): string | null {
-  assertServerOnly();
-  const rawUrl =
-    getSupabaseConfig()?.url ?? process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  if (!rawUrl) {
-    return null;
-  }
-  try {
-    return new URL(rawUrl).host;
-  } catch {
-    return null;
-  }
-}
-
-export function createAdminSupabaseClient(): SupabaseClient | null {
-  assertServerOnly();
-  const url =
-    getSupabaseConfig()?.url ??
-    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "") ??
-    "";
-  const secretKey =
-    process.env.SUPABASE_SECRET_KEY?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    "";
-
-  if (!url || !secretKey) {
-    return null;
-  }
-
-  return createClient(url, secretKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-    },
-  });
 }
 
 export function getAdminEnvHealth(): AdminEnvHealthItem[] {
@@ -312,6 +278,7 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
   if (!adminClient) {
     return {
       adminEmail: session.email,
+      adminRole: session.role,
       supabaseHost,
       serviceConfigured: false,
       dbConnected: connectivity.connected,
@@ -471,6 +438,7 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
 
   return {
     adminEmail: session.email,
+    adminRole: session.role,
     supabaseHost,
     serviceConfigured: true,
     dbConnected: connectivity.connected,
@@ -525,4 +493,75 @@ export async function updateAccommodationStatusAdmin(
   );
 
   return { ok: true };
+}
+
+export async function loadAdminAccessForOwner(): Promise<AdminAccessLoadResult> {
+  assertServerOnly();
+  await requireOwnerSession();
+
+  const ownerEmails = Array.from(getAllowedAdminEmails()).sort();
+  const adminClient = createAdminSupabaseClient();
+  if (!adminClient) {
+    return {
+      tableReady: false,
+      tableCode: "SECRET_MISSING",
+      ownerEmails,
+      entries: [],
+    };
+  }
+
+  try {
+    const { data, error } = await adminClient
+      .from("admin_access")
+      .select("email, role, added_by, note, is_active, created_at, updated_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("[admin-access] failed to load admin_access table", {
+        code: error.code ?? null,
+        message: error.message,
+      });
+      return {
+        tableReady: false,
+        tableCode: error.code ?? "DB_ERROR",
+        ownerEmails,
+        entries: [],
+      };
+    }
+
+    const entries: AdminAccessRecord[] = ((data ?? []) as Array<{
+      email: string;
+      role: string;
+      added_by: string;
+      note?: string | null;
+      is_active: boolean;
+      created_at: string;
+      updated_at: string;
+    }>).map((row) => ({
+      email: String(row.email).toLowerCase(),
+      role: row.role === "coordinator" ? "coordinator" : "admin",
+      added_by: String(row.added_by),
+      note: typeof row.note === "string" && row.note.trim() ? row.note : null,
+      is_active: Boolean(row.is_active),
+      created_at: String(row.created_at),
+      updated_at: String(row.updated_at),
+    }));
+
+    return {
+      tableReady: true,
+      tableCode: null,
+      ownerEmails,
+      entries,
+    };
+  } catch (err) {
+    console.error("[admin-access] unexpected error", {
+      message: err instanceof Error ? err.message : "unknown",
+    });
+    return {
+      tableReady: false,
+      tableCode: "NETWORK",
+      ownerEmails,
+      entries: [],
+    };
+  }
 }

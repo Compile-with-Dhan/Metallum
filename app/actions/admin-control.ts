@@ -16,7 +16,10 @@ export async function updateAccommodationStatus(
   _prevState: AccommodationStatusActionState,
   formData: FormData
 ): Promise<AccommodationStatusActionState> {
-  await requireAdminSession();
+  const admin = await requireAdminSession();
+  if (admin.role === "coordinator") {
+    return { ok: false, message: "Coordinators have view-only access." };
+  }
 
   const rawId = formData.get("requestId");
   const rawStatus = formData.get("status");

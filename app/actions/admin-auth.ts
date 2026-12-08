@@ -6,7 +6,7 @@ import {
   ADMIN_COOKIE_NAME,
   ADMIN_SESSION_TTL_SECONDS,
   createAdminSessionToken,
-  isEmailAllowlisted,
+  resolveAdminAccess,
   sanitizeAdminNextPath,
   verifyAdminPasscode,
 } from "@/lib/admin-auth";
@@ -24,7 +24,11 @@ export async function adminSignIn(
   formData: FormData
 ): Promise<AdminLoginState> {
   const authUser = await getAuthenticatedUser();
-  if (!authUser || !authUser.email || !isEmailAllowlisted(authUser.email, authUser.emailVerified)) {
+  const access = authUser?.email
+    ? await resolveAdminAccess(authUser.email, authUser.emailVerified)
+    : { allowed: false, role: null };
+
+  if (!authUser || !authUser.email || !access.allowed) {
     return { message: "Access denied." };
   }
 

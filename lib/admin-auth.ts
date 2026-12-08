@@ -1,4 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import type { AdminRole } from "@/lib/admin-types";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin-client";
 
 export const ADMIN_COOKIE_NAME = "metallum_admin_session";
 export const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 8;
@@ -9,6 +11,11 @@ export interface AdminSessionPayload {
   email: string;
   iat: number;
   exp: number;
+}
+
+export interface AdminAccessResolution {
+  allowed: boolean;
+  role: AdminRole | null;
 }
 
 function sha256(value: string): Buffer {
@@ -29,11 +36,8 @@ export function getAllowedAdminEmails(): Set<string> {
   );
 }
 
-export function isEmailAllowlisted(
-  email: string | null | undefined,
-  emailVerified: boolean
-): boolean {
-  if (!emailVerified || !email) {
+export function isOwnerEmail(email: string | null | undefined): boolean {
+  if (!email) {
     return false;
   }
   const normalized = email.trim().toLowerCase();
@@ -41,6 +45,50 @@ export function isEmailAllowlisted(
     return false;
   }
   return getAllowedAdminEmails().has(normalized);
+}
+
+export async function resolveAdminAccess(
+  email: string | null | undefined,
+  emailVerified = true
+): Promise<AdminAccessResolution> {
+  if (!emailVerified || !email) {
+    return { allowed: false, role: null };
+  }
+
+  const normalized = email.trim().toLowerCase();
+  if (!normalized || !normalized.includes("@")) {
+    return { allowed: false, role: null };
+  }
+
+  if (isOwnerEmail(normalized)) {
+    return { allowed: true, role: "owner" };
+  }
+
+  const adminClient = createAdminSupabaseClient();
+  if (!adminClient) {
+    return { allowed: false, role: null };
+  }
+
+  try {
+    const { data, error } = await adminClient
+      .from("admin_access")
+      .select("role, is_active")
+      .eq("email", normalized)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (error || !data || !data.is_active) {
+      return { allowed: false, role: null };
+    }
+
+    if (data.role === "admin" || data.role === "coordinator") {
+      return { allowed: true, role: data.role };
+    }
+
+    return { allowed: false, role: null };
+  } catch {
+    return { allowed: false, role: null };
+  }
 }
 
 export function verifyAdminPasscode(passcode: string): boolean {

@@ -78,6 +78,19 @@ create table if not exists public.admin_audit_logs (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.admin_access (
+  email text primary key check (
+    email = lower(trim(email))
+    and length(email) between 5 and 254
+  ),
+  role text not null default 'admin' check (role in ('admin', 'coordinator')),
+  added_by text not null,
+  note text check (note is null or length(note) <= 120),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -102,6 +115,11 @@ for each row execute function public.set_updated_at();
 drop trigger if exists accommodation_set_updated_at on public.accommodation_requests;
 create trigger accommodation_set_updated_at
 before update on public.accommodation_requests
+for each row execute function public.set_updated_at();
+
+drop trigger if exists admin_access_set_updated_at on public.admin_access;
+create trigger admin_access_set_updated_at
+before update on public.admin_access
 for each row execute function public.set_updated_at();
 
 create or replace function public.handle_new_user()
@@ -178,6 +196,7 @@ alter table public.event_registrations enable row level security;
 alter table public.accommodation_requests enable row level security;
 alter table public.rate_limits enable row level security;
 alter table public.admin_audit_logs enable row level security;
+alter table public.admin_access enable row level security;
 
 drop policy if exists "anyone reads active events" on public.events;
 create policy "anyone reads active events" on public.events
@@ -244,12 +263,14 @@ grant all privileges on all tables in schema public to service_role;
 grant all privileges on all sequences in schema public to service_role;
 
 revoke all on public.profiles, public.events, public.event_registrations,
-  public.accommodation_requests, public.rate_limits, public.admin_audit_logs
+  public.accommodation_requests, public.rate_limits, public.admin_audit_logs,
+  public.admin_access
   from anon, authenticated;
 
 grant select on public.events to anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert on public.event_registrations to authenticated;
 grant select, insert on public.accommodation_requests to authenticated;
+grant all privileges on public.admin_access to service_role;
 
 notify pgrst, 'reload schema';

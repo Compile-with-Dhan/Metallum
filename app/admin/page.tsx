@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminSignOut } from "@/app/actions/admin-auth";
+import { AdminAccessManager } from "@/components/admin/AdminAccessManager";
 import { AdminControlClient } from "@/components/admin/AdminControlClient";
 import { AdminEventsManager } from "@/components/admin/AdminEventsManager";
 import { siteContent } from "@/content/site";
 import { requireAdminSession } from "@/lib/admin-session";
 import { getAllEventsForAdmin } from "@/lib/events";
-import { loadAdminDashboardData } from "@/lib/supabase/admin";
+import {
+  loadAdminAccessForOwner,
+  loadAdminDashboardData,
+} from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -25,11 +29,18 @@ function formatTimestamp(iso: string): string {
 }
 
 export default async function AdminPage() {
-  await requireAdminSession();
+  const session = await requireAdminSession();
   const data = await loadAdminDashboardData();
-  const eventsResult = data.serviceConfigured
-    ? await getAllEventsForAdmin()
-    : { tableReady: false, tableCode: null, events: [] };
+  const canManageEvents =
+    session.role === "owner" || session.role === "admin";
+  const [eventsResult, accessResult] = await Promise.all([
+    data.serviceConfigured && canManageEvents
+      ? getAllEventsForAdmin()
+      : Promise.resolve({ tableReady: false, tableCode: null, events: [] }),
+    session.role === "owner"
+      ? loadAdminAccessForOwner()
+      : Promise.resolve(null),
+  ]);
 
   const statCards = [
     {
@@ -66,6 +77,10 @@ export default async function AdminPage() {
             </p>
             <span className="hud-wrap-anywhere rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--color-text)]">
               {data.adminEmail}
+            </span>
+            <span className="rounded-[4px] border border-[var(--color-accent)] bg-[var(--color-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-[var(--color-accent)]">
+              {siteContent.adminControl.accessManager.accessLevelPrefix}:{" "}
+              {data.adminRole.toUpperCase()}
             </span>
           </div>
           <h1 className="font-display text-[32px] font-bold uppercase leading-[0.95] text-[var(--color-text)] sm:text-[40px]">
@@ -130,15 +145,28 @@ export default async function AdminPage() {
         ))}
       </section>
 
-      <AdminEventsManager
-        serviceConfigured={data.serviceConfigured}
-        tableReady={eventsResult.tableReady}
-        tableCode={eventsResult.tableCode}
-        events={eventsResult.events}
-      />
+      {accessResult ? (
+        <AdminAccessManager
+          serviceConfigured={data.serviceConfigured}
+          tableReady={accessResult.tableReady}
+          tableCode={accessResult.tableCode}
+          ownerEmails={accessResult.ownerEmails}
+          entries={accessResult.entries}
+        />
+      ) : null}
+
+      {canManageEvents ? (
+        <AdminEventsManager
+          serviceConfigured={data.serviceConfigured}
+          tableReady={eventsResult.tableReady}
+          tableCode={eventsResult.tableCode}
+          events={eventsResult.events}
+        />
+      ) : null}
 
       <AdminControlClient
         serviceConfigured={data.serviceConfigured}
+        canEditAccommodation={canManageEvents}
         eventCounts={data.eventCounts}
         registrations={data.registrations}
         accommodations={data.accommodations}

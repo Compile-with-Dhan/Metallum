@@ -1,3 +1,5 @@
+export type AdminRole = "owner" | "admin" | "coordinator";
+
 export interface AdminRegistrationRow {
   id: string;
   user_id: string;
@@ -30,6 +32,23 @@ export interface AdminAuditLogRow {
   action: string;
   target: string | null;
   created_at: string;
+}
+
+export interface AdminAccessRecord {
+  email: string;
+  role: "admin" | "coordinator";
+  added_by: string;
+  note: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminAccessLoadResult {
+  tableReady: boolean;
+  tableCode: string | null;
+  ownerEmails: string[];
+  entries: AdminAccessRecord[];
 }
 
 export interface AdminEventCount {
@@ -71,6 +90,7 @@ export interface AdminEnvHealthItem {
 
 export interface AdminDashboardData {
   adminEmail: string;
+  adminRole: AdminRole;
   supabaseHost: string | null;
   serviceConfigured: boolean;
   dbConnected: boolean;
