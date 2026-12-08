@@ -3,6 +3,9 @@ import Link from "next/link";
 import { EventCard } from "@/components/EventCard";
 import { eventsContent } from "@/content/events";
 import { siteContent } from "@/content/site";
+import { getPublicEvents } from "@/lib/events";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: eventsContent.heading,
@@ -14,17 +17,19 @@ export default async function EventsPage({
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  const { category } = await searchParams;
+  const [{ category }, items] = await Promise.all([
+    searchParams,
+    getPublicEvents(),
+  ]);
   const activeCategory = category?.trim() || "";
-
   const categories = eventsContent.categories;
 
   const filteredEvents = activeCategory
-    ? eventsContent.items.filter(
+    ? items.filter(
         (event) =>
           event.category.toLowerCase() === activeCategory.toLowerCase()
       )
-    : eventsContent.items;
+    : items;
 
   const categoryNotes: Record<string, string> = {
     "Main Events": siteContent.home.mainEventsNote,
@@ -42,7 +47,7 @@ export default async function EventsPage({
             {eventsContent.intro}
           </p>
 
-          {eventsContent.items.length > 0 ? (
+          {items.length > 0 ? (
             <nav
               aria-label={eventsContent.filterLabel}
               className="flex flex-wrap gap-2 pt-2"
@@ -56,12 +61,12 @@ export default async function EventsPage({
                     : "btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
                 }
               >
-                {eventsContent.allCategoriesLabel} ({eventsContent.items.length})
+                {eventsContent.allCategoriesLabel} ({items.length})
               </Link>
               {categories.map((cat) => {
                 const isSelected =
                   activeCategory.toLowerCase() === cat.toLowerCase();
-                const count = eventsContent.items.filter(
+                const count = items.filter(
                   (event) => event.category === cat
                 ).length;
                 return (
@@ -87,13 +92,13 @@ export default async function EventsPage({
       {!activeCategory ? (
         <div className="space-y-10">
           {categories.map((cat, index) => {
-            const groupItems = eventsContent.items.filter(
+            const groupItems = items.filter(
               (event) => event.category === cat
             );
             return (
               <section
                 key={cat}
-                className="space-y-5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6"
+                className="space-y-5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border)] pb-4">
                   <div className="space-y-1">
@@ -112,15 +117,22 @@ export default async function EventsPage({
                   <span className="section-index">{groupItems.length}</span>
                 </div>
 
-                <div className="grid gap-5 sm:grid-cols-2">
-                  {groupItems.map((event) => (
-                    <EventCard
-                      key={event.slug}
-                      event={event}
-                      linkLabel={eventsContent.cardLinkLabel}
-                    />
-                  ))}
-                </div>
+                {groupItems.length > 0 ? (
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    {groupItems.map((event) => (
+                      <EventCard
+                        key={event.slug}
+                        event={event}
+                        questCode={event.questCode}
+                        linkLabel={eventsContent.cardLinkLabel}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[14px] text-[var(--color-muted)]">
+                    {eventsContent.noCategoryMatches}
+                  </p>
+                )}
               </section>
             );
           })}
@@ -131,6 +143,7 @@ export default async function EventsPage({
             <EventCard
               key={event.slug}
               event={event}
+              questCode={event.questCode}
               linkLabel={eventsContent.cardLinkLabel}
             />
           ))}
@@ -138,11 +151,11 @@ export default async function EventsPage({
       ) : (
         <div className="space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
           <p className="text-[16px] text-[var(--color-muted)]">
-            {eventsContent.items.length === 0
+            {items.length === 0
               ? eventsContent.emptyMessage
               : eventsContent.noCategoryMatches}
           </p>
-          {eventsContent.items.length > 0 && activeCategory ? (
+          {items.length > 0 && activeCategory ? (
             <Link
               href="/events"
               className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"

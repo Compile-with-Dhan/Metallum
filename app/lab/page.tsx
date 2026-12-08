@@ -4,6 +4,7 @@ import { adminSignOutLab } from "@/app/actions/admin-auth";
 import { LabExperience } from "@/components/lab/LabExperience";
 import { siteContent } from "@/content/site";
 import { requireAdminSession } from "@/lib/admin-session";
+import { getPublicEvents } from "@/lib/events";
 import { parsePanelParam } from "@/lib/scenes";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,10 @@ export default async function LabPage({
   searchParams: Promise<{ panel?: string | string[] }>;
 }) {
   await requireAdminSession({ nextPath: "/lab" });
-  const { panel } = await searchParams;
+  const [{ panel }, events] = await Promise.all([
+    searchParams,
+    getPublicEvents(),
+  ]);
   const initialPanel = parsePanelParam(panel);
 
   return (
@@ -55,7 +59,7 @@ export default async function LabPage({
         </div>
       </aside>
 
-      <LabExperience initialPanel={initialPanel} />
+      <LabExperience initialPanel={initialPanel} events={events} />
     </div>
   );
 }

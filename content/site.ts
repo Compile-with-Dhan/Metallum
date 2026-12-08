@@ -290,6 +290,44 @@ export interface SiteConfig {
       auditAction: string;
       auditTarget: string;
     };
+    eventsManager: {
+      heading: string;
+      addToggleLabel: string;
+      closeFormLabel: string;
+      createSubmitLabel: string;
+      updateSubmitLabel: string;
+      savingLabel: string;
+      editLabel: string;
+      cancelEditLabel: string;
+      archiveLabel: string;
+      restoreLabel: string;
+      deleteLabel: string;
+      confirmDeleteLabel: string;
+      cancelDeleteLabel: string;
+      activeBadge: string;
+      archivedBadge: string;
+      registrationsSuffix: string;
+      deleteBlockedHint: string;
+      noEvents: string;
+      fields: {
+        title: string;
+        slug: string;
+        questCode: string;
+        category: string;
+        mainCategoryOption: string;
+        preCategoryOption: string;
+        tagline: string;
+        eventDate: string;
+        venue: string;
+        prize: string;
+        fee: string;
+        teamSize: string;
+        posterUrl: string;
+        sortOrder: string;
+        description: string;
+        rules: string;
+      };
+    };
   };
 }
 
@@ -665,6 +703,44 @@ export const siteContent: SiteConfig = {
       adminEmail: "Admin Email",
       auditAction: "Action",
       auditTarget: "Target",
+    },
+    eventsManager: {
+      heading: "Manage Events",
+      addToggleLabel: "+ Add Event",
+      closeFormLabel: "Close Form",
+      createSubmitLabel: "Create Event",
+      updateSubmitLabel: "Save Changes",
+      savingLabel: "Saving...",
+      editLabel: "Edit",
+      cancelEditLabel: "Cancel",
+      archiveLabel: "Archive",
+      restoreLabel: "Restore",
+      deleteLabel: "Delete",
+      confirmDeleteLabel: "Confirm Delete",
+      cancelDeleteLabel: "Keep",
+      activeBadge: "ACTIVE",
+      archivedBadge: "ARCHIVED",
+      registrationsSuffix: "registrations",
+      deleteBlockedHint: "Archive instead (has registrations)",
+      noEvents: "No events found in database.",
+      fields: {
+        title: "Event Title",
+        slug: "Slug (URL ID)",
+        questCode: "Quest Code",
+        category: "Category",
+        mainCategoryOption: "Main Quest",
+        preCategoryOption: "Side Quest",
+        tagline: "Tagline / Summary",
+        eventDate: "Date & Time",
+        venue: "Venue",
+        prize: "Prize",
+        fee: "Fee",
+        teamSize: "Team Size",
+        posterUrl: "Poster Path or HTTPS URL",
+        sortOrder: "Sort Order",
+        description: "Overview / Description",
+        rules: "Rules (one per line)",
+      },
     },
   },
 };

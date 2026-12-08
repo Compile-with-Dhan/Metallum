@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { eventsContent } from "@/content/events";
+import { getPublicEvents } from "@/lib/events";
 
 export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") ||
     "http://localhost:3000";
@@ -21,7 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${siteUrl}${path}`,
   }));
 
-  const eventRoutes = eventsContent.items.map((event) => ({
+  const activeEvents = await getPublicEvents();
+  const eventRoutes = activeEvents.map((event) => ({
     url: `${siteUrl}/events/${event.slug}`,
   }));
 

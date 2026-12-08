@@ -5,9 +5,12 @@ import {
   type StageUserSummary,
 } from "@/components/home/HomeExperience";
 import { siteContent } from "@/content/site";
+import { getPublicEvents } from "@/lib/events";
 import { parsePanelParam } from "@/lib/scenes";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
 
 const pageDescription = `${siteContent.edition} — ${siteContent.shortIntro}`;
 
@@ -51,7 +54,10 @@ export default async function HomePage({
 }) {
   const { authError, auth, panel } = await searchParams;
   const supabaseConfigured = getSupabaseConfig() !== null;
-  const authUser = supabaseConfigured ? await getAuthenticatedUser() : null;
+  const [authUser, events] = await Promise.all([
+    supabaseConfigured ? getAuthenticatedUser() : Promise.resolve(null),
+    getPublicEvents(),
+  ]);
   const initialPanel = parsePanelParam(panel);
 
   const userSummary: StageUserSummary = authUser
@@ -87,6 +93,7 @@ export default async function HomePage({
         initialPanel={initialPanel}
         supabaseConfigured={supabaseConfigured}
         user={userSummary}
+        events={events}
       />
     </div>
   );

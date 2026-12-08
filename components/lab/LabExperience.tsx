@@ -15,7 +15,7 @@ import { PanelShell } from "@/components/home/PanelShell";
 import { PreviewCard } from "@/components/home/PreviewCard";
 import { SocialRail } from "@/components/home/SocialRail";
 import { SpeedLinesBurst } from "@/components/home/SpeedLinesBurst";
-import { eventsContent } from "@/content/events";
+import { eventsContent, type EventItem } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { sponsorsContent } from "@/content/sponsors";
 import { teamContent } from "@/content/team";
@@ -199,8 +199,10 @@ function parsePanelFromLocation(): PanelId | null {
 
 export function LabExperience({
   initialPanel = null,
+  events = eventsContent.items,
 }: {
   initialPanel?: PanelId | null;
+  events?: EventItem[];
 }) {
   const [mounted, setMounted] = useState(false);
   const [webglSupported, setWebglSupported] = useState(false);
@@ -706,6 +708,7 @@ export function LabExperience({
           activePanel={activePanel}
           item={activeItem}
           summary={activeItem ? SUMMARIES[activeItem.id] : ""}
+          events={events}
           onClose={handleClosePanel}
         />
       </div>

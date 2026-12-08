@@ -3,6 +3,7 @@ import Link from "next/link";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { eventsContent, getEventBySlug } from "@/content/events";
 import { siteContent } from "@/content/site";
+import { getPublicEvents } from "@/lib/events";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -49,7 +50,7 @@ export default async function ProfilePage() {
     );
   }
 
-  const [{ data: profile }, regFullRes, { data: accommodation }] =
+  const [{ data: profile }, regFullRes, { data: accommodation }, liveEvents] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -66,9 +67,11 @@ export default async function ProfilePage() {
         .select("check_in, check_out, status")
         .eq("user_id", authUser.id)
         .maybeSingle(),
+      getPublicEvents(),
     ]);
 
   const registrations: ProfileRegistrationRow[] | null = regFullRes.data;
+  const liveEventsMap = new Map(liveEvents.map((ev) => [ev.slug, ev]));
 
   const displayName =
     typeof profile?.full_name === "string" && profile.full_name.trim()
@@ -109,7 +112,9 @@ export default async function ProfilePage() {
         {registrations && registrations.length > 0 ? (
           <ul className="space-y-3">
             {registrations.map((reg) => {
-              const eventInfo = getEventBySlug(reg.event_slug);
+              const eventInfo =
+                liveEventsMap.get(reg.event_slug) ??
+                getEventBySlug(reg.event_slug);
               return (
                 <li
                   key={reg.id}

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getEventBySlug } from "@/content/events";
+import { getPublicEventBySlug } from "@/lib/events";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import {
@@ -85,7 +85,7 @@ export async function registerForEvent(
     };
   }
 
-  const eventItem = getEventBySlug(validated.data.eventSlug);
+  const eventItem = await getPublicEventBySlug(validated.data.eventSlug);
   if (!eventItem || !eventItem.registrationOpen) {
     return { ok: false, error: "Registration for this event is closed." };
   }

@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getEventBySlug } from "@/content/events";
 import { requireAdminSession } from "@/lib/admin-session";
 import {
   loadAdminDashboardData,
   writeAdminAuditLog,
 } from "@/lib/supabase/admin";
+import { isValidEventSlug } from "@/lib/validation";
 
 function sanitizeCsvCell(value: string | null | undefined): string {
   const raw = value ?? "";
@@ -70,7 +70,8 @@ export async function GET(request: Request) {
     );
   }
 
-  if (rawEvent && !getEventBySlug(rawEvent)) {
+  const normalizedEvent = rawEvent.toLowerCase();
+  if (normalizedEvent && !isValidEventSlug(normalizedEvent)) {
     return NextResponse.json(
       { error: "Invalid event slug" },
       {
@@ -95,8 +96,8 @@ export async function GET(request: Request) {
     );
   }
 
-  const filteredRegistrations = rawEvent
-    ? data.registrations.filter((row) => row.event_slug === rawEvent)
+  const filteredRegistrations = normalizedEvent
+    ? data.registrations.filter((row) => row.event_slug === normalizedEvent)
     : data.registrations;
 
   const csvBody =
@@ -150,10 +151,11 @@ export async function GET(request: Request) {
           ])
         );
 
-  const auditTarget = rawEvent ? `${type}:${rawEvent}` : type;
+  const auditTarget = normalizedEvent ? `${type}:${normalizedEvent}` : type;
   await writeAdminAuditLog(session.email, "export_csv", auditTarget);
 
-  const fileSuffix = rawEvent && type === "registrations" ? `-${rawEvent}` : "";
+  const fileSuffix =
+    normalizedEvent && type === "registrations" ? `-${normalizedEvent}` : "";
 
   return new NextResponse(csvBody, {
     status: 200,

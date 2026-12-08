@@ -3,6 +3,7 @@ export type EventCategory = "Main Events" | "Pre-Events";
 export interface EventItem {
   name: string;
   slug: string;
+  questCode?: string;
   category: EventCategory;
   summary: string;
   description: string;
@@ -48,7 +49,7 @@ export const eventsContent = {
     registerNote:
       "Sign-in and individual event registration will be enabled once schedules are finalised.",
     registerAdminClosedHint:
-      "Admin note: set registrationOpen: true for this event in content/events.ts to enable registration.",
+      "Admin note: ensure this event row is active in Supabase public.events to accept registrations.",
     registerSignInPrompt: "Sign in with Google to register for this event.",
     registerAlreadyDone: "You are registered for this event.",
     viewProfileLabel: "View my registrations",

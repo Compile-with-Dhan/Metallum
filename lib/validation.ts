@@ -1,5 +1,3 @@
-import { getEventBySlug } from "@/content/events";
-
 export interface ValidationFieldErrors {
   eventSlug?: string;
   phone?: string;
@@ -27,12 +25,62 @@ export interface ValidatedAccommodation {
   notes: string | null;
 }
 
+export interface AdminEventFieldErrors {
+  title?: string;
+  slug?: string;
+  questCode?: string;
+  category?: string;
+  tagline?: string;
+  description?: string;
+  eventDate?: string;
+  venue?: string;
+  prize?: string;
+  fee?: string;
+  teamSize?: string;
+  posterUrl?: string;
+  rules?: string;
+  sortOrder?: string;
+}
+
+export interface ValidatedAdminEvent {
+  slug: string;
+  questCode: string;
+  title: string;
+  category: "main" | "pre";
+  tagline: string;
+  description: string;
+  eventDate: string;
+  venue: string;
+  prize: string;
+  fee: string;
+  teamSize: string;
+  posterUrl: string | null;
+  rules: string[];
+  sortOrder: number;
+}
+
 const PHONE_REGEX = /^[0-9]{10}$/;
 const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 const RIOT_ID_REGEX = /^[^#]{1,48}#[A-Za-z0-9]{2,10}$/;
+const EVENT_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const QUEST_CODE_REGEX = /^[A-Z0-9-]{1,16}$/;
+const CONTROL_CHAR_REGEX = /[\u0000-\u001f\u007f]/;
 
 export function isEsportsEvent(slug: string): boolean {
   return slug === "bgmi" || slug === "valorant";
+}
+
+export function isValidEventSlug(slug: string): boolean {
+  return slug.length > 0 && slug.length <= 80 && EVENT_SLUG_REGEX.test(slug);
+}
+
+export function slugifyEventTitle(title: string): string {
+  return title
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
 }
 
 export function isValidIsoDate(value: string): boolean {
@@ -61,7 +109,7 @@ export function validateRegistrationInput(raw: {
   inGameId?: string;
   teamName?: string;
 }): { data?: ValidatedRegistration; fieldErrors?: ValidationFieldErrors } {
-  const eventSlug = raw.eventSlug.trim();
+  const eventSlug = raw.eventSlug.trim().toLowerCase();
   const phone = raw.phone.trim();
   const college = raw.college.trim();
   const inGameName = (raw.inGameName ?? "").trim();
@@ -69,7 +117,7 @@ export function validateRegistrationInput(raw: {
   const optionalTeam = (raw.teamName ?? "").trim();
   const fieldErrors: ValidationFieldErrors = {};
 
-  if (!eventSlug || !getEventBySlug(eventSlug)) {
+  if (!isValidEventSlug(eventSlug)) {
     fieldErrors.eventSlug = "Invalid event.";
   }
 
@@ -178,6 +226,146 @@ export function validateAccommodationInput(raw: {
       checkIn,
       checkOut,
       notes: notes.length > 0 ? notes : null,
+    },
+  };
+}
+
+function isSafePosterUrl(value: string): boolean {
+  if (!value || value.length > 500 || CONTROL_CHAR_REGEX.test(value)) {
+    return false;
+  }
+  if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) {
+    return true;
+  }
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function validateAdminEventInput(raw: {
+  title: string;
+  slug: string;
+  questCode: string;
+  category: string;
+  tagline: string;
+  description: string;
+  eventDate: string;
+  venue: string;
+  prize: string;
+  fee: string;
+  teamSize: string;
+  posterUrl: string;
+  rules: string;
+  sortOrder: string;
+}): { data?: ValidatedAdminEvent; fieldErrors?: AdminEventFieldErrors } {
+  const title = raw.title.trim();
+  const rawSlug = raw.slug.trim().toLowerCase();
+  const slug = rawSlug || slugifyEventTitle(title);
+  const questCode = raw.questCode.trim().toUpperCase();
+  const category = raw.category.trim().toLowerCase();
+  const tagline = raw.tagline.trim() || "TBA";
+  const description = raw.description.trim() || "TBA";
+  const eventDate = raw.eventDate.trim() || "TBA";
+  const venue = raw.venue.trim() || "TBA";
+  const prize = raw.prize.trim() || "TBA";
+  const fee = raw.fee.trim() || "TBA";
+  const teamSize = raw.teamSize.trim() || "TBA";
+  const posterUrlRaw = raw.posterUrl.trim();
+  const rulesList = raw.rules
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const sortOrderStr = raw.sortOrder.trim();
+  const parsedSort = sortOrderStr === "" ? 100 : Number(sortOrderStr);
+
+  const fieldErrors: AdminEventFieldErrors = {};
+
+  if (title.length < 2 || title.length > 120) {
+    fieldErrors.title = "Title must be 2 to 120 characters.";
+  }
+
+  if (!isValidEventSlug(slug)) {
+    fieldErrors.slug =
+      "Slug must be lowercase letters, numbers, and single hyphens (max 80 chars).";
+  }
+
+  if (!QUEST_CODE_REGEX.test(questCode)) {
+    fieldErrors.questCode =
+      "Quest code must be 1 to 16 characters (A-Z, 0-9, hyphen).";
+  }
+
+  if (category !== "main" && category !== "pre") {
+    fieldErrors.category = "Select Main Quest or Side Quest.";
+  }
+
+  if (tagline.length > 240) {
+    fieldErrors.tagline = "Tagline must be 240 characters or fewer.";
+  }
+
+  if (description.length > 3000) {
+    fieldErrors.description = "Description must be 3000 characters or fewer.";
+  }
+
+  if (eventDate.length > 160) {
+    fieldErrors.eventDate = "Date must be 160 characters or fewer.";
+  }
+
+  if (venue.length > 160) {
+    fieldErrors.venue = "Venue must be 160 characters or fewer.";
+  }
+
+  if (prize.length > 160) {
+    fieldErrors.prize = "Prize must be 160 characters or fewer.";
+  }
+
+  if (fee.length > 160) {
+    fieldErrors.fee = "Fee must be 160 characters or fewer.";
+  }
+
+  if (teamSize.length > 160) {
+    fieldErrors.teamSize = "Team size must be 160 characters or fewer.";
+  }
+
+  if (posterUrlRaw && !isSafePosterUrl(posterUrlRaw)) {
+    fieldErrors.posterUrl =
+      "Poster must start with / (e.g. /images/...) or https://.";
+  }
+
+  if (rulesList.length > 30 || rulesList.some((line) => line.length > 300)) {
+    fieldErrors.rules = "Up to 30 rules, each 300 characters or fewer.";
+  }
+
+  if (
+    !Number.isInteger(parsedSort) ||
+    parsedSort < 0 ||
+    parsedSort > 9999
+  ) {
+    fieldErrors.sortOrder = "Sort order must be a whole number from 0 to 9999.";
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { fieldErrors };
+  }
+
+  return {
+    data: {
+      slug,
+      questCode,
+      title,
+      category: category as "main" | "pre",
+      tagline,
+      description,
+      eventDate,
+      venue,
+      prize,
+      fee,
+      teamSize,
+      posterUrl: posterUrlRaw || null,
+      rules: rulesList.length > 0 ? rulesList : ["TBA"],
+      sortOrder: parsedSort,
     },
   };
 }

@@ -38,6 +38,25 @@ export interface AdminEventCount {
   count: number;
 }
 
+export interface AdminManagedEventRow {
+  slug: string;
+  quest_code: string;
+  title: string;
+  category: "main" | "pre";
+  tagline: string;
+  description: string;
+  event_date: string;
+  venue: string;
+  prize: string;
+  fee: string;
+  team_size: string;
+  poster_url: string | null;
+  rules: string[];
+  is_active: boolean;
+  sort_order: number;
+  registrationCount: number;
+}
+
 export interface AdminEnvHealthItem {
   key: string;
   present: boolean;
@@ -48,6 +67,8 @@ export interface AdminDashboardData {
   adminEmail: string;
   serviceConfigured: boolean;
   dbConnected: boolean;
+  dbLatencyMs: number | null;
+  dbDiagnostic: string | null;
   metrics: {
     profilesCount: number;
     registrationsCount: number;

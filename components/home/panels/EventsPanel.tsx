@@ -2,15 +2,23 @@
 
 import { useState } from "react";
 import { EventCard } from "@/components/EventCard";
-import { eventsContent, type EventCategory } from "@/content/events";
+import {
+  eventsContent,
+  type EventCategory,
+  type EventItem,
+} from "@/content/events";
 import { SlashDivider } from "./SlashDivider";
 
-export function EventsPanel() {
+export function EventsPanel({
+  events = eventsContent.items,
+}: {
+  events?: EventItem[];
+}) {
   const [activeCategory, setActiveCategory] = useState<EventCategory>(
     eventsContent.categories[0] ?? "Main Events"
   );
 
-  const visibleEvents = eventsContent.items.filter(
+  const visibleEvents = events.filter(
     (item) => item.category === activeCategory
   );
 
@@ -65,6 +73,7 @@ export function EventsPanel() {
             <EventCard
               key={event.slug}
               event={event}
+              questCode={event.questCode}
               linkLabel={eventsContent.cardLinkLabel}
             />
           ))}
@@ -75,7 +84,7 @@ export function EventsPanel() {
           className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5"
         >
           <p className="text-[14px] text-[var(--color-muted)]">
-            {eventsContent.items.length === 0
+            {events.length === 0
               ? eventsContent.emptyMessage
               : eventsContent.noCategoryMatches}
           </p>

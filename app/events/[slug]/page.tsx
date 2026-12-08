@@ -5,11 +5,14 @@ import { notFound } from "next/navigation";
 import { CopyEventLinkButton } from "@/components/CopyEventLinkButton";
 import { EventRegistrationForm } from "@/components/EventRegistrationForm";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
-import { eventsContent, getEventBySlug } from "@/content/events";
+import { eventsContent } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { isAdminAuthenticated } from "@/lib/admin-session";
+import { getPublicEventBySlug } from "@/lib/events";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -17,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getPublicEventBySlug(slug);
   if (!event) {
     return { title: eventsContent.heading };
   }
@@ -27,17 +30,13 @@ export async function generateMetadata({
   };
 }
 
-export function generateStaticParams() {
-  return eventsContent.items.map((event) => ({ slug: event.slug }));
-}
-
 export default async function EventDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getPublicEventBySlug(slug);
 
   if (!event) {
     notFound();
@@ -104,21 +103,31 @@ export default async function EventDetailPage({
             : "relative aspect-[16/9] w-full overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]"
         }
       >
-        <Image
-          src={event.image}
-          alt={event.imageAlt}
-          fill
-          sizes={
-            event.imageFit === "contain"
-              ? "(max-width: 780px) 100vw, 420px"
-              : "(max-width: 1100px) 100vw, 1100px"
-          }
-          unoptimized={event.image.endsWith(".svg")}
-          priority
-          className={
-            event.imageFit === "contain" ? "object-contain" : "object-cover"
-          }
-        />
+        {event.image ? (
+          <Image
+            src={event.image}
+            alt={event.imageAlt}
+            fill
+            sizes={
+              event.imageFit === "contain"
+                ? "(max-width: 780px) 100vw, 420px"
+                : "(max-width: 1100px) 100vw, 1100px"
+            }
+            unoptimized={
+              event.image.endsWith(".svg") || !event.image.startsWith("/")
+            }
+            priority
+            className={
+              event.imageFit === "contain" ? "object-contain" : "object-cover"
+            }
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center px-4 text-center">
+            <p className="font-display text-[32px] font-bold uppercase text-[var(--color-text)]">
+              {event.name}
+            </p>
+          </div>
+        )}
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2">

@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { adminSignOut } from "@/app/actions/admin-auth";
 import { AdminControlClient } from "@/components/admin/AdminControlClient";
+import { AdminEventsManager } from "@/components/admin/AdminEventsManager";
 import { siteContent } from "@/content/site";
 import { requireAdminSession } from "@/lib/admin-session";
+import { getAllEventsForAdmin } from "@/lib/events";
 import { loadAdminDashboardData } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +27,9 @@ function formatTimestamp(iso: string): string {
 export default async function AdminPage() {
   await requireAdminSession();
   const data = await loadAdminDashboardData();
+  const managedEvents = data.serviceConfigured
+    ? await getAllEventsForAdmin()
+    : [];
 
   const statCards = [
     {
@@ -124,6 +129,11 @@ export default async function AdminPage() {
           </div>
         ))}
       </section>
+
+      <AdminEventsManager
+        serviceConfigured={data.serviceConfigured}
+        events={managedEvents}
+      />
 
       <AdminControlClient
         serviceConfigured={data.serviceConfigured}
@@ -232,8 +242,10 @@ export default async function AdminPage() {
               }
             >
               {data.dbConnected
-                ? siteContent.adminControl.connectedLabel
-                : siteContent.adminControl.unreachableLabel}
+                ? `${siteContent.adminControl.connectedLabel} (${data.dbLatencyMs ?? 0} ms)`
+                : `${siteContent.adminControl.unreachableLabel}${
+                    data.dbDiagnostic ? ` — ${data.dbDiagnostic}` : ""
+                  }`}
             </span>
           </div>
         </div>

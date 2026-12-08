@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Countdown } from "@/components/Countdown";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
-import { eventsContent } from "@/content/events";
+import { eventsContent, type EventItem } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { sponsorsContent } from "@/content/sponsors";
 import { teamContent } from "@/content/team";
@@ -88,10 +88,12 @@ export function HomeExperience({
   initialPanel = null,
   supabaseConfigured = false,
   user = { isSignedIn: false },
+  events = eventsContent.items,
 }: {
   initialPanel?: PanelId | null;
   supabaseConfigured?: boolean;
   user?: StageUserSummary;
+  events?: EventItem[];
 }) {
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
@@ -552,6 +554,7 @@ export function HomeExperience({
         activePanel={activePanel}
         item={activeItem}
         summary={activeItem ? SUMMARIES[activeItem.id] : ""}
+        events={events}
         onClose={handleClosePanel}
       />
     </div>

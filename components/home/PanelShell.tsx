@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { EventItem } from "@/content/events";
 import { trapFocusOnTab } from "@/lib/focus-trap";
 import type { NavSceneItem, PanelId } from "@/lib/scenes";
 import { AboutPanel } from "./panels/AboutPanel";
@@ -13,15 +14,16 @@ interface PanelShellProps {
   activePanel: PanelId | null;
   item: NavSceneItem | null;
   summary: string;
+  events?: EventItem[];
   onClose: () => void;
 }
 
-function renderPanelBody(panel: PanelId) {
+function renderPanelBody(panel: PanelId, events?: EventItem[]) {
   switch (panel) {
     case "about":
       return <AboutPanel />;
     case "events":
-      return <EventsPanel />;
+      return <EventsPanel events={events} />;
     case "sponsors":
       return <SponsorsPanel />;
     case "team":
@@ -35,6 +37,7 @@ export function PanelShell({
   activePanel,
   item,
   summary,
+  events,
   onClose,
 }: PanelShellProps) {
   const asideRef = useRef<HTMLElement | null>(null);
@@ -160,7 +163,7 @@ export function PanelShell({
                 <p className="text-[15px] text-[var(--color-muted)] sm:text-[16px]">
                   {summary}
                 </p>
-                {activePanel ? renderPanelBody(activePanel) : null}
+                {activePanel ? renderPanelBody(activePanel, events) : null}
               </div>
             </>
           ) : null}

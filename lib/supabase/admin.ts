@@ -11,6 +11,12 @@ import type {
 } from "@/lib/admin-types";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
+interface ConnectivityResult {
+  connected: boolean;
+  latencyMs: number | null;
+  diagnostic: string | null;
+}
+
 function assertServerOnly(): void {
   if (typeof window !== "undefined") {
     throw new Error("Server-only module accessed from client");
@@ -19,20 +25,24 @@ function assertServerOnly(): void {
 
 export function createAdminSupabaseClient(): SupabaseClient | null {
   assertServerOnly();
-  const config = getSupabaseConfig();
+  const url =
+    getSupabaseConfig()?.url ??
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "") ??
+    "";
   const secretKey =
     process.env.SUPABASE_SECRET_KEY?.trim() ||
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
     "";
 
-  if (!config || !secretKey) {
+  if (!url || !secretKey) {
     return null;
   }
 
-  return createClient(config.url, secretKey, {
+  return createClient(url, secretKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
+      detectSessionInUrl: false,
     },
   });
 }
@@ -83,36 +93,90 @@ export function getAdminEnvHealth(): AdminEnvHealthItem[] {
   ];
 }
 
-async function checkDbConnectivity(): Promise<boolean> {
-  const adminClient = createAdminSupabaseClient();
-  if (adminClient) {
-    try {
-      const { error } = await adminClient
-        .from("profiles")
-        .select("id")
-        .limit(1);
-      return !error;
-    } catch {
-      return false;
+function formatSupabaseDiagnostic(
+  code: string | undefined,
+  status: number | undefined
+): string {
+  if (code === "42501") {
+    return "42501 — missing table/schema GRANT (re-run supabase/schema.sql)";
+  }
+  if (code === "PGRST205" || code === "42P01") {
+    return "PGRST205 — table missing / schema not applied";
+  }
+  if (status === 401 || status === 403 || code === "PGRST301") {
+    return `${status ?? 401} — invalid secret key or Data API denied`;
+  }
+  if (code) {
+    return `${code} — check Vercel Runtime Logs`;
+  }
+  if (typeof status === "number" && status >= 400) {
+    return `HTTP ${status} — check Vercel Runtime Logs`;
+  }
+  return "DB_ERROR — check Vercel Runtime Logs";
+}
+
+async function checkAdminConnectivity(
+  adminClient: SupabaseClient | null
+): Promise<ConnectivityResult> {
+  if (!adminClient) {
+    const config = getSupabaseConfig();
+    if (!config) {
+      console.error(
+        "[admin-health] supabase connectivity failed: missing NEXT_PUBLIC_SUPABASE_URL or publishable key"
+      );
+      return {
+        connected: false,
+        latencyMs: null,
+        diagnostic: "CONFIG — missing Supabase URL or secret key",
+      };
     }
+
+    console.error(
+      "[admin-health] supabase connectivity failed: missing SUPABASE_SECRET_KEY"
+    );
+    return {
+      connected: false,
+      latencyMs: null,
+      diagnostic: "SECRET_MISSING — set SUPABASE_SECRET_KEY",
+    };
   }
 
-  const config = getSupabaseConfig();
-  if (!config) {
-    return false;
-  }
-
+  const startedAt = Date.now();
   try {
-    const anonClient = createClient(config.url, config.publishableKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
+    const { error, status } = await adminClient
+      .from("profiles")
+      .select("id", { count: "exact", head: true });
+
+    const latencyMs = Math.max(1, Date.now() - startedAt);
+
+    if (error) {
+      console.error("[admin-health] supabase connectivity failed", {
+        code: error.code ?? null,
+        status: status ?? null,
+        message: error.message,
+        hint: error.hint ?? null,
+      });
+      return {
+        connected: false,
+        latencyMs: null,
+        diagnostic: formatSupabaseDiagnostic(error.code, status),
+      };
+    }
+
+    return {
+      connected: true,
+      latencyMs,
+      diagnostic: null,
+    };
+  } catch (err) {
+    console.error("[admin-health] supabase connectivity network error", {
+      message: err instanceof Error ? err.message : "unknown",
     });
-    const { error } = await anonClient.from("profiles").select("id").limit(1);
-    return !error || error.code === "42501";
-  } catch {
-    return false;
+    return {
+      connected: false,
+      latencyMs: null,
+      diagnostic: "NETWORK — check NEXT_PUBLIC_SUPABASE_URL",
+    };
   }
 }
 
@@ -135,12 +199,21 @@ export async function writeAdminAuditLog(
   }
 
   try {
-    await adminClient.from("admin_audit_logs").insert({
+    const { error } = await adminClient.from("admin_audit_logs").insert({
       admin_email: adminEmail.trim().toLowerCase(),
       action,
       target,
     });
-  } catch {
+    if (error) {
+      console.error("[admin-audit] insert failed", {
+        code: error.code ?? null,
+        message: error.message,
+      });
+    }
+  } catch (err) {
+    console.error("[admin-audit] unexpected error", {
+      message: err instanceof Error ? err.message : "unknown",
+    });
   }
 }
 
@@ -150,13 +223,15 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
 
   const health = getAdminEnvHealth();
   const adminClient = createAdminSupabaseClient();
+  const connectivity = await checkAdminConnectivity(adminClient);
 
   if (!adminClient) {
-    const dbConnected = await checkDbConnectivity();
     return {
       adminEmail: session.email,
       serviceConfigured: false,
-      dbConnected,
+      dbConnected: connectivity.connected,
+      dbLatencyMs: connectivity.latencyMs,
+      dbDiagnostic: connectivity.diagnostic,
       metrics: {
         profilesCount: 0,
         registrationsCount: 0,
@@ -175,7 +250,7 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
     };
   }
 
-  const [profilesRes, regRes, accRes, auditRes] = await Promise.all([
+  const [profilesRes, regRes, accRes, auditRes, eventsRes] = await Promise.all([
     adminClient.from("profiles").select("id", { count: "exact", head: true }),
     adminClient
       .from("event_registrations")
@@ -194,10 +269,12 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
       .select("id, admin_email, action, target, created_at")
       .order("created_at", { ascending: false })
       .limit(20),
+    adminClient
+      .from("events")
+      .select("slug, title, sort_order, quest_code")
+      .order("sort_order", { ascending: true })
+      .order("quest_code", { ascending: true }),
   ]);
-
-  const dbConnected =
-    !profilesRes.error && !regRes.error && !accRes.error && !auditRes.error;
 
   const registrationsRaw = (regRes.data ?? []) as Array<{
     id: string;
@@ -281,11 +358,22 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
     );
   }
 
-  const eventCounts: AdminEventCount[] = eventsContent.items.map((item) => ({
-    slug: item.slug,
-    name: item.name,
-    count: countBySlug.get(item.slug) ?? 0,
-  }));
+  const dbEventRows =
+    !eventsRes.error && Array.isArray(eventsRes.data) && eventsRes.data.length > 0
+      ? (eventsRes.data as Array<{ slug: string; title: string }>)
+      : null;
+
+  const eventCounts: AdminEventCount[] = dbEventRows
+    ? dbEventRows.map((row) => ({
+        slug: String(row.slug),
+        name: String(row.title),
+        count: countBySlug.get(String(row.slug)) ?? 0,
+      }))
+    : eventsContent.items.map((item) => ({
+        slug: item.slug,
+        name: item.name,
+        count: countBySlug.get(item.slug) ?? 0,
+      }));
 
   const pendingAccommodationCount = accommodations.filter(
     (row) => row.status === "pending"
@@ -294,7 +382,9 @@ export async function loadAdminDashboardData(): Promise<AdminDashboardData> {
   return {
     adminEmail: session.email,
     serviceConfigured: true,
-    dbConnected,
+    dbConnected: connectivity.connected,
+    dbLatencyMs: connectivity.latencyMs,
+    dbDiagnostic: connectivity.diagnostic,
     metrics: {
       profilesCount: profilesRes.count ?? 0,
       registrationsCount: registrations.length,
@@ -327,6 +417,10 @@ export async function updateAccommodationStatusAdmin(
     .eq("id", requestId);
 
   if (error) {
+    console.error("[admin-control] accommodation status update failed", {
+      code: error.code ?? null,
+      message: error.message,
+    });
     return { ok: false, error: "Could not update accommodation status." };
   }
 

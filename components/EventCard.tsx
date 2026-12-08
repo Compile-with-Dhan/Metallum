@@ -15,7 +15,8 @@ function fieldOrTba(value: string | undefined): string {
 export function EventCard({ event, linkLabel, questCode }: EventCardProps) {
   const hasPoster = event.image.trim().length > 0;
   const isContain = event.imageFit === "contain";
-  const isSvg = event.image.endsWith(".svg");
+  const isExternalOrSvg =
+    event.image.endsWith(".svg") || !event.image.startsWith("/");
   const questTag =
     event.category === "Main Events" ? "MAIN QUEST" : "SIDE QUEST";
   const eventIndex = eventsContent.items.findIndex(
@@ -23,6 +24,7 @@ export function EventCard({ event, linkLabel, questCode }: EventCardProps) {
   );
   const resolvedCode =
     questCode ??
+    event.questCode ??
     `Q-${String(eventIndex >= 0 ? eventIndex + 1 : 0).padStart(2, "0")}`;
 
   return (
@@ -48,7 +50,7 @@ export function EventCard({ event, linkLabel, questCode }: EventCardProps) {
               alt={event.imageAlt || `${event.name} poster`}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              unoptimized={isSvg}
+              unoptimized={isExternalOrSvg}
               className={
                 isContain
                   ? "bg-[#0B0D10] object-contain p-2 transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
