@@ -358,6 +358,71 @@ export interface SiteConfig {
       cancelRemoveLabel: string;
       noEntries: string;
     };
+    siteSectionsManager: {
+      heading: string;
+      notInitializedBanner: string;
+      tabs: {
+        merch: string;
+        accommodation: string;
+        sponsors: string;
+        team: string;
+      };
+      savingLabel: string;
+      saveMerchLabel: string;
+      saveAccommodationLabel: string;
+      saveSponsorsLabel: string;
+      saveTeamLabel: string;
+      addItemLabel: string;
+      removeLabel: string;
+      addSpecLabel: string;
+      merchFields: {
+        intro: string;
+        noteHeading: string;
+        noteText: string;
+        title: string;
+        edition: string;
+        price: string;
+        status: string;
+        image: string;
+        summary: string;
+        specsHeading: string;
+        specLabelPlaceholder: string;
+        specValuePlaceholder: string;
+      };
+      accommodationFields: {
+        heading: string;
+        intro: string;
+        formHeading: string;
+        formText: string;
+        signInPrompt: string;
+        detailsHeading: string;
+        detailLabelPlaceholder: string;
+        detailValuePlaceholder: string;
+      };
+      sponsorsFields: {
+        intro: string;
+        emptyMessage: string;
+        contactEmail: string;
+        brochureLink: string;
+        brochureTba: string;
+        itemsHeading: string;
+        name: string;
+        tier: string;
+        websiteUrl: string;
+        logoPath: string;
+        permittedLabel: string;
+      };
+      teamFields: {
+        intro: string;
+        membersHeading: string;
+        name: string;
+        role: string;
+        group: string;
+        photoPath: string;
+        linkedinUrl: string;
+        consentLabel: string;
+      };
+    };
   };
 }
 
@@ -803,6 +868,72 @@ export const siteContent: SiteConfig = {
       confirmRemoveLabel: "Confirm Remove",
       cancelRemoveLabel: "Keep",
       noEntries: "No additional DB admins or coordinators added yet.",
+    },
+    siteSectionsManager: {
+      heading: "Manage Site Content",
+      notInitializedBanner:
+        "SITE SECTIONS TABLE NOT INITIALIZED — Run supabase/add-site-sections.sql in Supabase SQL Editor",
+      tabs: {
+        merch: "Merchandise",
+        accommodation: "Accommodation",
+        sponsors: "Sponsors",
+        team: "Team",
+      },
+      savingLabel: "Saving...",
+      saveMerchLabel: "Save Merchandise",
+      saveAccommodationLabel: "Save Accommodation",
+      saveSponsorsLabel: "Save Sponsors",
+      saveTeamLabel: "Save Team",
+      addItemLabel: "+ Add Entry",
+      removeLabel: "Remove",
+      addSpecLabel: "+ Add Row",
+      merchFields: {
+        intro: "Section Intro",
+        noteHeading: "Ordering Note Heading",
+        noteText: "Ordering Note Details",
+        title: "Item Name",
+        edition: "Edition Label",
+        price: "Price",
+        status: "Availability Status",
+        image: "Image Path or HTTPS URL",
+        summary: "Item Summary",
+        specsHeading: "Specifications",
+        specLabelPlaceholder: "Label (e.g. Material)",
+        specValuePlaceholder: "Value (e.g. 240 GSM Cotton)",
+      },
+      accommodationFields: {
+        heading: "Section Heading",
+        intro: "Section Intro",
+        formHeading: "Request Form Heading",
+        formText: "Request Form Subtitle",
+        signInPrompt: "Sign-In Prompt",
+        detailsHeading: "Information Rows",
+        detailLabelPlaceholder: "Label (e.g. Accommodation Fee)",
+        detailValuePlaceholder: "Value (e.g. INR 500 or TBA)",
+      },
+      sponsorsFields: {
+        intro: "Section Intro",
+        emptyMessage: "Empty State Message (shown when no sponsor is visible)",
+        contactEmail: "Sponsor Inquiry Email",
+        brochureLink: "Sponsorship Brochure URL (https://... or TBA)",
+        brochureTba: "Brochure TBA Label",
+        itemsHeading: "Sponsors List",
+        name: "Sponsor Name",
+        tier: "Tier (e.g. Title Sponsor)",
+        websiteUrl: "Website URL (https://... or TBA)",
+        logoPath: "Logo Path or HTTPS URL",
+        permittedLabel: "Visible on Public Site",
+      },
+      teamFields: {
+        intro: "Section Intro",
+        membersHeading: "Team Members",
+        name: "Full Name",
+        role: "Role / Designation",
+        group: "Group",
+        photoPath: "Photo Path or HTTPS URL",
+        linkedinUrl: "LinkedIn Profile URL (https://...)",
+        consentLabel: "Publish on Site",
+      },
     },
   },
 };

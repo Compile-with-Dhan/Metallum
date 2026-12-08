@@ -33,9 +33,13 @@ export async function adminSignIn(
   }
 
   const clientIp = await getClientIp();
-  const rateKey = `${authUser.email.toLowerCase()}:${clientIp}`;
-  const allowed = await checkRateLimit("admin-passcode", rateKey, 5, 900);
-  if (!allowed) {
+  const normalizedEmail = authUser.email.toLowerCase();
+  const rateKey = `${normalizedEmail}:${clientIp}`;
+  const [allowedIpEmail, allowedEmail] = await Promise.all([
+    checkRateLimit("admin-passcode", rateKey, 5, 900),
+    checkRateLimit("admin-passcode-email", normalizedEmail, 10, 900),
+  ]);
+  if (!allowedIpEmail || !allowedEmail) {
     return {
       message: "Too many attempts. Try again later.",
     };

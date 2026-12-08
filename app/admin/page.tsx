@@ -4,9 +4,11 @@ import { adminSignOut } from "@/app/actions/admin-auth";
 import { AdminAccessManager } from "@/components/admin/AdminAccessManager";
 import { AdminControlClient } from "@/components/admin/AdminControlClient";
 import { AdminEventsManager } from "@/components/admin/AdminEventsManager";
+import { AdminSiteSectionsManager } from "@/components/admin/AdminSiteSectionsManager";
 import { siteContent } from "@/content/site";
 import { requireAdminSession } from "@/lib/admin-session";
 import { getAllEventsForAdmin } from "@/lib/events";
+import { getSiteSectionsForAdmin } from "@/lib/site-content";
 import {
   loadAdminAccessForOwner,
   loadAdminDashboardData,
@@ -33,10 +35,11 @@ export default async function AdminPage() {
   const data = await loadAdminDashboardData();
   const canManageEvents =
     session.role === "owner" || session.role === "admin";
-  const [eventsResult, accessResult] = await Promise.all([
+  const [eventsResult, sectionsResult, accessResult] = await Promise.all([
     data.serviceConfigured && canManageEvents
       ? getAllEventsForAdmin()
       : Promise.resolve({ tableReady: false, tableCode: null, events: [] }),
+    canManageEvents ? getSiteSectionsForAdmin() : Promise.resolve(null),
     session.role === "owner"
       ? loadAdminAccessForOwner()
       : Promise.resolve(null),
@@ -161,6 +164,13 @@ export default async function AdminPage() {
           tableReady={eventsResult.tableReady}
           tableCode={eventsResult.tableCode}
           events={eventsResult.events}
+        />
+      ) : null}
+
+      {canManageEvents && sectionsResult ? (
+        <AdminSiteSectionsManager
+          serviceConfigured={data.serviceConfigured}
+          initialData={sectionsResult}
         />
       ) : null}
 

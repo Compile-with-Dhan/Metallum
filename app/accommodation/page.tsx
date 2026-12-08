@@ -3,8 +3,11 @@ import Link from "next/link";
 import { AccommodationForm } from "@/components/AccommodationForm";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { siteContent } from "@/content/site";
+import { getAccommodationConfig } from "@/lib/site-content";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: siteContent.accommodation.heading,
@@ -21,7 +24,10 @@ function formatStatusLabel(status: string): string {
 
 export default async function AccommodationPage() {
   const supabaseConfigured = getSupabaseConfig() !== null;
-  const supabase = supabaseConfigured ? await createClient() : null;
+  const [liveAccommodation, supabase] = await Promise.all([
+    getAccommodationConfig(),
+    supabaseConfigured ? createClient() : Promise.resolve(null),
+  ]);
   const authUser = supabase ? await getAuthenticatedUser() : null;
 
   let existingRequest: {
@@ -50,15 +56,15 @@ export default async function AccommodationPage() {
     <div className="w-full min-w-0 max-w-[780px] space-y-10 md:space-y-16">
       <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
-          {siteContent.accommodation.heading}
+          {liveAccommodation.heading}
         </h1>
         <p className="text-[16px] text-[var(--color-muted)]">
-          {siteContent.accommodation.intro}
+          {liveAccommodation.intro}
         </p>
       </header>
 
       <section className="card-3d divide-y divide-[var(--color-border)] rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]">
-        {siteContent.accommodation.details.map((row) => (
+        {liveAccommodation.details.map((row) => (
           <div
             key={row.label}
             className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:justify-between sm:gap-4"
@@ -75,17 +81,17 @@ export default async function AccommodationPage() {
 
       <section className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-          {siteContent.accommodation.formPlaceholderHeading}
+          {liveAccommodation.formPlaceholderHeading}
         </h2>
 
         {!supabaseConfigured ? (
           <p className="text-[14px] text-[var(--color-muted)]">
-            {siteContent.accommodation.formPlaceholderText}
+            {liveAccommodation.formPlaceholderText}
           </p>
         ) : !authUser ? (
           <div className="space-y-3">
             <p className="text-[14px] text-[var(--color-muted)]">
-              {siteContent.accommodation.signInPrompt}
+              {liveAccommodation.signInPrompt}
             </p>
             <GoogleSignInButton label={siteContent.labels.signIn} />
           </div>

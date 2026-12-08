@@ -24,7 +24,7 @@ import { createClient } from "@/lib/supabase/client";
 import { BootLine } from "./BootLine";
 import { HudFrame } from "./HudFrame";
 import { LeftNav, StageMenuButton } from "./LeftNav";
-import { PanelShell } from "./PanelShell";
+import { PanelShell, type LivePanelSectionsProp } from "./PanelShell";
 import { PreviewCard } from "./PreviewCard";
 import { SocialRail } from "./SocialRail";
 import { SpeedLinesBurst } from "./SpeedLinesBurst";
@@ -91,12 +91,20 @@ export function HomeExperience({
   supabaseConfigured = false,
   user = { isSignedIn: false },
   events = eventsContent.items,
+  siteSections,
 }: {
   initialPanel?: PanelId | null;
   supabaseConfigured?: boolean;
   user?: StageUserSummary;
   events?: EventItem[];
+  siteSections?: LivePanelSectionsProp;
 }) {
+  const summaries: Record<SceneId, string> = {
+    ...SUMMARIES,
+    sponsors: siteSections?.sponsors.intro ?? SUMMARIES.sponsors,
+    team: siteSections?.team.intro ?? SUMMARIES.team,
+    accommodation: siteSections?.accommodation.intro ?? SUMMARIES.accommodation,
+  };
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -584,15 +592,16 @@ export function HomeExperience({
 
       <PreviewCard
         item={hoverItem}
-        summary={hoverItem ? SUMMARIES[hoverItem.id] : ""}
+        summary={hoverItem ? summaries[hoverItem.id] : ""}
         topOffset={hoverTop}
       />
 
       <PanelShell
         activePanel={activePanel}
         item={activeItem}
-        summary={activeItem ? SUMMARIES[activeItem.id] : ""}
+        summary={activeItem ? summaries[activeItem.id] : ""}
         events={events}
+        siteSections={siteSections}
         onClose={handleClosePanel}
       />
     </div>

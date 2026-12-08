@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CampusMap } from "@/components/CampusMap";
-import { merchContent } from "@/content/merch";
 import { siteContent } from "@/content/site";
+import { getMerchConfig } from "@/lib/site-content";
 
-export function Footer() {
-  const featuredMerch = merchContent.items[0];
+export async function Footer() {
+  const merchConfig = await getMerchConfig();
+  const featuredMerch = merchConfig.items[0];
 
   return (
     <footer className="relative z-20 border-t border-[var(--color-border)] bg-[var(--color-bg)]">
@@ -76,15 +77,21 @@ export function Footer() {
                 {siteContent.labels.merchandiseHeading}
               </h2>
               <div className="flex gap-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]">
-                  <Image
-                    src={featuredMerch.image}
-                    alt={featuredMerch.imageAlt}
-                    fill
-                    sizes="80px"
-                    className="object-cover"
-                  />
-                </div>
+                {featuredMerch.image ? (
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]">
+                    <Image
+                      src={featuredMerch.image}
+                      alt={featuredMerch.imageAlt}
+                      fill
+                      sizes="80px"
+                      unoptimized={
+                        featuredMerch.image.endsWith(".svg") ||
+                        !featuredMerch.image.startsWith("/")
+                      }
+                      className="object-cover"
+                    />
+                  </div>
+                ) : null}
                 <div className="min-w-0 space-y-1.5 text-[14px]">
                   <Link
                     href="/merch"
@@ -96,8 +103,8 @@ export function Footer() {
                     {featuredMerch.summary}
                   </p>
                   <p className="hud-wrap-anywhere font-mono text-[12px] text-[var(--color-muted)]">
-                    {merchContent.priceLabel}: {featuredMerch.price} ·{" "}
-                    {merchContent.statusLabel}: {featuredMerch.status}
+                    {merchConfig.priceLabel}: {featuredMerch.price} ·{" "}
+                    {merchConfig.statusLabel}: {featuredMerch.status}
                   </p>
                 </div>
               </div>

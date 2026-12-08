@@ -1,5 +1,7 @@
 import Image from "next/image";
 import { sponsorsContent, type SponsorItem } from "@/content/sponsors";
+import type { LiveSponsorsConfig } from "@/lib/admin-types";
+import { isSafeExternalHttpsUrl } from "@/lib/validation";
 import { valueOrTba } from "./PanelDetailList";
 import { SlashDivider } from "./SlashDivider";
 
@@ -26,8 +28,17 @@ function groupByTier(items: SponsorItem[]): Array<[string, SponsorItem[]]> {
   return Array.from(groups.entries());
 }
 
-export function SponsorsPanel() {
-  const groupedSponsors = groupByTier(sponsorsContent.items);
+export function SponsorsPanel({
+  config = sponsorsContent,
+}: {
+  config?: LiveSponsorsConfig;
+}) {
+  const groupedSponsors = groupByTier(config.items);
+  const safeBrochureUrl =
+    config.brochureLink.trim().length > 0 &&
+    isSafeExternalHttpsUrl(config.brochureLink)
+      ? config.brochureLink
+      : "";
 
   return (
     <div className="space-y-6">
@@ -58,6 +69,12 @@ export function SponsorsPanel() {
                   {items.map((sponsor) => {
                     const hasLogo = sponsor.logoPath.trim().length > 0;
                     const isSvg = sponsor.logoPath.endsWith(".svg");
+                    const isRemote = !sponsor.logoPath.startsWith("/");
+                    const safeWebsite =
+                      sponsor.website.trim().length > 0 &&
+                      isSafeExternalHttpsUrl(sponsor.website)
+                        ? sponsor.website
+                        : "";
 
                     return (
                       <div
@@ -73,7 +90,7 @@ export function SponsorsPanel() {
                                 alt={`${sponsor.name} logo`}
                                 fill
                                 sizes="(max-width: 640px) 100vw, 240px"
-                                unoptimized={isSvg}
+                                unoptimized={isSvg || isRemote}
                                 className="object-contain p-3"
                               />
                             </div>
@@ -89,14 +106,14 @@ export function SponsorsPanel() {
                             <p className="text-[15px] font-semibold text-[var(--color-text)]">
                               {valueOrTba(sponsor.name)}
                             </p>
-                            {sponsor.website.trim().length > 0 ? (
+                            {safeWebsite ? (
                               <a
-                                href={sponsor.website}
+                                href={safeWebsite}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-block break-all text-[13px] text-[var(--color-accent)] underline-offset-4 hover:underline"
                               >
-                                {sponsor.website}
+                                {safeWebsite}
                               </a>
                             ) : null}
                           </div>
@@ -113,7 +130,7 @@ export function SponsorsPanel() {
       ) : (
         <div className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
           <p className="text-[14px] text-[var(--color-muted)]">
-            {sponsorsContent.emptyMessage}
+            {config.emptyMessage}
           </p>
         </div>
       )}
@@ -122,29 +139,29 @@ export function SponsorsPanel() {
 
       <section className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
         <h3 className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
-          {sponsorsContent.contactHeading}
+          {config.contactHeading}
         </h3>
         <p className="text-[14px] text-[var(--color-text)]">
           <span className="text-[var(--color-muted)]">
-            {sponsorsContent.contactEmailLabel}:{" "}
+            {config.contactEmailLabel}:{" "}
           </span>
-          {valueOrTba(sponsorsContent.contactEmail)}
+          {valueOrTba(config.contactEmail)}
         </p>
         <p className="text-[14px] text-[var(--color-text)]">
           <span className="text-[var(--color-muted)]">
-            {sponsorsContent.brochureLabel}:{" "}
+            {config.brochureLabel}:{" "}
           </span>
-          {sponsorsContent.brochureLink.trim().length > 0 ? (
+          {safeBrochureUrl ? (
             <a
-              href={sponsorsContent.brochureLink}
+              href={safeBrochureUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[var(--color-accent)] underline-offset-4 hover:underline"
             >
-              {sponsorsContent.brochureLabel}
+              {config.brochureLabel}
             </a>
           ) : (
-            valueOrTba(sponsorsContent.brochureTba)
+            valueOrTba(config.brochureTba)
           )}
         </p>
       </section>

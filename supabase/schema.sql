@@ -91,6 +91,15 @@ create table if not exists public.admin_access (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.site_sections (
+  key text primary key check (
+    key in ('merch', 'accommodation', 'sponsors', 'team')
+  ),
+  payload jsonb not null default '{}'::jsonb,
+  updated_by text,
+  updated_at timestamptz not null default now()
+);
+
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -120,6 +129,11 @@ for each row execute function public.set_updated_at();
 drop trigger if exists admin_access_set_updated_at on public.admin_access;
 create trigger admin_access_set_updated_at
 before update on public.admin_access
+for each row execute function public.set_updated_at();
+
+drop trigger if exists site_sections_set_updated_at on public.site_sections;
+create trigger site_sections_set_updated_at
+before update on public.site_sections
 for each row execute function public.set_updated_at();
 
 create or replace function public.handle_new_user()
@@ -197,6 +211,11 @@ alter table public.accommodation_requests enable row level security;
 alter table public.rate_limits enable row level security;
 alter table public.admin_audit_logs enable row level security;
 alter table public.admin_access enable row level security;
+alter table public.site_sections enable row level security;
+
+drop policy if exists "anyone reads site sections" on public.site_sections;
+create policy "anyone reads site sections" on public.site_sections
+  for select to anon, authenticated using (true);
 
 drop policy if exists "anyone reads active events" on public.events;
 create policy "anyone reads active events" on public.events
@@ -264,10 +283,11 @@ grant all privileges on all sequences in schema public to service_role;
 
 revoke all on public.profiles, public.events, public.event_registrations,
   public.accommodation_requests, public.rate_limits, public.admin_audit_logs,
-  public.admin_access
+  public.admin_access, public.site_sections
   from anon, authenticated;
 
 grant select on public.events to anon, authenticated;
+grant select on public.site_sections to anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert on public.event_registrations to authenticated;
 grant select, insert on public.accommodation_requests to authenticated;

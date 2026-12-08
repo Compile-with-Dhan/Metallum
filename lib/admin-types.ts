@@ -1,4 +1,58 @@
+import type { MerchItem } from "@/content/merch";
+import type { DetailRow } from "@/content/site";
+import type { SponsorItem } from "@/content/sponsors";
+import type { TeamMember } from "@/content/team";
+
 export type AdminRole = "owner" | "admin" | "coordinator";
+export type SiteSectionKey = "merch" | "accommodation" | "sponsors" | "team";
+
+export interface LiveMerchConfig {
+  heading: string;
+  intro: string;
+  priceLabel: string;
+  statusLabel: string;
+  noteHeading: string;
+  noteText: string;
+  items: MerchItem[];
+}
+
+export interface LiveAccommodationConfig {
+  heading: string;
+  intro: string;
+  details: DetailRow[];
+  formPlaceholderHeading: string;
+  formPlaceholderText: string;
+  signInPrompt: string;
+}
+
+export interface LiveSponsorsConfig {
+  heading: string;
+  intro: string;
+  emptyMessage: string;
+  contactHeading: string;
+  contactEmailLabel: string;
+  contactEmail: string;
+  brochureLabel: string;
+  brochureLink: string;
+  brochureTba: string;
+  items: SponsorItem[];
+}
+
+export interface LiveTeamConfig {
+  heading: string;
+  intro: string;
+  linkedinLabel: string;
+  members: TeamMember[];
+}
+
+export interface LiveSiteSectionsResult {
+  tableReady: boolean;
+  tableCode: string | null;
+  merch: LiveMerchConfig;
+  accommodation: LiveAccommodationConfig;
+  sponsors: LiveSponsorsConfig;
+  team: LiveTeamConfig;
+}
 
 export interface AdminRegistrationRow {
   id: string;

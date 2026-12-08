@@ -1,22 +1,27 @@
 import Link from "next/link";
 import { siteContent } from "@/content/site";
+import type { LiveAccommodationConfig } from "@/lib/admin-types";
 import { PanelDetailList } from "./PanelDetailList";
 import { SlashDivider } from "./SlashDivider";
 
-export function AccommodationPanel() {
+export function AccommodationPanel({
+  config = siteContent.accommodation,
+}: {
+  config?: LiveAccommodationConfig;
+}) {
   return (
     <div className="space-y-6">
-      <PanelDetailList rows={siteContent.accommodation.details} />
+      <PanelDetailList rows={config.details} />
 
       <SlashDivider />
 
       <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
         <div className="space-y-1.5">
           <h3 className="text-[15px] font-semibold text-[var(--color-text)]">
-            {siteContent.accommodation.formPlaceholderHeading}
+            {config.formPlaceholderHeading}
           </h3>
           <p className="text-[14px] text-[var(--color-muted)]">
-            {siteContent.accommodation.signInPrompt}
+            {config.signInPrompt}
           </p>
         </div>
         <Link

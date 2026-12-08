@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { sponsorsContent, type SponsorItem } from "@/content/sponsors";
+import { getSponsorsConfig } from "@/lib/site-content";
+import { isSafeExternalHttpsUrl } from "@/lib/validation";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: sponsorsContent.heading,
@@ -17,17 +22,22 @@ function groupByTier(items: SponsorItem[]): Array<[string, SponsorItem[]]> {
   return Array.from(groups.entries());
 }
 
-export default function SponsorsPage() {
-  const groupedSponsors = groupByTier(sponsorsContent.items);
+export default async function SponsorsPage() {
+  const liveSponsors = await getSponsorsConfig();
+  const groupedSponsors = groupByTier(liveSponsors.items);
+  const safeBrochureUrl =
+    liveSponsors.brochureLink && isSafeExternalHttpsUrl(liveSponsors.brochureLink)
+      ? liveSponsors.brochureLink
+      : "";
 
   return (
     <div className="space-y-10 md:space-y-16">
       <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
-          {sponsorsContent.heading}
+          {liveSponsors.heading}
         </h1>
         <p className="text-[16px] text-[var(--color-muted)]">
-          {sponsorsContent.intro}
+          {liveSponsors.intro}
         </p>
       </header>
 
@@ -39,28 +49,50 @@ export default function SponsorsPage() {
                 {tier}
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
-                {items.map((sponsor) => (
-                  <div
-                    key={sponsor.name}
-                    className="flex items-center justify-between gap-4 rounded-[6px] border border-[var(--color-border)] p-4"
-                  >
-                    <div className="space-y-1">
-                      <p className="text-[16px] font-semibold text-[var(--color-text)]">
-                        {sponsor.name}
-                      </p>
-                      {sponsor.website ? (
-                        <a
-                          href={sponsor.website}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[14px] text-[var(--color-accent)] underline-offset-4 hover:underline"
-                        >
-                          {sponsor.website}
-                        </a>
+                {items.map((sponsor) => {
+                  const safeWebsite =
+                    sponsor.website && isSafeExternalHttpsUrl(sponsor.website)
+                      ? sponsor.website
+                      : "";
+
+                  return (
+                    <div
+                      key={`${sponsor.tier}-${sponsor.name}`}
+                      className="flex items-center justify-between gap-4 rounded-[6px] border border-[var(--color-border)] p-4"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <p className="hud-wrap-anywhere text-[16px] font-semibold text-[var(--color-text)]">
+                          {sponsor.name}
+                        </p>
+                        {safeWebsite ? (
+                          <a
+                            href={safeWebsite}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hud-wrap-anywhere inline-block text-[14px] text-[var(--color-accent)] underline-offset-4 hover:underline"
+                          >
+                            {safeWebsite}
+                          </a>
+                        ) : null}
+                      </div>
+                      {sponsor.logoPath ? (
+                        <div className="relative h-12 w-24 shrink-0 overflow-hidden rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] p-1">
+                          <Image
+                            src={sponsor.logoPath}
+                            alt={sponsor.name}
+                            fill
+                            sizes="96px"
+                            unoptimized={
+                              sponsor.logoPath.endsWith(".svg") ||
+                              !sponsor.logoPath.startsWith("/")
+                            }
+                            className="object-contain"
+                          />
+                        </div>
                       ) : null}
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
           ))}
@@ -68,31 +100,31 @@ export default function SponsorsPage() {
       ) : (
         <section className="card-3d rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
           <p className="text-[16px] text-[var(--color-muted)]">
-            {sponsorsContent.emptyMessage}
+            {liveSponsors.emptyMessage}
           </p>
         </section>
       )}
 
       <section className="space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-          {sponsorsContent.contactHeading}
+          {liveSponsors.contactHeading}
         </h2>
-        <p className="text-[14px] text-[var(--color-muted)]">
-          {sponsorsContent.contactEmailLabel}: {sponsorsContent.contactEmail}
+        <p className="hud-wrap-anywhere text-[14px] text-[var(--color-muted)]">
+          {liveSponsors.contactEmailLabel}: {liveSponsors.contactEmail}
         </p>
-        <p className="text-[14px] text-[var(--color-muted)]">
-          {sponsorsContent.brochureLabel}:{" "}
-          {sponsorsContent.brochureLink ? (
+        <p className="hud-wrap-anywhere text-[14px] text-[var(--color-muted)]">
+          {liveSponsors.brochureLabel}:{" "}
+          {safeBrochureUrl ? (
             <a
-              href={sponsorsContent.brochureLink}
+              href={safeBrochureUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[var(--color-accent)] underline-offset-4 hover:underline"
             >
-              {sponsorsContent.brochureLink}
+              {safeBrochureUrl}
             </a>
           ) : (
-            sponsorsContent.brochureTba
+            liveSponsors.brochureTba
           )}
         </p>
       </section>

@@ -11,7 +11,10 @@ import dynamic from "next/dynamic";
 import { Countdown } from "@/components/Countdown";
 import { HudFrame } from "@/components/home/HudFrame";
 import { LeftNav, StageMenuButton } from "@/components/home/LeftNav";
-import { PanelShell } from "@/components/home/PanelShell";
+import {
+  PanelShell,
+  type LivePanelSectionsProp,
+} from "@/components/home/PanelShell";
 import { PreviewCard } from "@/components/home/PreviewCard";
 import { SocialRail } from "@/components/home/SocialRail";
 import { SpeedLinesBurst } from "@/components/home/SpeedLinesBurst";
@@ -200,10 +203,18 @@ function parsePanelFromLocation(): PanelId | null {
 export function LabExperience({
   initialPanel = null,
   events = eventsContent.items,
+  siteSections,
 }: {
   initialPanel?: PanelId | null;
   events?: EventItem[];
+  siteSections?: LivePanelSectionsProp;
 }) {
+  const summaries: Record<SceneId, string> = {
+    ...SUMMARIES,
+    sponsors: siteSections?.sponsors.intro ?? SUMMARIES.sponsors,
+    team: siteSections?.team.intro ?? SUMMARIES.team,
+    accommodation: siteSections?.accommodation.intro ?? SUMMARIES.accommodation,
+  };
   const [mounted, setMounted] = useState(false);
   const [webglSupported, setWebglSupported] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -700,15 +711,16 @@ export function LabExperience({
 
         <PreviewCard
           item={hoverItem}
-          summary={hoverItem ? SUMMARIES[hoverItem.id] : ""}
+          summary={hoverItem ? summaries[hoverItem.id] : ""}
           topOffset={hoverTop}
         />
 
         <PanelShell
           activePanel={activePanel}
           item={activeItem}
-          summary={activeItem ? SUMMARIES[activeItem.id] : ""}
+          summary={activeItem ? summaries[activeItem.id] : ""}
           events={events}
+          siteSections={siteSections}
           onClose={handleClosePanel}
         />
       </div>

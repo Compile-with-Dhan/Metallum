@@ -7,6 +7,7 @@ import {
 import { siteContent } from "@/content/site";
 import { getPublicEvents } from "@/lib/events";
 import { parsePanelParam } from "@/lib/scenes";
+import { getAllLiveSiteSections } from "@/lib/site-content";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -54,9 +55,10 @@ export default async function HomePage({
 }) {
   const { authError, auth, panel } = await searchParams;
   const supabaseConfigured = getSupabaseConfig() !== null;
-  const [authUser, events] = await Promise.all([
+  const [authUser, events, liveSections] = await Promise.all([
     supabaseConfigured ? getAuthenticatedUser() : Promise.resolve(null),
     getPublicEvents(),
+    getAllLiveSiteSections(),
   ]);
   const initialPanel = parsePanelParam(panel);
 
@@ -94,6 +96,11 @@ export default async function HomePage({
         supabaseConfigured={supabaseConfigured}
         user={userSummary}
         events={events}
+        siteSections={{
+          accommodation: liveSections.accommodation,
+          sponsors: liveSections.sponsors,
+          team: liveSections.team,
+        }}
       />
     </div>
   );

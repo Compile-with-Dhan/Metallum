@@ -71,6 +71,59 @@ export interface ValidatedAdminAccess {
   note: string | null;
 }
 
+export interface ValidatedMerchSection {
+  intro: string;
+  noteHeading: string;
+  noteText: string;
+  items: Array<{
+    slug: string;
+    name: string;
+    edition: string;
+    summary: string;
+    image: string;
+    imageAlt: string;
+    price: string;
+    status: string;
+    specs: Array<{ label: string; value: string }>;
+  }>;
+}
+
+export interface ValidatedAccommodationSection {
+  heading: string;
+  intro: string;
+  formPlaceholderHeading: string;
+  formPlaceholderText: string;
+  signInPrompt: string;
+  details: Array<{ label: string; value: string }>;
+}
+
+export interface ValidatedSponsorsSection {
+  intro: string;
+  emptyMessage: string;
+  contactEmail: string;
+  brochureLink: string;
+  brochureTba: string;
+  items: Array<{
+    name: string;
+    tier: string;
+    website: string;
+    logoPath: string;
+    permitted: boolean;
+  }>;
+}
+
+export interface ValidatedTeamSection {
+  intro: string;
+  members: Array<{
+    name: string;
+    role: string;
+    group: "Faculty Coordinators" | "Student Team";
+    photoPath: string;
+    linkedin: string;
+    consentToPublish: boolean;
+  }>;
+}
+
 const PHONE_REGEX = /^[0-9]{10}$/;
 const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 const RIOT_ID_REGEX = /^[^#]{1,48}#[A-Za-z0-9]{2,10}$/;
@@ -423,6 +476,310 @@ export function validateAdminEventInput(raw: {
       posterUrl: posterUrlRaw || null,
       rules: rulesList.length > 0 ? rulesList : ["TBA"],
       sortOrder: parsedSort,
+    },
+  };
+}
+
+export function isSafeExternalHttpsUrl(value: string): boolean {
+  if (!value) {
+    return true;
+  }
+  if (value.length > 500 || CONTROL_CHAR_REGEX.test(value)) {
+    return false;
+  }
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function asTrimmedString(raw: unknown, maxLen: number, fallback = ""): string {
+  if (typeof raw !== "string") {
+    return fallback;
+  }
+  return raw.trim().slice(0, maxLen);
+}
+
+export function validateMerchSectionInput(
+  raw: unknown
+): { data?: ValidatedMerchSection; error?: string } {
+  if (!raw || typeof raw !== "object") {
+    return { error: "Invalid merch payload." };
+  }
+
+  const record = raw as Record<string, unknown>;
+  const intro =
+    asTrimmedString(record.intro, 400) ||
+    "Official Metallum apparel and fest merchandise.";
+  const noteHeading =
+    asTrimmedString(record.noteHeading, 120) || "Ordering details";
+  const noteText = asTrimmedString(record.noteText, 600) || "TBA";
+
+  if (!Array.isArray(record.items) || record.items.length === 0 || record.items.length > 10) {
+    return { error: "Merchandise must contain 1 to 10 items." };
+  }
+
+  const items: ValidatedMerchSection["items"] = [];
+  for (let i = 0; i < record.items.length; i += 1) {
+    const entry = record.items[i];
+    if (!entry || typeof entry !== "object") {
+      return { error: "Invalid merchandise item." };
+    }
+    const item = entry as Record<string, unknown>;
+    const name = asTrimmedString(item.name, 120);
+    const edition = asTrimmedString(item.edition, 120) || "Metallum 8.0 Edition";
+    const summary = asTrimmedString(item.summary, 320) || "TBA";
+    const price = asTrimmedString(item.price, 80) || "TBA";
+    const status = asTrimmedString(item.status, 80) || "TBA";
+    const image = asTrimmedString(item.image, 500);
+    const imageAlt = asTrimmedString(item.imageAlt, 240) || `${name || "Metallum"} merchandise`;
+    const rawSlug = asTrimmedString(item.slug, 80).toLowerCase();
+    const slug = isValidEventSlug(rawSlug)
+      ? rawSlug
+      : slugifyEventTitle(name) || `merch-item-${i + 1}`;
+
+    if (name.length < 2) {
+      return { error: "Merchandise name must be at least 2 characters." };
+    }
+
+    if (image && !isSafePosterUrl(image)) {
+      return {
+        error: "Merchandise image path must start with / or https://.",
+      };
+    }
+
+    if (!Array.isArray(item.specs) || item.specs.length > 20) {
+      return { error: "Merchandise can have up to 20 specification rows." };
+    }
+
+    const specs: Array<{ label: string; value: string }> = [];
+    for (const rawSpec of item.specs) {
+      if (!rawSpec || typeof rawSpec !== "object") continue;
+      const specObj = rawSpec as Record<string, unknown>;
+      const label = asTrimmedString(specObj.label, 80);
+      const value = asTrimmedString(specObj.value, 240) || "TBA";
+      if (!label) continue;
+      specs.push({ label, value });
+    }
+
+    items.push({
+      slug,
+      name,
+      edition,
+      summary,
+      image,
+      imageAlt,
+      price,
+      status,
+      specs,
+    });
+  }
+
+  return {
+    data: {
+      intro,
+      noteHeading,
+      noteText,
+      items,
+    },
+  };
+}
+
+export function validateAccommodationSectionInput(
+  raw: unknown
+): { data?: ValidatedAccommodationSection; error?: string } {
+  if (!raw || typeof raw !== "object") {
+    return { error: "Invalid accommodation payload." };
+  }
+
+  const record = raw as Record<string, unknown>;
+  const heading =
+    asTrimmedString(record.heading, 120) || "Accommodation";
+  const intro = asTrimmedString(record.intro, 400) || "TBA";
+  const formPlaceholderHeading =
+    asTrimmedString(record.formPlaceholderHeading, 120) ||
+    "Accommodation request";
+  const formPlaceholderText =
+    asTrimmedString(record.formPlaceholderText, 400) || "TBA";
+  const signInPrompt =
+    asTrimmedString(record.signInPrompt, 240) ||
+    "Sign in with Google to submit an accommodation request.";
+
+  if (!Array.isArray(record.details) || record.details.length === 0 || record.details.length > 20) {
+    return { error: "Accommodation must contain 1 to 20 detail rows." };
+  }
+
+  const details: Array<{ label: string; value: string }> = [];
+  for (const row of record.details) {
+    if (!row || typeof row !== "object") continue;
+    const obj = row as Record<string, unknown>;
+    const label = asTrimmedString(obj.label, 120);
+    const value = asTrimmedString(obj.value, 300) || "TBA";
+    if (!label) {
+      return { error: "Every accommodation row requires a label." };
+    }
+    details.push({ label, value });
+  }
+
+  if (details.length === 0) {
+    return { error: "Add at least one accommodation detail row." };
+  }
+
+  return {
+    data: {
+      heading,
+      intro,
+      formPlaceholderHeading,
+      formPlaceholderText,
+      signInPrompt,
+      details,
+    },
+  };
+}
+
+export function validateSponsorsSectionInput(
+  raw: unknown
+): { data?: ValidatedSponsorsSection; error?: string } {
+  if (!raw || typeof raw !== "object") {
+    return { error: "Invalid sponsors payload." };
+  }
+
+  const record = raw as Record<string, unknown>;
+  const intro =
+    asTrimmedString(record.intro, 400) ||
+    "Organisations supporting Metallum.";
+  const emptyMessage =
+    asTrimmedString(record.emptyMessage, 240) || "Sponsors: TBA";
+  const contactEmail = asTrimmedString(record.contactEmail, 254) || "TBA";
+  const brochureLink = asTrimmedString(record.brochureLink, 500);
+  const brochureTba = asTrimmedString(record.brochureTba, 80) || "TBA";
+
+  if (
+    contactEmail !== "TBA" &&
+    (contactEmail.length < 5 || !ADMIN_EMAIL_REGEX.test(contactEmail))
+  ) {
+    return { error: "Enter a valid sponsor contact email or TBA." };
+  }
+
+  if (!isSafeExternalHttpsUrl(brochureLink)) {
+    return { error: "Brochure link must start with https://." };
+  }
+
+  if (!Array.isArray(record.items) || record.items.length > 50) {
+    return { error: "Up to 50 sponsors are allowed." };
+  }
+
+  const items: ValidatedSponsorsSection["items"] = [];
+  for (const entry of record.items) {
+    if (!entry || typeof entry !== "object") {
+      return { error: "Invalid sponsor entry." };
+    }
+    const s = entry as Record<string, unknown>;
+    const name = asTrimmedString(s.name, 120);
+    const tier = asTrimmedString(s.tier, 40) || "Silver";
+    const website = asTrimmedString(s.website, 500);
+    const logoPath = asTrimmedString(s.logoPath, 500);
+    const permitted = Boolean(s.permitted);
+
+    if (name.length < 1) {
+      return { error: "Every sponsor requires a name." };
+    }
+
+    if (website && !isSafeExternalHttpsUrl(website)) {
+      return { error: `Website for ${name} must start with https://.` };
+    }
+
+    if (logoPath && !isSafePosterUrl(logoPath)) {
+      return {
+        error: `Logo path for ${name} must start with / or https://.`,
+      };
+    }
+
+    items.push({
+      name,
+      tier,
+      website,
+      logoPath,
+      permitted,
+    });
+  }
+
+  return {
+    data: {
+      intro,
+      emptyMessage,
+      contactEmail,
+      brochureLink,
+      brochureTba,
+      items,
+    },
+  };
+}
+
+export function validateTeamSectionInput(
+  raw: unknown
+): { data?: ValidatedTeamSection; error?: string } {
+  if (!raw || typeof raw !== "object") {
+    return { error: "Invalid team payload." };
+  }
+
+  const record = raw as Record<string, unknown>;
+  const intro =
+    asTrimmedString(record.intro, 300) ||
+    "Faculty coordinators and student organisers behind Metallum.";
+
+  if (!Array.isArray(record.members) || record.members.length > 60) {
+    return { error: "Up to 60 team members are allowed." };
+  }
+
+  const members: ValidatedTeamSection["members"] = [];
+  for (const entry of record.members) {
+    if (!entry || typeof entry !== "object") {
+      return { error: "Invalid team member entry." };
+    }
+    const m = entry as Record<string, unknown>;
+    const name = asTrimmedString(m.name, 120);
+    const role = asTrimmedString(m.role, 120) || "TBA";
+    const group =
+      m.group === "Faculty Coordinators"
+        ? "Faculty Coordinators"
+        : "Student Team";
+    const photoPath = asTrimmedString(m.photoPath, 500);
+    const linkedin = asTrimmedString(m.linkedin, 500);
+    const consentToPublish = Boolean(m.consentToPublish);
+
+    if (name.length < 1) {
+      return { error: "Every team member requires a name." };
+    }
+
+    if (photoPath && !isSafePosterUrl(photoPath)) {
+      return {
+        error: `Photo path for ${name} must start with / or https://.`,
+      };
+    }
+
+    if (linkedin && !isSafeExternalHttpsUrl(linkedin)) {
+      return {
+        error: `LinkedIn URL for ${name} must start with https://.`,
+      };
+    }
+
+    members.push({
+      name,
+      role,
+      group,
+      photoPath,
+      linkedin,
+      consentToPublish,
+    });
+  }
+
+  return {
+    data: {
+      intro,
+      members,
     },
   };
 }

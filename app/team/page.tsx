@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { teamContent } from "@/content/team";
+import { getTeamConfig } from "@/lib/site-content";
+import { isSafeExternalHttpsUrl } from "@/lib/validation";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: teamContent.heading,
   description: teamContent.intro,
 };
 
-export default function TeamPage() {
-  const publishedMembers = teamContent.members.filter(
+export default async function TeamPage() {
+  const liveTeam = await getTeamConfig();
+  const publishedMembers = liveTeam.members.filter(
     (member) => member.consentToPublish
   );
 
@@ -15,10 +21,10 @@ export default function TeamPage() {
     <div className="space-y-10 md:space-y-16">
       <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
-          {teamContent.heading}
+          {liveTeam.heading}
         </h1>
         <p className="text-[16px] text-[var(--color-muted)]">
-          {teamContent.intro}
+          {liveTeam.intro}
         </p>
       </header>
 
@@ -44,29 +50,53 @@ export default function TeamPage() {
 
               {members.length > 0 ? (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {members.map((member) => (
-                    <div
-                      key={`${member.group}-${member.name}`}
-                      className="rounded-[6px] border border-[var(--color-border)] p-4"
-                    >
-                      <p className="text-[16px] font-semibold text-[var(--color-text)]">
-                        {member.name}
-                      </p>
-                      <p className="mt-1 text-[14px] text-[var(--color-muted)]">
-                        {member.role}
-                      </p>
-                      {member.linkedin ? (
-                        <a
-                          href={member.linkedin}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-2 inline-block text-[14px] text-[var(--color-accent)] underline-offset-4 hover:underline"
-                        >
-                          {teamContent.linkedinLabel}
-                        </a>
-                      ) : null}
-                    </div>
-                  ))}
+                  {members.map((member) => {
+                    const safeLinkedin =
+                      member.linkedin && isSafeExternalHttpsUrl(member.linkedin)
+                        ? member.linkedin
+                        : "";
+
+                    return (
+                      <div
+                        key={`${member.group}-${member.name}`}
+                        className="flex items-start gap-4 rounded-[6px] border border-[var(--color-border)] p-4"
+                      >
+                        {member.photoPath ? (
+                          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]">
+                            <Image
+                              src={member.photoPath}
+                              alt={member.name}
+                              fill
+                              sizes="56px"
+                              unoptimized={
+                                member.photoPath.endsWith(".svg") ||
+                                !member.photoPath.startsWith("/")
+                              }
+                              className="object-cover"
+                            />
+                          </div>
+                        ) : null}
+                        <div className="min-w-0">
+                          <p className="hud-wrap-anywhere text-[16px] font-semibold text-[var(--color-text)]">
+                            {member.name}
+                          </p>
+                          <p className="hud-wrap-anywhere mt-1 text-[14px] text-[var(--color-muted)]">
+                            {member.role}
+                          </p>
+                          {safeLinkedin ? (
+                            <a
+                              href={safeLinkedin}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-2 inline-block text-[14px] text-[var(--color-accent)] underline-offset-4 hover:underline"
+                            >
+                              {liveTeam.linkedinLabel}
+                            </a>
+                          ) : null}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="text-[14px] text-[var(--color-muted)]">

@@ -1,0 +1,312 @@
+import { cache } from "react";
+import { createClient } from "@supabase/supabase-js";
+import { merchContent } from "@/content/merch";
+import { siteContent } from "@/content/site";
+import { sponsorsContent } from "@/content/sponsors";
+import { teamContent } from "@/content/team";
+import { requireAdminSession } from "@/lib/admin-session";
+import type {
+  LiveAccommodationConfig,
+  LiveMerchConfig,
+  LiveSiteSectionsResult,
+  LiveSponsorsConfig,
+  LiveTeamConfig,
+  SiteSectionKey,
+} from "@/lib/admin-types";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin-client";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+
+const FALLBACK_CODES = new Set(["PGRST205", "42P01", "42501"]);
+let loggedMissingSiteSectionsOnce = false;
+
+function getDefaultSiteSections(): Omit<
+  LiveSiteSectionsResult,
+  "tableReady" | "tableCode"
+> {
+  return {
+    merch: {
+      heading: merchContent.heading,
+      intro: merchContent.intro,
+      priceLabel: merchContent.priceLabel,
+      statusLabel: merchContent.statusLabel,
+      noteHeading: merchContent.noteHeading,
+      noteText: merchContent.noteText,
+      items: merchContent.items,
+    },
+    accommodation: {
+      heading: siteContent.accommodation.heading,
+      intro: siteContent.accommodation.intro,
+      details: siteContent.accommodation.details,
+      formPlaceholderHeading: siteContent.accommodation.formPlaceholderHeading,
+      formPlaceholderText: siteContent.accommodation.formPlaceholderText,
+      signInPrompt: siteContent.accommodation.signInPrompt,
+    },
+    sponsors: {
+      heading: sponsorsContent.heading,
+      intro: sponsorsContent.intro,
+      emptyMessage: sponsorsContent.emptyMessage,
+      contactHeading: sponsorsContent.contactHeading,
+      contactEmailLabel: sponsorsContent.contactEmailLabel,
+      contactEmail: sponsorsContent.contactEmail,
+      brochureLabel: sponsorsContent.brochureLabel,
+      brochureLink: sponsorsContent.brochureLink,
+      brochureTba: sponsorsContent.brochureTba,
+      items: sponsorsContent.items,
+    },
+    team: {
+      heading: teamContent.heading,
+      intro: teamContent.intro,
+      linkedinLabel: teamContent.linkedinLabel,
+      members: teamContent.members,
+    },
+  };
+}
+
+function mergeMerch(raw: unknown): LiveMerchConfig {
+  const base = getDefaultSiteSections().merch;
+  if (!raw || typeof raw !== "object") {
+    return base;
+  }
+  const obj = raw as Record<string, unknown>;
+  const items = Array.isArray(obj.items) && obj.items.length > 0
+    ? (obj.items as LiveMerchConfig["items"])
+    : base.items;
+  return {
+    ...base,
+    intro:
+      typeof obj.intro === "string" && obj.intro.trim()
+        ? obj.intro
+        : base.intro,
+    noteHeading:
+      typeof obj.noteHeading === "string" && obj.noteHeading.trim()
+        ? obj.noteHeading
+        : base.noteHeading,
+    noteText:
+      typeof obj.noteText === "string" && obj.noteText.trim()
+        ? obj.noteText
+        : base.noteText,
+    items,
+  };
+}
+
+function mergeAccommodation(raw: unknown): LiveAccommodationConfig {
+  const base = getDefaultSiteSections().accommodation;
+  if (!raw || typeof raw !== "object") {
+    return base;
+  }
+  const obj = raw as Record<string, unknown>;
+  const details = Array.isArray(obj.details) && obj.details.length > 0
+    ? (obj.details as LiveAccommodationConfig["details"])
+    : base.details;
+  return {
+    ...base,
+    heading:
+      typeof obj.heading === "string" && obj.heading.trim()
+        ? obj.heading
+        : base.heading,
+    intro:
+      typeof obj.intro === "string" && obj.intro.trim()
+        ? obj.intro
+        : base.intro,
+    formPlaceholderHeading:
+      typeof obj.formPlaceholderHeading === "string" &&
+      obj.formPlaceholderHeading.trim()
+        ? obj.formPlaceholderHeading
+        : base.formPlaceholderHeading,
+    formPlaceholderText:
+      typeof obj.formPlaceholderText === "string" &&
+      obj.formPlaceholderText.trim()
+        ? obj.formPlaceholderText
+        : base.formPlaceholderText,
+    signInPrompt:
+      typeof obj.signInPrompt === "string" && obj.signInPrompt.trim()
+        ? obj.signInPrompt
+        : base.signInPrompt,
+    details,
+  };
+}
+
+function mergeSponsors(raw: unknown): LiveSponsorsConfig {
+  const base = getDefaultSiteSections().sponsors;
+  if (!raw || typeof raw !== "object") {
+    return base;
+  }
+  const obj = raw as Record<string, unknown>;
+  return {
+    ...base,
+    intro:
+      typeof obj.intro === "string" && obj.intro.trim()
+        ? obj.intro
+        : base.intro,
+    emptyMessage:
+      typeof obj.emptyMessage === "string" && obj.emptyMessage.trim()
+        ? obj.emptyMessage
+        : base.emptyMessage,
+    contactEmail:
+      typeof obj.contactEmail === "string" && obj.contactEmail.trim()
+        ? obj.contactEmail
+        : base.contactEmail,
+    brochureLink:
+      typeof obj.brochureLink === "string" ? obj.brochureLink : base.brochureLink,
+    brochureTba:
+      typeof obj.brochureTba === "string" && obj.brochureTba.trim()
+        ? obj.brochureTba
+        : base.brochureTba,
+    items: Array.isArray(obj.items)
+      ? (obj.items as LiveSponsorsConfig["items"])
+      : base.items,
+  };
+}
+
+function mergeTeam(raw: unknown): LiveTeamConfig {
+  const base = getDefaultSiteSections().team;
+  if (!raw || typeof raw !== "object") {
+    return base;
+  }
+  const obj = raw as Record<string, unknown>;
+  return {
+    ...base,
+    intro:
+      typeof obj.intro === "string" && obj.intro.trim()
+        ? obj.intro
+        : base.intro,
+    members: Array.isArray(obj.members)
+      ? (obj.members as LiveTeamConfig["members"])
+      : base.members,
+  };
+}
+
+function mergeRows(
+  rows: Array<{ key: string; payload: unknown }>
+): Omit<LiveSiteSectionsResult, "tableReady" | "tableCode"> {
+  const map = new Map<SiteSectionKey, unknown>();
+  for (const row of rows) {
+    if (
+      row.key === "merch" ||
+      row.key === "accommodation" ||
+      row.key === "sponsors" ||
+      row.key === "team"
+    ) {
+      map.set(row.key, row.payload);
+    }
+  }
+  return {
+    merch: mergeMerch(map.get("merch")),
+    accommodation: mergeAccommodation(map.get("accommodation")),
+    sponsors: mergeSponsors(map.get("sponsors")),
+    team: mergeTeam(map.get("team")),
+  };
+}
+
+function logSectionsFallbackOnce(code: string | null, message: string) {
+  if (code && FALLBACK_CODES.has(code)) {
+    if (loggedMissingSiteSectionsOnce) return;
+    loggedMissingSiteSectionsOnce = true;
+    console.warn(
+      "[site-sections] public.site_sections unavailable; using static defaults. Run supabase/add-site-sections.sql in Supabase SQL Editor",
+      { code, message }
+    );
+    return;
+  }
+  console.error("[site-sections] load failed; using static defaults", {
+    code,
+    message,
+  });
+}
+
+export const getAllLiveSiteSections = cache(
+  async (): Promise<
+    Omit<LiveSiteSectionsResult, "tableReady" | "tableCode">
+  > => {
+    const config = getSupabaseConfig();
+    if (!config) {
+      return getDefaultSiteSections();
+    }
+
+    try {
+      const supabase = createClient(config.url, config.publishableKey, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+        },
+      });
+      const { data, error } = await supabase
+        .from("site_sections")
+        .select("key, payload")
+        .in("key", ["merch", "accommodation", "sponsors", "team"]);
+
+      if (error || !data) {
+        if (error) {
+          logSectionsFallbackOnce(error.code ?? null, error.message);
+        }
+        return getDefaultSiteSections();
+      }
+
+      return mergeRows(data as Array<{ key: string; payload: unknown }>);
+    } catch (err) {
+      logSectionsFallbackOnce(
+        null,
+        err instanceof Error ? err.message : "unknown"
+      );
+      return getDefaultSiteSections();
+    }
+  }
+);
+
+export async function getMerchConfig(): Promise<LiveMerchConfig> {
+  return (await getAllLiveSiteSections()).merch;
+}
+
+export async function getAccommodationConfig(): Promise<LiveAccommodationConfig> {
+  return (await getAllLiveSiteSections()).accommodation;
+}
+
+export async function getSponsorsConfig(): Promise<LiveSponsorsConfig> {
+  return (await getAllLiveSiteSections()).sponsors;
+}
+
+export async function getTeamConfig(): Promise<LiveTeamConfig> {
+  return (await getAllLiveSiteSections()).team;
+}
+
+export async function getSiteSectionsForAdmin(): Promise<LiveSiteSectionsResult> {
+  await requireAdminSession();
+
+  const defaults = getDefaultSiteSections();
+  const adminClient = createAdminSupabaseClient();
+  if (!adminClient) {
+    return {
+      tableReady: false,
+      tableCode: "SECRET_MISSING",
+      ...defaults,
+    };
+  }
+
+  try {
+    const { data, error } = await adminClient
+      .from("site_sections")
+      .select("key, payload")
+      .in("key", ["merch", "accommodation", "sponsors", "team"]);
+
+    if (error) {
+      return {
+        tableReady: false,
+        tableCode: error.code ?? "DB_ERROR",
+        ...defaults,
+      };
+    }
+
+    return {
+      tableReady: true,
+      tableCode: null,
+      ...mergeRows((data ?? []) as Array<{ key: string; payload: unknown }>),
+    };
+  } catch {
+    return {
+      tableReady: false,
+      tableCode: "NETWORK",
+      ...defaults,
+    };
+  }
+}

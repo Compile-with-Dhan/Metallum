@@ -1,10 +1,16 @@
 import Image from "next/image";
 import { teamContent } from "@/content/team";
+import type { LiveTeamConfig } from "@/lib/admin-types";
+import { isSafeExternalHttpsUrl } from "@/lib/validation";
 import { valueOrTba } from "./PanelDetailList";
 import { SlashDivider } from "./SlashDivider";
 
-export function TeamPanel() {
-  const publishedMembers = teamContent.members.filter(
+export function TeamPanel({
+  config = teamContent,
+}: {
+  config?: LiveTeamConfig;
+}) {
+  const publishedMembers = config.members.filter(
     (member) => member.consentToPublish
   );
 
@@ -28,6 +34,13 @@ export function TeamPanel() {
                 {members.map((member) => {
                   const hasPhoto = member.photoPath.trim().length > 0;
                   const isSvg = member.photoPath.endsWith(".svg");
+                  const isRemote = !member.photoPath.startsWith("/");
+                  const safeLinkedin =
+                    member.linkedin &&
+                    member.linkedin.trim().length > 0 &&
+                    isSafeExternalHttpsUrl(member.linkedin)
+                      ? member.linkedin
+                      : "";
 
                   return (
                     <article
@@ -42,7 +55,7 @@ export function TeamPanel() {
                               alt={`${member.name}, ${member.role}`}
                               fill
                               sizes="(max-width: 640px) 100vw, 240px"
-                              unoptimized={isSvg}
+                              unoptimized={isSvg || isRemote}
                               className="object-cover grayscale contrast-125"
                             />
                             <div
@@ -66,14 +79,14 @@ export function TeamPanel() {
                         <p className="text-[13px] text-[var(--color-muted)]">
                           {valueOrTba(member.role)}
                         </p>
-                        {member.linkedin && member.linkedin.trim().length > 0 ? (
+                        {safeLinkedin ? (
                           <a
-                            href={member.linkedin}
+                            href={safeLinkedin}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-block pt-1 text-[13px] text-[var(--color-accent)] underline-offset-4 hover:underline"
                           >
-                            {teamContent.linkedinLabel}
+                            {config.linkedinLabel}
                           </a>
                         ) : null}
                       </div>

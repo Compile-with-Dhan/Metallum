@@ -2,6 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import type { EventItem } from "@/content/events";
+import type {
+  LiveAccommodationConfig,
+  LiveSponsorsConfig,
+  LiveTeamConfig,
+} from "@/lib/admin-types";
 import { trapFocusOnTab } from "@/lib/focus-trap";
 import type { NavSceneItem, PanelId } from "@/lib/scenes";
 import { AboutPanel } from "./panels/AboutPanel";
@@ -10,26 +15,37 @@ import { EventsPanel } from "./panels/EventsPanel";
 import { SponsorsPanel } from "./panels/SponsorsPanel";
 import { TeamPanel } from "./panels/TeamPanel";
 
+export interface LivePanelSectionsProp {
+  accommodation: LiveAccommodationConfig;
+  sponsors: LiveSponsorsConfig;
+  team: LiveTeamConfig;
+}
+
 interface PanelShellProps {
   activePanel: PanelId | null;
   item: NavSceneItem | null;
   summary: string;
   events?: EventItem[];
+  siteSections?: LivePanelSectionsProp;
   onClose: () => void;
 }
 
-function renderPanelBody(panel: PanelId, events?: EventItem[]) {
+function renderPanelBody(
+  panel: PanelId,
+  events?: EventItem[],
+  siteSections?: LivePanelSectionsProp
+) {
   switch (panel) {
     case "about":
       return <AboutPanel />;
     case "events":
       return <EventsPanel events={events} />;
     case "sponsors":
-      return <SponsorsPanel />;
+      return <SponsorsPanel config={siteSections?.sponsors} />;
     case "team":
-      return <TeamPanel />;
+      return <TeamPanel config={siteSections?.team} />;
     case "accommodation":
-      return <AccommodationPanel />;
+      return <AccommodationPanel config={siteSections?.accommodation} />;
   }
 }
 
@@ -38,6 +54,7 @@ export function PanelShell({
   item,
   summary,
   events,
+  siteSections,
   onClose,
 }: PanelShellProps) {
   const asideRef = useRef<HTMLElement | null>(null);
@@ -163,7 +180,9 @@ export function PanelShell({
                 <p className="text-[15px] text-[var(--color-muted)] sm:text-[16px]">
                   {summary}
                 </p>
-                {activePanel ? renderPanelBody(activePanel, events) : null}
+                {activePanel
+                  ? renderPanelBody(activePanel, events, siteSections)
+                  : null}
               </div>
             </>
           ) : null}

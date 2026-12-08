@@ -6,6 +6,7 @@ import { siteContent } from "@/content/site";
 import { requireAdminSession } from "@/lib/admin-session";
 import { getPublicEvents } from "@/lib/events";
 import { parsePanelParam } from "@/lib/scenes";
+import { getAllLiveSiteSections } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +22,10 @@ export default async function LabPage({
   searchParams: Promise<{ panel?: string | string[] }>;
 }) {
   await requireAdminSession({ nextPath: "/lab" });
-  const [{ panel }, events] = await Promise.all([
+  const [{ panel }, events, liveSections] = await Promise.all([
     searchParams,
     getPublicEvents(),
+    getAllLiveSiteSections(),
   ]);
   const initialPanel = parsePanelParam(panel);
 
@@ -59,7 +61,15 @@ export default async function LabPage({
         </div>
       </aside>
 
-      <LabExperience initialPanel={initialPanel} events={events} />
+      <LabExperience
+        initialPanel={initialPanel}
+        events={events}
+        siteSections={{
+          accommodation: liveSections.accommodation,
+          sponsors: liveSections.sponsors,
+          team: liveSections.team,
+        }}
+      />
     </div>
   );
 }
