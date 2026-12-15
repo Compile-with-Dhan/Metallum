@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { workspaceContent } from "@/content/workspace";
 import { formatFileSize } from "@/lib/workspace-format";
@@ -15,6 +15,8 @@ interface WorkProofUploaderProps {
 
 const MAX_CLIENT_BYTES = 4 * 1024 * 1024;
 const MAX_CLIENT_FILES = 3;
+const UPLOAD_TIMEOUT_MS = 45_000;
+const REMOVE_TIMEOUT_MS = 10_000;
 const ALLOWED_EXTS = new Set([
   "png",
   "jpg",
@@ -41,10 +43,18 @@ export function WorkProofUploader({
 }: WorkProofUploaderProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const uploadControllerRef = useRef<AbortController | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      uploadControllerRef.current?.abort();
+      uploadControllerRef.current = null;
+    };
+  }, []);
 
   const copy = workspaceContent.uploader;
   const limitReached = files.length >= MAX_CLIENT_FILES;
@@ -55,6 +65,14 @@ export function WorkProofUploader({
     }
 
     setErrorMessage(null);
+
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setErrorMessage("You are offline. Reconnect before uploading files.");
+      if (inputRef.current) {
+        inputRef.current.value = "";
+      }
+      return;
+    }
 
     if (file.size === 0) {
       setErrorMessage("Selected file is empty.");
@@ -75,6 +93,12 @@ export function WorkProofUploader({
     }
 
     setIsUploading(true);
+    const controller = new AbortController();
+    uploadControllerRef.current = controller;
+    const timerId = window.setTimeout(() => {
+      controller.abort();
+    }, UPLOAD_TIMEOUT_MS);
+
     try {
       const formData = new FormData();
       formData.append("sessionId", sessionId);
@@ -84,6 +108,7 @@ export function WorkProofUploader({
         method: "POST",
         credentials: "same-origin",
         body: formData,
+        signal: controller.signal,
       });
 
       const body = (await response.json()) as {
@@ -100,8 +125,18 @@ export function WorkProofUploader({
       onFilesChange([...files, body.submission]);
       router.refresh();
     } catch {
-      setErrorMessage("Network error while uploading proof file.");
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        setErrorMessage("You are offline. Reconnect before uploading files.");
+      } else {
+        setErrorMessage(
+          "Upload timed out on slow connection. Check your internet and try again."
+        );
+      }
     } finally {
+      window.clearTimeout(timerId);
+      if (uploadControllerRef.current === controller) {
+        uploadControllerRef.current = null;
+      }
       setIsUploading(false);
       if (inputRef.current) {
         inputRef.current.value = "";
@@ -115,13 +150,25 @@ export function WorkProofUploader({
     }
 
     setErrorMessage(null);
+
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setErrorMessage("You are offline. Reconnect before removing files.");
+      return;
+    }
+
     setRemovingId(submissionId);
+    const controller = new AbortController();
+    const timerId = window.setTimeout(() => {
+      controller.abort();
+    }, REMOVE_TIMEOUT_MS);
+
     try {
       const response = await fetch(
         `/api/workspace/submissions/${encodeURIComponent(submissionId)}`,
         {
           method: "DELETE",
           credentials: "same-origin",
+          signal: controller.signal,
         }
       );
 
@@ -138,8 +185,11 @@ export function WorkProofUploader({
       onFilesChange(files.filter((item) => item.id !== submissionId));
       router.refresh();
     } catch {
-      setErrorMessage("Network error while removing file.");
+      setErrorMessage(
+        "Request timed out on slow connection. Check your internet and try again."
+      );
     } finally {
+      window.clearTimeout(timerId);
       setRemovingId(null);
     }
   }
@@ -208,6 +258,9 @@ export function WorkProofUploader({
           </p>
           <p className="font-mono text-[10px] text-[var(--color-muted)]">
             {copy.allowedFormatsLabel}
+          </p>
+          <p className="font-mono text-[10px] text-[var(--color-muted)]">
+            On slow mobile data, you can also paste a Google Drive / Figma / Canva link below.
           </p>
         </div>
       ) : (

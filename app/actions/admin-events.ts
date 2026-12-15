@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireAdminSession } from "@/lib/admin-session";
 import {
   createAdminSupabaseClient,
@@ -35,6 +35,7 @@ function getField(formData: FormData, key: string): string {
 }
 
 function revalidateEventPaths(slug: string): void {
+  updateTag("events");
   revalidatePath("/");
   revalidatePath("/events");
   revalidatePath(`/events/${slug}`);

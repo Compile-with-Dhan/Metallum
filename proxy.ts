@@ -60,7 +60,11 @@ export async function proxy(request: NextRequest) {
   const config = getSupabaseConfig();
   let hasClaims = false;
 
-  if (config) {
+  const hasSupabaseAuthCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+
+  if (config && hasSupabaseAuthCookie) {
     const supabase = createServerClient(config.url, config.publishableKey, {
       cookies: {
         getAll() {

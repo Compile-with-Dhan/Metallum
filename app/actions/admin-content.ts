@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireAdminSession } from "@/lib/admin-session";
 import {
   createAdminSupabaseClient,
@@ -38,6 +38,7 @@ function parseJsonPayload(formData: FormData): unknown {
 }
 
 function revalidateContentPaths(): void {
+  updateTag("site-sections");
   revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/merch");

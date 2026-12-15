@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { merchContent } from "@/content/merch";
 import { siteContent } from "@/content/site";
@@ -18,6 +19,7 @@ import type {
 } from "@/lib/admin-types";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin-client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { createTimeoutFetch } from "@/lib/supabase/fetch-with-timeout";
 
 const FALLBACK_CODES = new Set(["PGRST205", "42P01", "42501"]);
 let loggedMissingSiteSectionsOnce = false;
@@ -217,41 +219,70 @@ function logSectionsFallbackOnce(code: string | null, message: string) {
   });
 }
 
-export const getAllLiveSiteSections = cache(
+class SiteSectionsQueryError extends Error {
+  code: string | null;
+
+  constructor(code: string | null, message: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
+const fetchLiveSiteSectionsCached = unstable_cache(
   async (): Promise<
     Omit<LiveSiteSectionsResult, "tableReady" | "tableCode">
   > => {
     const config = getSupabaseConfig();
     if (!config) {
+      throw new SiteSectionsQueryError(null, "Supabase config missing");
+    }
+
+    const supabase = createClient(config.url, config.publishableKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+      global: {
+        fetch: createTimeoutFetch(3500),
+      },
+    });
+
+    const { data, error } = await supabase
+      .from("site_sections")
+      .select("key, payload")
+      .in("key", ["merch", "accommodation", "sponsors", "team"]);
+
+    if (error || !data) {
+      throw new SiteSectionsQueryError(
+        error?.code ?? null,
+        error?.message ?? "No site sections returned"
+      );
+    }
+
+    return mergeRows(data as Array<{ key: string; payload: unknown }>);
+  },
+  ["public-site-sections-v1"],
+  {
+    tags: ["site-sections"],
+    revalidate: 60,
+  }
+);
+
+export const getAllLiveSiteSections = cache(
+  async (): Promise<
+    Omit<LiveSiteSectionsResult, "tableReady" | "tableCode">
+  > => {
+    if (!getSupabaseConfig()) {
       return getDefaultSiteSections();
     }
 
     try {
-      const supabase = createClient(config.url, config.publishableKey, {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-      });
-      const { data, error } = await supabase
-        .from("site_sections")
-        .select("key, payload")
-        .in("key", ["merch", "accommodation", "sponsors", "team"]);
-
-      if (error || !data) {
-        if (error) {
-          logSectionsFallbackOnce(error.code ?? null, error.message);
-        }
-        return getDefaultSiteSections();
-      }
-
-      return mergeRows(data as Array<{ key: string; payload: unknown }>);
+      return await fetchLiveSiteSectionsCached();
     } catch (err) {
-      logSectionsFallbackOnce(
-        null,
-        err instanceof Error ? err.message : "unknown"
-      );
+      const code = err instanceof SiteSectionsQueryError ? err.code : null;
+      const message = err instanceof Error ? err.message : "unknown";
+      logSectionsFallbackOnce(code, message);
       return getDefaultSiteSections();
     }
   }

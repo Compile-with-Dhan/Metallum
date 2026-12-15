@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import {
   eventsContent,
@@ -15,6 +16,7 @@ import type {
 } from "@/lib/admin-types";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { createTimeoutFetch } from "@/lib/supabase/fetch-with-timeout";
 
 interface DbEventRow {
   slug: string;
@@ -48,6 +50,9 @@ function createPublicEventsClient() {
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,
+    },
+    global: {
+      fetch: createTimeoutFetch(3500),
     },
   });
 }
@@ -133,13 +138,22 @@ function mapStaticEventsToAdminFallback(
   }));
 }
 
-export const getPublicEvents = cache(async (): Promise<EventItem[]> => {
-  const supabase = createPublicEventsClient();
-  if (!supabase) {
-    return eventsContent.items;
-  }
+class EventsQueryError extends Error {
+  code: string | null;
 
-  try {
+  constructor(code: string | null, message: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
+const fetchLivePublicEventsCached = unstable_cache(
+  async (): Promise<EventItem[]> => {
+    const supabase = createPublicEventsClient();
+    if (!supabase) {
+      throw new EventsQueryError(null, "Supabase config missing");
+    }
+
     const { data, error } = await supabase
       .from("events")
       .select(
@@ -150,20 +164,38 @@ export const getPublicEvents = cache(async (): Promise<EventItem[]> => {
       .order("quest_code", { ascending: true });
 
     if (error) {
-      logEventsFallbackOnce(error.code, error.message);
-      return eventsContent.items;
+      throw new EventsQueryError(error.code ?? null, error.message);
     }
 
     if (!data || data.length === 0) {
-      return eventsContent.items;
+      return [];
     }
 
     return (data as DbEventRow[]).map(mapDbEventToEventItem);
+  },
+  ["public-events-v1"],
+  {
+    tags: ["events"],
+    revalidate: 60,
+  }
+);
+
+export const getPublicEvents = cache(async (): Promise<EventItem[]> => {
+  if (!getSupabaseConfig()) {
+    return eventsContent.items;
+  }
+
+  try {
+    const items = await fetchLivePublicEventsCached();
+    if (items.length === 0) {
+      logEventsFallbackOnce(null, "No active events found in public.events");
+      return eventsContent.items;
+    }
+    return items;
   } catch (err) {
-    logEventsFallbackOnce(
-      null,
-      err instanceof Error ? err.message : "unknown"
-    );
+    const code = err instanceof EventsQueryError ? err.code : null;
+    const message = err instanceof Error ? err.message : "unknown";
+    logEventsFallbackOnce(code, message);
     return eventsContent.items;
   }
 });
@@ -175,38 +207,8 @@ export const getPublicEventBySlug = cache(
       return null;
     }
 
-    const supabase = createPublicEventsClient();
-    if (!supabase) {
-      return getStaticEventBySlug(normalizedSlug) ?? null;
-    }
-
-    try {
-      const { data, error } = await supabase
-        .from("events")
-        .select(
-          "slug, quest_code, title, category, tagline, description, event_date, venue, prize, fee, team_size, poster_url, rules, is_active, sort_order"
-        )
-        .eq("slug", normalizedSlug)
-        .eq("is_active", true)
-        .maybeSingle();
-
-      if (error) {
-        logEventsFallbackOnce(error.code, error.message);
-        return getStaticEventBySlug(normalizedSlug) ?? null;
-      }
-
-      if (!data) {
-        return null;
-      }
-
-      return mapDbEventToEventItem(data as DbEventRow);
-    } catch (err) {
-      logEventsFallbackOnce(
-        null,
-        err instanceof Error ? err.message : "unknown"
-      );
-      return getStaticEventBySlug(normalizedSlug) ?? null;
-    }
+    const events = await getPublicEvents();
+    return events.find((event) => event.slug === normalizedSlug) ?? null;
   }
 );
 

@@ -42,10 +42,25 @@ const ParticleCanvas = dynamic(() => import("../scene/ParticleCanvas"), {
 
 const FORCE_3D_STORAGE_KEY = "metallum_force_3d";
 
+interface NavigatorConnectionInfo {
+  saveData?: boolean;
+  effectiveType?: string;
+  addEventListener?: (type: "change", listener: () => void) => void;
+  removeEventListener?: (type: "change", listener: () => void) => void;
+}
+
 interface NavigatorWithConnection extends Navigator {
-  connection?: {
-    saveData?: boolean;
-  };
+  connection?: NavigatorConnectionInfo;
+}
+
+function getConstrainedNetwork(nav: NavigatorWithConnection): boolean {
+  const conn = nav.connection;
+  if (!conn) return false;
+  return Boolean(
+    conn.saveData ||
+      conn.effectiveType === "slow-2g" ||
+      conn.effectiveType === "2g"
+  );
 }
 
 const SUMMARIES: Record<SceneId, string> = {
@@ -219,10 +234,10 @@ export function LabExperience({
   const [mounted, setMounted] = useState(false);
   const [webglSupported, setWebglSupported] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [saveData, setSaveData] = useState(false);
+  const [constrainedNetwork, setConstrainedNetwork] = useState(false);
   const [force3d, setForce3d] = useState(false);
   const [particlesPreferred, setParticlesPreferred] = useState(true);
-  const [videoEnabled, setVideoEnabled] = useState(true);
+  const [videoOverride, setVideoOverride] = useState<boolean | null>(null);
   const { isLight: isLightTheme, toggleTheme: handleToggleTheme } = useTheme();
   const [canvasError, setCanvasError] = useState(false);
   const [activePanel, setActivePanel] = useState<PanelId | null>(initialPanel);
@@ -248,10 +263,10 @@ export function LabExperience({
     setActiveShape(initialScene.shape);
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const nav = navigator as NavigatorWithConnection;
 
     const rafId = window.requestAnimationFrame(() => {
-      const nav = navigator as NavigatorWithConnection;
-      const isSaveData = Boolean(nav.connection?.saveData);
+      const isConstrained = getConstrainedNetwork(nav);
       const isReduced = motionQuery.matches;
       const hasWebgl = isWebGLSupported();
 
@@ -265,7 +280,7 @@ export function LabExperience({
 
       reducedMotionRef.current = isReduced;
       setWebglSupported(hasWebgl);
-      setSaveData(isSaveData);
+      setConstrainedNetwork(isConstrained);
       setReducedMotion(isReduced);
       setForce3d(savedForce3d);
       setViewportWidth(window.innerWidth);
@@ -275,6 +290,12 @@ export function LabExperience({
     function handleMotionChange(event: MediaQueryListEvent) {
       reducedMotionRef.current = event.matches;
       setReducedMotion(event.matches);
+    }
+
+    function handleConnectionChange() {
+      setConstrainedNetwork(
+        getConstrainedNetwork(navigator as NavigatorWithConnection)
+      );
     }
 
     function handleResize() {
@@ -291,12 +312,14 @@ export function LabExperience({
     }
 
     motionQuery.addEventListener("change", handleMotionChange);
+    nav.connection?.addEventListener?.("change", handleConnectionChange);
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("popstate", handlePopState);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       motionQuery.removeEventListener("change", handleMotionChange);
+      nav.connection?.removeEventListener?.("change", handleConnectionChange);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("popstate", handlePopState);
     };
@@ -424,8 +447,10 @@ export function LabExperience({
     setCanvasError(true);
   }, []);
 
+  const isConstrainedOrReduced = reducedMotion || constrainedNetwork;
+
   const handleToggle3d = useCallback(() => {
-    if (reducedMotion) {
+    if (isConstrainedOrReduced) {
       const next = !force3d;
       setForce3d(next);
       setParticlesPreferred(next);
@@ -441,11 +466,11 @@ export function LabExperience({
     } else {
       setParticlesPreferred((prev) => !prev);
     }
-  }, [reducedMotion, force3d]);
+  }, [isConstrainedOrReduced, force3d]);
 
   const handleToggleVideo = useCallback(() => {
-    setVideoEnabled((prev) => !prev);
-  }, []);
+    setVideoOverride((prev) => !(prev !== null ? prev : !isConstrainedOrReduced));
+  }, [isConstrainedOrReduced]);
 
   const handleOpenPanelById = useCallback(
     (panelId: "about" | "events" | "accommodation") => {
@@ -464,14 +489,16 @@ export function LabExperience({
   const canRenderParticles =
     mounted &&
     webglSupported &&
-    !saveData &&
     !canvasError &&
     particlesPreferred &&
-    (!reducedMotion || force3d);
+    (!isConstrainedOrReduced || force3d);
 
   const is3dOn = canRenderParticles;
-  const canToggle3d = mounted && webglSupported && !saveData && !canvasError;
-  const useStaticVideoFallback = reducedMotion || saveData;
+  const canToggle3d = mounted && webglSupported && !canvasError;
+  const effectiveVideoEnabled =
+    mounted &&
+    (videoOverride !== null ? videoOverride : !isConstrainedOrReduced);
+  const useStaticVideoFallback = !mounted || !effectiveVideoEnabled;
 
   return (
     <div ref={trackRef} className="relative w-full lg:min-h-[320vh]">
@@ -485,7 +512,7 @@ export function LabExperience({
           heroPosterUrl={siteContent.labStage.heroPosterUrl}
           fallbackPosterUrl={siteContent.stage.fallbackImage}
           posterAlt={siteContent.stage.fallbackAlt}
-          videoEnabled={videoEnabled}
+          videoEnabled={effectiveVideoEnabled}
           useStaticFallback={useStaticVideoFallback}
           isPastStage={isPastStage}
           offsetX={offsetX}
@@ -665,16 +692,16 @@ export function LabExperience({
 
             <button
               type="button"
-              aria-pressed={videoEnabled}
+              aria-pressed={effectiveVideoEnabled}
               aria-label={siteContent.labStage.controls.videoAriaLabel}
               onClick={handleToggleVideo}
               className={
-                videoEnabled
+                effectiveVideoEnabled
                   ? "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
                   : "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
               }
             >
-              {videoEnabled
+              {effectiveVideoEnabled
                 ? siteContent.labStage.controls.videoOnLabel
                 : siteContent.labStage.controls.videoOffLabel}
             </button>

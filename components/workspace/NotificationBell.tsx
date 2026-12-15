@@ -32,6 +32,8 @@ export function NotificationBell({
 }: NotificationBellProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const pollInFlightRef = useRef(false);
+  const pollControllerRef = useRef<AbortController | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
   const [items, setItems] = useState<WorkspaceNotificationItem[]>(initialItems);
@@ -39,10 +41,25 @@ export function NotificationBell({
   const [isMutating, setIsMutating] = useState(false);
 
   const refreshNotifications = useCallback(async () => {
+    if (
+      pollInFlightRef.current ||
+      (typeof navigator !== "undefined" && !navigator.onLine)
+    ) {
+      return;
+    }
+
+    pollInFlightRef.current = true;
+    const controller = new AbortController();
+    pollControllerRef.current = controller;
+    const timerId = window.setTimeout(() => {
+      controller.abort();
+    }, 10_000);
+
     try {
       const response = await fetch("/api/workspace/notifications", {
         method: "GET",
         cache: "no-store",
+        signal: controller.signal,
       });
       if (!response.ok) {
         return;
@@ -61,18 +78,24 @@ export function NotificationBell({
       }
     } catch {
       return;
+    } finally {
+      window.clearTimeout(timerId);
+      if (pollControllerRef.current === controller) {
+        pollControllerRef.current = null;
+      }
+      pollInFlightRef.current = false;
     }
   }, []);
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
-      if (!document.hidden) {
+      if (!document.hidden && navigator.onLine) {
         void refreshNotifications();
       }
     }, 60_000);
 
     function handleVisibilityChange() {
-      if (!document.hidden) {
+      if (!document.hidden && navigator.onLine) {
         void refreshNotifications();
       }
     }
@@ -81,6 +104,9 @@ export function NotificationBell({
     return () => {
       window.clearInterval(intervalId);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      pollControllerRef.current?.abort();
+      pollControllerRef.current = null;
+      pollInFlightRef.current = false;
     };
   }, [refreshNotifications]);
 

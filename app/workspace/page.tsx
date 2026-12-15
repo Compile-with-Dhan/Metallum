@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthControls } from "@/components/AuthControls";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { NetworkStatusBanner } from "@/components/workspace/NetworkStatusBanner";
 import { NotificationBell } from "@/components/workspace/NotificationBell";
 import { WorkspaceHeartbeat } from "@/components/workspace/WorkspaceHeartbeat";
 import {
@@ -124,6 +125,7 @@ export default async function WorkspacePage({
   return (
     <div className="w-full min-w-0 space-y-6">
       <WorkspaceHeartbeat />
+      <NetworkStatusBanner />
 
       <header className="flex flex-col justify-between gap-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-surface)] p-4 sm:flex-row sm:items-center sm:p-6">
         <div className="min-w-0 space-y-1.5">

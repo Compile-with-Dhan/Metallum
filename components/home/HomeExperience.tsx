@@ -37,10 +37,25 @@ const ParticleCanvas = dynamic(() => import("../scene/ParticleCanvas"), {
 const INTRO_STORAGE_KEY = "metallum_intro_seen";
 const FORCE_3D_STORAGE_KEY = "metallum_force_3d";
 
+interface NavigatorConnectionInfo {
+  saveData?: boolean;
+  effectiveType?: string;
+  addEventListener?: (type: "change", listener: () => void) => void;
+  removeEventListener?: (type: "change", listener: () => void) => void;
+}
+
 interface NavigatorWithConnection extends Navigator {
-  connection?: {
-    saveData?: boolean;
-  };
+  connection?: NavigatorConnectionInfo;
+}
+
+function getConstrainedNetwork(nav: NavigatorWithConnection): boolean {
+  const conn = nav.connection;
+  if (!conn) return false;
+  return Boolean(
+    conn.saveData ||
+      conn.effectiveType === "slow-2g" ||
+      conn.effectiveType === "2g"
+  );
 }
 
 const SUMMARIES: Record<SceneId, string> = {
@@ -110,7 +125,7 @@ export function HomeExperience({
   const [mounted, setMounted] = useState(false);
   const [webglSupported, setWebglSupported] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [saveData, setSaveData] = useState(false);
+  const [constrainedNetwork, setConstrainedNetwork] = useState(false);
   const [force3d, setForce3d] = useState(false);
   const { isLight: isLightTheme, toggleTheme: handleToggleTheme } = useTheme();
   const [canvasError, setCanvasError] = useState(false);
@@ -135,10 +150,10 @@ export function HomeExperience({
 
     let introTimer: number | null = null;
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const nav = navigator as NavigatorWithConnection;
 
     const rafId = window.requestAnimationFrame(() => {
-      const nav = navigator as NavigatorWithConnection;
-      const isSaveData = Boolean(nav.connection?.saveData);
+      const isConstrained = getConstrainedNetwork(nav);
       const isReduced = motionQuery.matches;
       const hasWebgl = isWebGLSupported();
 
@@ -151,7 +166,7 @@ export function HomeExperience({
       }
 
       const canRunCanvas =
-        hasWebgl && !isSaveData && (!isReduced || savedForce3d);
+        hasWebgl && ((!isReduced && !isConstrained) || savedForce3d);
 
       let shouldRunIntro = false;
       if (canRunCanvas && !isReduced && initialPanel === null) {
@@ -166,7 +181,7 @@ export function HomeExperience({
       }
 
       setWebglSupported(hasWebgl);
-      setSaveData(isSaveData);
+      setConstrainedNetwork(isConstrained);
       setReducedMotion(isReduced);
       setForce3d(savedForce3d);
       setIntroActive(shouldRunIntro);
@@ -189,6 +204,12 @@ export function HomeExperience({
       setReducedMotion(event.matches);
     }
 
+    function handleConnectionChange() {
+      setConstrainedNetwork(
+        getConstrainedNetwork(navigator as NavigatorWithConnection)
+      );
+    }
+
     function handleResize() {
       setViewportWidth(window.innerWidth);
     }
@@ -203,6 +224,7 @@ export function HomeExperience({
     }
 
     motionQuery.addEventListener("change", handleMotionChange);
+    nav.connection?.addEventListener?.("change", handleConnectionChange);
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("popstate", handlePopState);
 
@@ -212,6 +234,7 @@ export function HomeExperience({
         window.clearTimeout(introTimer);
       }
       motionQuery.removeEventListener("change", handleMotionChange);
+      nav.connection?.removeEventListener?.("change", handleConnectionChange);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("popstate", handlePopState);
     };
@@ -325,22 +348,20 @@ export function HomeExperience({
   const canRender3d =
     mounted &&
     webglSupported &&
-    !saveData &&
     !canvasError &&
-    (!reducedMotion || force3d);
+    ((!reducedMotion && !constrainedNetwork) || force3d);
   const showFallbackImage = mounted && !canRender3d;
   const canOffer3dToggle =
     mounted &&
     webglSupported &&
-    !saveData &&
     !canvasError &&
-    (reducedMotion || force3d);
+    (reducedMotion || constrainedNetwork || force3d);
   const fallbackReason = !webglSupported
     ? "no-webgl"
-    : saveData
-      ? "save-data"
-      : canvasError
-        ? "webgl-error"
+    : canvasError
+      ? "webgl-error"
+      : constrainedNetwork && !force3d
+        ? "save-data"
         : reducedMotion && !force3d
           ? "reduced-motion"
           : "none";
