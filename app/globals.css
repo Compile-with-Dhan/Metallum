@@ -18,10 +18,10 @@
 [data-theme="light"] {
   --color-bg: #f2f0eb;
   --color-surface: #ffffff;
-  --color-surface-glass: rgba(255, 255, 255, 0.86);
+  --color-surface-glass: rgba(255, 255, 255, 0.90);
   --color-specular: rgba(17, 21, 27, 0.06);
-  --color-ember-ambient: rgba(184, 62, 0, 0.06);
-  --color-steel-ambient: rgba(78, 88, 102, 0.05);
+  --color-ember-ambient: rgba(184, 62, 0, 0.045);
+  --color-steel-ambient: rgba(78, 88, 102, 0.04);
   --color-text: #11151b;
   --color-muted: #4e5866;
   --color-border: #cfd5dc;
@@ -108,9 +108,10 @@ a {
 }
 
 .forge-stage-backdrop {
+  pointer-events: none;
   background-image:
-    radial-gradient(64% 48% at 50% 78%, var(--color-ember-ambient) 0%, transparent 72%),
-    radial-gradient(72% 52% at 50% 18%, var(--color-steel-ambient) 0%, transparent 74%);
+    radial-gradient(58% 46% at 50% 76%, var(--color-ember-ambient) 0%, transparent 58%),
+    radial-gradient(62% 48% at 50% 20%, var(--color-steel-ambient) 0%, transparent 60%);
 }
 
 .forge-surface-elevated {
@@ -339,6 +340,10 @@ textarea:focus-visible {
   .hud-speed-lines {
     display: none !important;
     animation: none !important;
+  }
+
+  .forge-stage-backdrop {
+    background-image: none;
   }
 
   .forge-surface-elevated,

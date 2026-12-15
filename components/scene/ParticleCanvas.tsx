@@ -15,10 +15,8 @@ import { SHAPE_INDEX, useParticleStore } from "@/lib/particle-store";
 
 const STEEL_COLOR = new THREE.Color("#98A1AD");
 const EMBER_COLOR = new THREE.Color("#FF6A1A");
-const CORE_COLOR = new THREE.Color("#FFB380");
-const LIGHT_STEEL_COLOR = new THREE.Color("#4E5866");
+const LIGHT_STEEL_COLOR = new THREE.Color("#2B333D");
 const LIGHT_EMBER_COLOR = new THREE.Color("#B83E00");
-const LIGHT_CORE_COLOR = new THREE.Color("#D9621E");
 const MORPH_DURATION_SEC = 1.2;
 const INTRO_DURATION_SEC = 1.5;
 
@@ -154,13 +152,15 @@ const FRAGMENT_SHADER = `
   uniform float uTime;
   uniform vec3 uSteelColor;
   uniform vec3 uEmberColor;
-  uniform vec3 uCoreColor;
-  uniform float uCoreMix;
+  uniform float uIsLight;
 
   varying float vEmber;
   varying float vAlpha;
   varying float vPhase;
   varying float vDepth;
+
+  const vec3 DARK_CORE = vec3(1.0, 0.70196, 0.50196);
+  const vec3 LIGHT_CORE = vec3(0.47843, 0.14902, 0.0);
 
   void main() {
     vec2 centered = gl_PointCoord - vec2(0.5);
@@ -168,10 +168,14 @@ const FRAGMENT_SHADER = `
     if (d > 0.5) discard;
 
     float edge = smoothstep(0.5, 0.14, d);
-    float coreMask = smoothstep(0.28, 0.02, d) * vEmber * uCoreMix;
+    float coreFalloff = smoothstep(0.28, 0.02, d) * vEmber;
     float flicker = 0.6 + 0.4 * sin(uTime * 19.0 + vPhase * 37.6991);
     vec3 baseColor = mix(uSteelColor, uEmberColor, vEmber);
-    vec3 color = mix(baseColor, uCoreColor, coreMask) * mix(0.86, 1.08, vDepth);
+    vec3 coreColor = mix(DARK_CORE, LIGHT_CORE, uIsLight);
+    float coreStrength = mix(0.85, 0.92, uIsLight);
+    vec3 color = mix(baseColor, coreColor, coreFalloff * coreStrength);
+    float depthShade = mix(mix(0.86, 1.08, vDepth), mix(1.06, 0.90, vDepth), uIsLight);
+    color *= depthShade;
     float alpha = clamp(
       vAlpha * edge * mix(0.62, 1.05, vDepth) * mix(1.0, flicker, vEmber),
       0.0,
@@ -330,8 +334,7 @@ const ParticleCanvas = memo(function ParticleCanvas({
       uPushStrength: { value: number };
       uSteelColor: { value: THREE.Color };
       uEmberColor: { value: THREE.Color };
-      uCoreColor: { value: THREE.Color };
-      uCoreMix: { value: number };
+      uIsLight: { value: number };
     };
 
     const initialIsLight = document.documentElement.dataset.theme === "light";
@@ -341,10 +344,7 @@ const ParticleCanvas = memo(function ParticleCanvas({
     const targetEmberColor = (
       initialIsLight ? LIGHT_EMBER_COLOR : EMBER_COLOR
     ).clone();
-    const targetCoreColor = (
-      initialIsLight ? LIGHT_CORE_COLOR : CORE_COLOR
-    ).clone();
-    let targetCoreMix = initialIsLight ? 0.35 : 0.85;
+    let targetIsLight = initialIsLight ? 1 : 0;
 
     const initialIdx = targetShapeRef.current;
     let introActive = introRef.current;
@@ -401,8 +401,7 @@ const ParticleCanvas = memo(function ParticleCanvas({
         uPushStrength: { value: isNarrow ? 0.42 : 0.58 },
         uSteelColor: { value: targetSteelColor.clone() },
         uEmberColor: { value: targetEmberColor.clone() },
-        uCoreColor: { value: targetCoreColor.clone() },
-        uCoreMix: { value: targetCoreMix },
+        uIsLight: { value: targetIsLight },
       };
 
       material = new THREE.ShaderMaterial({
@@ -636,10 +635,9 @@ const ParticleCanvas = memo(function ParticleCanvas({
       const themeLerp = 1 - Math.exp(-12 * dtSec);
       uniforms.uSteelColor.value.lerp(targetSteelColor, themeLerp);
       uniforms.uEmberColor.value.lerp(targetEmberColor, themeLerp);
-      uniforms.uCoreColor.value.lerp(targetCoreColor, themeLerp);
-      uniforms.uCoreMix.value = THREE.MathUtils.lerp(
-        uniforms.uCoreMix.value,
-        targetCoreMix,
+      uniforms.uIsLight.value = THREE.MathUtils.lerp(
+        uniforms.uIsLight.value,
+        targetIsLight,
         themeLerp
       );
 
@@ -750,8 +748,7 @@ const ParticleCanvas = memo(function ParticleCanvas({
       const isLight = document.documentElement.dataset.theme === "light";
       targetSteelColor.copy(isLight ? LIGHT_STEEL_COLOR : STEEL_COLOR);
       targetEmberColor.copy(isLight ? LIGHT_EMBER_COLOR : EMBER_COLOR);
-      targetCoreColor.copy(isLight ? LIGHT_CORE_COLOR : CORE_COLOR);
-      targetCoreMix = isLight ? 0.35 : 0.85;
+      targetIsLight = isLight ? 1 : 0;
     }
 
     const themeObserver = new MutationObserver(syncThemeColors);
