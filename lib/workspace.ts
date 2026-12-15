@@ -24,6 +24,98 @@ import type {
 export const STALE_SESSION_THRESHOLD_SECONDS = 8 * 60 * 60;
 const ONLINE_WINDOW_MS = 5 * 60 * 1000;
 
+export async function touchMemberLastSeen(
+  userId: string,
+  email: string,
+  fullName?: string | null,
+  options?: { throwOnError?: boolean }
+): Promise<string> {
+  assertServerOnly();
+  const nowIso = new Date().toISOString();
+  const normalizedEmail = email.trim().toLowerCase();
+  const adminClient = createAdminSupabaseClient();
+
+  if (!adminClient) {
+    console.error("[presence] touchMemberLastSeen failed", {
+      stage: "client",
+      message: "Admin Supabase client unavailable",
+    });
+    if (options?.throwOnError) {
+      throw new Error("Admin Supabase client unavailable");
+    }
+    return nowIso;
+  }
+
+  const byId = await adminClient
+    .from("profiles")
+    .update({ last_seen_at: nowIso })
+    .eq("id", userId)
+    .select("id");
+
+  if (byId.error) {
+    console.error("[presence] touchMemberLastSeen failed", {
+      stage: "update-by-id",
+      code: byId.error.code ?? null,
+      message: byId.error.message,
+    });
+    if (options?.throwOnError) {
+      throw new Error(byId.error.message);
+    }
+    return nowIso;
+  }
+
+  if (Array.isArray(byId.data) && byId.data.length > 0) {
+    return nowIso;
+  }
+
+  if (normalizedEmail) {
+    const byEmail = await adminClient
+      .from("profiles")
+      .update({ last_seen_at: nowIso })
+      .ilike("email", normalizedEmail)
+      .select("id");
+
+    if (byEmail.error) {
+      console.error("[presence] touchMemberLastSeen failed", {
+        stage: "update-by-email",
+        code: byEmail.error.code ?? null,
+        message: byEmail.error.message,
+      });
+      if (options?.throwOnError) {
+        throw new Error(byEmail.error.message);
+      }
+      return nowIso;
+    }
+
+    if (Array.isArray(byEmail.data) && byEmail.data.length > 0) {
+      return nowIso;
+    }
+  }
+
+  const upsertRes = await adminClient.from("profiles").upsert(
+    {
+      id: userId,
+      email: normalizedEmail,
+      full_name: fullName?.trim() || null,
+      last_seen_at: nowIso,
+    },
+    { onConflict: "id" }
+  );
+
+  if (upsertRes.error) {
+    console.error("[presence] touchMemberLastSeen failed", {
+      stage: "upsert",
+      code: upsertRes.error.code ?? null,
+      message: upsertRes.error.message,
+    });
+    if (options?.throwOnError) {
+      throw new Error(upsertRes.error.message);
+    }
+  }
+
+  return nowIso;
+}
+
 function isMissingTableError(code: string | undefined | null): boolean {
   return code === "PGRST205" || code === "42P01";
 }
@@ -271,14 +363,18 @@ export async function loadWorkspaceData(
   workspaceSession: ResolvedWorkspaceSession
 ): Promise<WorkspaceDashboardData> {
   assertServerOnly();
-  const nowMs = Date.now();
-  const serverNowIso = new Date(nowMs).toISOString();
+  const normalizedCurrentEmail = workspaceSession.email.trim().toLowerCase();
+  const normalizedSession: ResolvedWorkspaceSession = {
+    ...workspaceSession,
+    email: normalizedCurrentEmail,
+  };
   const adminClient = createAdminSupabaseClient();
 
   if (!adminClient) {
+    const fallbackNowIso = new Date().toISOString();
     return {
-      session: workspaceSession,
-      serverNowIso,
+      session: normalizedSession,
+      serverNowIso: fallbackNowIso,
       departments: [],
       events: [],
       openSession: null,
@@ -296,7 +392,13 @@ export async function loadWorkspaceData(
     };
   }
 
-  const isCoordinator = workspaceSession.role !== "team_member";
+  const serverNowIso = await touchMemberLastSeen(
+    normalizedSession.sub,
+    normalizedCurrentEmail,
+    normalizedSession.fullName
+  );
+  const nowMs = Date.parse(serverNowIso) || Date.now();
+  const isCoordinator = normalizedSession.role !== "team_member";
 
   const [
     deptRes,
@@ -328,7 +430,7 @@ export async function loadWorkspaceData(
       .select(
         "id, user_id, user_email, task_id, department_slug, event_slug, status, started_at, last_resumed_at, paused_at, ended_at, accumulated_seconds, total_break_seconds, work_summary, review_status, review_note"
       )
-      .eq("user_id", workspaceSession.sub)
+      .eq("user_id", normalizedSession.sub)
       .in("status", ["active", "on_break"])
       .maybeSingle(),
     adminClient
@@ -336,7 +438,7 @@ export async function loadWorkspaceData(
       .select(
         "id, title, description, department_slug, event_slug, assigned_to_email, assigned_to_user_id, assigned_by_email, priority, status, due_at, created_at, updated_at"
       )
-      .eq("assigned_to_email", workspaceSession.email)
+      .eq("assigned_to_email", normalizedCurrentEmail)
       .order("due_at", { ascending: true, nullsFirst: false })
       .order("created_at", { ascending: false })
       .limit(100),
@@ -345,11 +447,11 @@ export async function loadWorkspaceData(
       .select(
         "id, user_id, user_email, task_id, department_slug, event_slug, status, started_at, last_resumed_at, paused_at, ended_at, accumulated_seconds, total_break_seconds, work_summary, review_status, review_note"
       )
-      .eq("user_id", workspaceSession.sub)
+      .eq("user_id", normalizedSession.sub)
       .in("status", ["submitted", "flagged_stale"])
       .order("created_at", { ascending: false })
       .limit(20),
-    loadNotificationsForMember(workspaceSession.email, 25),
+    loadNotificationsForMember(normalizedCurrentEmail, 25),
     isCoordinator
       ? adminClient
           .from("admin_access")
@@ -652,7 +754,9 @@ export async function loadWorkspaceData(
       }
     >();
 
-    for (const envEmail of getAllowedAdminEmails()) {
+    for (const rawEnvEmail of getAllowedAdminEmails()) {
+      const envEmail = rawEnvEmail.trim().toLowerCase();
+      if (!envEmail) continue;
       rosterMap.set(envEmail, {
         email: envEmail,
         role: "senior_admin",
@@ -716,7 +820,7 @@ export async function loadWorkspaceData(
       }
 
       if (workspaceSession.role === "team_head") {
-        const isSelf = member.email === workspaceSession.email;
+        const isSelf = member.email === normalizedCurrentEmail;
         const hasSharedScope = sharesAnyScope(
           workspaceSession.departmentSlugs,
           workspaceSession.eventSlugs,
@@ -804,7 +908,7 @@ export async function loadWorkspaceData(
   ).length;
 
   return {
-    session: workspaceSession,
+    session: normalizedSession,
     serverNowIso,
     departments,
     events,

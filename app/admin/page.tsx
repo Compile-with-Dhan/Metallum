@@ -7,6 +7,7 @@ import { AdminDepartmentsManager } from "@/components/admin/AdminDepartmentsMana
 import { AdminEventsManager } from "@/components/admin/AdminEventsManager";
 import { AdminSiteSectionsManager } from "@/components/admin/AdminSiteSectionsManager";
 import { TestGmailRelayButton } from "@/components/admin/TestGmailRelayButton";
+import { WorkspaceHeartbeat } from "@/components/workspace/WorkspaceHeartbeat";
 import {
   AdminTabsShell,
   type AdminWorkspaceTabId,
@@ -21,6 +22,7 @@ import {
   loadAdminDashboardData,
   loadWorkDepartmentsForAdmin,
 } from "@/lib/supabase/admin";
+import { touchMemberLastSeen } from "@/lib/workspace";
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +65,7 @@ export default async function AdminPage({
   searchParams: Promise<{ tab?: string | string[] }>;
 }) {
   const session = await requireAdminSession();
+  await touchMemberLastSeen(session.sub, session.email);
 
   const [
     resolvedParams,
@@ -475,6 +478,7 @@ export default async function AdminPage({
 
   return (
     <div className="w-full min-w-0 space-y-6">
+      <WorkspaceHeartbeat />
       <header className="flex flex-col justify-between gap-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-surface)] p-4 sm:flex-row sm:items-center sm:p-6">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">

@@ -103,6 +103,8 @@ export interface WorkspaceContentConfig {
     };
     lastSeenPrefix: string;
     neverSeenLabel: string;
+    refreshLabel: string;
+    refreshingLabel: string;
     closeStaleLabel: string;
     confirmCloseStaleLabel: string;
     cancelCloseStaleLabel: string;
@@ -348,6 +350,8 @@ export const workspaceContent: WorkspaceContentConfig = {
     },
     lastSeenPrefix: "Last seen",
     neverSeenLabel: "No heartbeat yet",
+    refreshLabel: "Refresh",
+    refreshingLabel: "Refreshing...",
     closeStaleLabel: "Close Stale",
     confirmCloseStaleLabel: "Confirm Close",
     cancelCloseStaleLabel: "Keep",

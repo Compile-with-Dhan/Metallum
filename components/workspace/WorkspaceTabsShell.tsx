@@ -183,6 +183,7 @@ export function WorkspaceTabsShell({
 
         {activeTab === "presence" && isCoordinator ? (
           <TeamPresenceBoard
+            currentUserEmail={data.session.email}
             serverNowIso={data.serverNowIso}
             members={data.presenceMembers}
             departments={data.departments}

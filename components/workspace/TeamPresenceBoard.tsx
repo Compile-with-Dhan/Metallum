@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { forceCloseStaleSessionAction } from "@/app/actions/workspace-timer";
 import { workspaceContent } from "@/content/workspace";
 import {
@@ -16,6 +17,7 @@ import type {
 } from "@/lib/workspace-types";
 
 interface TeamPresenceBoardProps {
+  currentUserEmail: string;
   serverNowIso: string;
   members: TeamPresenceMember[];
   departments: WorkspaceDepartmentOption[];
@@ -24,12 +26,29 @@ interface TeamPresenceBoardProps {
 
 type FilterOption = "all" | PresenceState;
 
+const ONLINE_WINDOW_MS = 5 * 60 * 1000;
+
+function pickNewerIso(
+  firstIso: string | null,
+  secondIso: string | null
+): string | null {
+  if (!firstIso) return secondIso;
+  if (!secondIso) return firstIso;
+  const firstMs = Date.parse(firstIso);
+  const secondMs = Date.parse(secondIso);
+  if (!Number.isFinite(firstMs)) return secondIso;
+  if (!Number.isFinite(secondMs)) return firstIso;
+  return secondMs > firstMs ? secondIso : firstIso;
+}
+
 export function TeamPresenceBoard({
+  currentUserEmail,
   serverNowIso,
   members,
   departments,
   events,
 }: TeamPresenceBoardProps) {
+  const router = useRouter();
   const [filter, setFilter] = useState<FilterOption>("all");
   const [confirmStaleId, setConfirmStaleId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -37,12 +56,15 @@ export function TeamPresenceBoard({
     message: string;
   } | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [isRefreshing, startRefreshTransition] = useTransition();
+  const [livePingIso, setLivePingIso] = useState<string | null>(null);
 
-  const initialServerMs = Date.parse(serverNowIso) || 0;
+  const anchorServerIso = pickNewerIso(serverNowIso, livePingIso) ?? serverNowIso;
+  const initialServerMs = Date.parse(anchorServerIso) || 0;
   const [nowMs, setNowMs] = useState<number>(initialServerMs);
 
   useEffect(() => {
-    const parsedServerMs = Date.parse(serverNowIso);
+    const parsedServerMs = Date.parse(anchorServerIso);
     const baseServerMs = Number.isFinite(parsedServerMs)
       ? parsedServerMs
       : Date.now();
@@ -56,25 +78,68 @@ export function TeamPresenceBoard({
       window.cancelAnimationFrame(rafId);
       window.clearInterval(intervalId);
     };
-  }, [serverNowIso]);
+  }, [anchorServerIso]);
+
+  useEffect(() => {
+    function handlePresencePing(event: Event) {
+      const customEvent = event as CustomEvent<{ serverNowIso?: string }>;
+      const pingIso =
+        typeof customEvent.detail?.serverNowIso === "string"
+          ? customEvent.detail.serverNowIso
+          : new Date().toISOString();
+      setLivePingIso(pingIso);
+    }
+
+    window.addEventListener("metallum-presence-ping", handlePresencePing);
+    return () => {
+      window.removeEventListener("metallum-presence-ping", handlePresencePing);
+    };
+  }, []);
 
   const copy = workspaceContent.presence;
   const roleLabels = workspaceContent.roleLabels;
+  const normalizedCurrentEmail = currentUserEmail.trim().toLowerCase();
   const deptNameBySlug = new Map(departments.map((d) => [d.slug, d.name]));
   const eventTitleBySlug = new Map(events.map((e) => [e.slug, e.title]));
 
+  const liveMembers: TeamPresenceMember[] = members.map((member) => {
+    const isSelf = member.email.trim().toLowerCase() === normalizedCurrentEmail;
+    const effectiveLastSeen = isSelf
+      ? pickNewerIso(member.lastSeenAt, livePingIso)
+      : member.lastSeenAt;
+
+    if (member.activeSession) {
+      return {
+        ...member,
+        lastSeenAt: effectiveLastSeen,
+      };
+    }
+
+    const lastSeenMs = effectiveLastSeen ? Date.parse(effectiveLastSeen) : Number.NaN;
+    const isOnlineNow =
+      Number.isFinite(lastSeenMs) &&
+      nowMs > 0 &&
+      nowMs - lastSeenMs <= ONLINE_WINDOW_MS;
+
+    return {
+      ...member,
+      lastSeenAt: effectiveLastSeen,
+      presenceState: isOnlineNow ? "online" : "offline",
+    };
+  });
+
   const counts: Record<FilterOption, number> = {
-    all: members.length,
-    working: members.filter((m) => m.presenceState === "working").length,
-    on_break: members.filter((m) => m.presenceState === "on_break").length,
-    online: members.filter((m) => m.presenceState === "online").length,
-    offline: members.filter((m) => m.presenceState === "offline").length,
+    all: liveMembers.length,
+    working: liveMembers.filter((m) => m.presenceState === "working").length,
+    on_break: liveMembers.filter((m) => m.presenceState === "on_break").length,
+    online: liveMembers.filter((m) => m.presenceState === "online").length,
+    offline: liveMembers.filter((m) => m.presenceState === "offline").length,
   };
 
   const visibleMembers =
     filter === "all"
-      ? members
-      : members.filter((member) => member.presenceState === filter);
+      ? liveMembers
+      : liveMembers.filter((member) => member.presenceState === filter);
 
   function handleForceClose(sessionId: string) {
     setFeedback(null);
@@ -89,6 +154,12 @@ export function TeamPresenceBoard({
     });
   }
 
+  function handleRefresh() {
+    startRefreshTransition(() => {
+      router.refresh();
+    });
+  }
+
   const filterButtons: Array<{ id: FilterOption; label: string }> = [
     { id: "all", label: copy.filters.all },
     { id: "working", label: copy.filters.working },
@@ -99,11 +170,23 @@ export function TeamPresenceBoard({
 
   return (
     <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
-      <div className="space-y-1">
-        <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
-          {copy.heading}
-        </h2>
-        <p className="text-[13px] text-[var(--color-muted)]">{copy.subtitle}</p>
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
+            {copy.heading}
+          </h2>
+          <p className="text-[13px] text-[var(--color-muted)]">
+            {copy.subtitle}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleRefresh}
+          disabled={isRefreshing}
+          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 font-mono text-[12px] font-semibold uppercase tracking-wide text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:opacity-60"
+        >
+          {isRefreshing ? copy.refreshingLabel : copy.refreshLabel}
+        </button>
       </div>
 
       <div className="flex flex-wrap gap-2">

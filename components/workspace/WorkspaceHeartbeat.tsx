@@ -30,12 +30,33 @@ export function WorkspaceHeartbeat() {
       }, HEARTBEAT_TIMEOUT_MS);
 
       try {
-        await fetch("/api/workspace/heartbeat", {
+        const response = await fetch("/api/workspace/heartbeat", {
           method: "POST",
           credentials: "same-origin",
           cache: "no-store",
           signal: controller.signal,
         });
+
+        if (!cancelled && response.ok) {
+          let serverNowIso = new Date().toISOString();
+          try {
+            const payload = (await response.json()) as {
+              ok?: boolean;
+              serverNowIso?: string;
+            };
+            if (typeof payload?.serverNowIso === "string") {
+              serverNowIso = payload.serverNowIso;
+            }
+          } catch {
+            serverNowIso = new Date().toISOString();
+          }
+
+          window.dispatchEvent(
+            new CustomEvent("metallum-presence-ping", {
+              detail: { serverNowIso },
+            })
+          );
+        }
       } catch {
         return;
       } finally {

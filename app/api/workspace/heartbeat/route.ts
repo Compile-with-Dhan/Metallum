@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { getWorkspaceSession } from "@/lib/admin-session";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin-client";
+import { touchMemberLastSeen } from "@/lib/workspace";
+
+const HEARTBEAT_HEADERS = {
+  "Cache-Control": "private, no-store",
+};
 
 export async function POST() {
   const member = await getWorkspaceSession();
@@ -10,57 +14,44 @@ export async function POST() {
       { ok: false, error: "Unauthorized" },
       {
         status: 401,
-        headers: {
-          "Cache-Control": "no-store",
-        },
+        headers: HEARTBEAT_HEADERS,
       }
     );
   }
 
-  const allowed = await checkRateLimit("workspace-heartbeat", member.sub, 20, 300);
+  const allowed = await checkRateLimit("workspace-heartbeat", member.sub, 30, 300);
   if (!allowed) {
     return NextResponse.json(
       { ok: false, error: "Too many heartbeats" },
       {
         status: 429,
-        headers: {
-          "Cache-Control": "no-store",
-        },
+        headers: HEARTBEAT_HEADERS,
       }
     );
   }
 
-  const nowIso = new Date().toISOString();
-  const adminClient = createAdminSupabaseClient();
+  try {
+    const serverNowIso = await touchMemberLastSeen(
+      member.sub,
+      member.email,
+      member.fullName,
+      { throwOnError: true }
+    );
 
-  if (adminClient) {
-    const { data: updated } = await adminClient
-      .from("profiles")
-      .update({ last_seen_at: nowIso })
-      .eq("id", member.sub)
-      .select("id")
-      .maybeSingle();
-
-    if (!updated) {
-      await adminClient.from("profiles").upsert(
-        {
-          id: member.sub,
-          email: member.email,
-          full_name: member.fullName,
-          last_seen_at: nowIso,
-        },
-        { onConflict: "id" }
-      );
-    }
+    return NextResponse.json(
+      { ok: true, serverNowIso },
+      {
+        status: 200,
+        headers: HEARTBEAT_HEADERS,
+      }
+    );
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Presence update failed" },
+      {
+        status: 500,
+        headers: HEARTBEAT_HEADERS,
+      }
+    );
   }
-
-  return NextResponse.json(
-    { ok: true, serverNowIso: nowIso },
-    {
-      status: 200,
-      headers: {
-        "Cache-Control": "no-store",
-      },
-    }
-  );
 }
