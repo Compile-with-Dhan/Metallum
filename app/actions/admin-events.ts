@@ -48,8 +48,8 @@ export async function createAdminEventAction(
   formData: FormData
 ): Promise<AdminEventActionState> {
   const admin = await requireAdminSession();
-  if (admin.role === "coordinator") {
-    return { ok: false, error: "Coordinators have view-only access." };
+  if (admin.role !== "senior_admin" && admin.role !== "admin") {
+    return { ok: false, error: "Admin role required." };
   }
 
   const validated = validateAdminEventInput({
@@ -133,8 +133,8 @@ export async function updateAdminEventAction(
   formData: FormData
 ): Promise<AdminEventActionState> {
   const admin = await requireAdminSession();
-  if (admin.role === "coordinator") {
-    return { ok: false, error: "Coordinators have view-only access." };
+  if (admin.role !== "senior_admin" && admin.role !== "admin") {
+    return { ok: false, error: "Admin role required." };
   }
 
   const targetSlug = getField(formData, "originalSlug").trim().toLowerCase();
@@ -219,8 +219,8 @@ export async function toggleAdminEventActiveAction(
   nextActive: boolean
 ): Promise<AdminEventActionState> {
   const admin = await requireAdminSession();
-  if (admin.role === "coordinator") {
-    return { ok: false, error: "Coordinators have view-only access." };
+  if (admin.role !== "senior_admin" && admin.role !== "admin") {
+    return { ok: false, error: "Admin role required." };
   }
 
   const normalizedSlug = slug.trim().toLowerCase();
@@ -270,8 +270,8 @@ export async function deleteAdminEventAction(
   slug: string
 ): Promise<AdminEventActionState> {
   const admin = await requireAdminSession();
-  if (admin.role === "coordinator") {
-    return { ok: false, error: "Coordinators have view-only access." };
+  if (admin.role !== "senior_admin" && admin.role !== "admin") {
+    return { ok: false, error: "Admin role required." };
   }
 
   const normalizedSlug = slug.trim().toLowerCase();

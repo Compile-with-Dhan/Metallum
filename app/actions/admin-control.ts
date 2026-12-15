@@ -21,8 +21,8 @@ export async function updateAccommodationStatus(
   formData: FormData
 ): Promise<AccommodationStatusActionState> {
   const admin = await requireAdminSession();
-  if (admin.role === "coordinator") {
-    return { ok: false, message: "Coordinators have view-only access." };
+  if (admin.role !== "senior_admin" && admin.role !== "admin") {
+    return { ok: false, message: "Admin role required." };
   }
 
   const rawId = formData.get("requestId");
@@ -54,8 +54,8 @@ export async function deleteEventRegistrationAction(
   registrationId: string
 ): Promise<{ ok: boolean; message: string | null }> {
   const admin = await requireAdminSession();
-  if (admin.role === "coordinator") {
-    return { ok: false, message: "Coordinators have view-only access." };
+  if (admin.role !== "senior_admin" && admin.role !== "admin") {
+    return { ok: false, message: "Admin role required." };
   }
 
   const normalizedId =
@@ -82,8 +82,8 @@ export async function deleteAccommodationRequestAction(
   requestId: string
 ): Promise<{ ok: boolean; message: string | null }> {
   const admin = await requireAdminSession();
-  if (admin.role === "coordinator") {
-    return { ok: false, message: "Coordinators have view-only access." };
+  if (admin.role !== "senior_admin" && admin.role !== "admin") {
+    return { ok: false, message: "Admin role required." };
   }
 
   const normalizedId = typeof requestId === "string" ? requestId.trim() : "";

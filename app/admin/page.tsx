@@ -3,15 +3,21 @@ import Link from "next/link";
 import { adminSignOut } from "@/app/actions/admin-auth";
 import { AdminAccessManager } from "@/components/admin/AdminAccessManager";
 import { AdminControlClient } from "@/components/admin/AdminControlClient";
+import { AdminDepartmentsManager } from "@/components/admin/AdminDepartmentsManager";
 import { AdminEventsManager } from "@/components/admin/AdminEventsManager";
 import { AdminSiteSectionsManager } from "@/components/admin/AdminSiteSectionsManager";
+import {
+  AdminTabsShell,
+  type AdminWorkspaceTabId,
+} from "@/components/admin/AdminTabsShell";
 import { adminContent } from "@/content/admin";
 import { requireAdminSession } from "@/lib/admin-session";
 import { getAllEventsForAdmin } from "@/lib/events";
 import { getSiteSectionsForAdmin } from "@/lib/site-content";
 import {
-  loadAdminAccessForOwner,
+  loadAdminAccessForAdmin,
   loadAdminDashboardData,
+  loadWorkDepartmentsForAdmin,
 } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -30,20 +36,49 @@ function formatTimestamp(iso: string): string {
   return parsed.toISOString().replace("T", " ").slice(0, 19);
 }
 
-export default async function AdminPage() {
+function parseTabParam(raw: string | string[] | undefined): AdminWorkspaceTabId {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (
+    value === "events" ||
+    value === "registrations" ||
+    value === "team" ||
+    value === "health"
+  ) {
+    return value;
+  }
+  return "overview";
+}
+
+function getAdminRoleBadgeLabel(role: "senior_admin" | "admin"): string {
+  return role === "senior_admin"
+    ? adminContent.adminControl.accessManager.seniorAdminShortLabel
+    : adminContent.adminControl.accessManager.adminShortLabel;
+}
+
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
   const session = await requireAdminSession();
-  const canManageEvents =
-    session.role === "owner" || session.role === "admin";
-  const [data, eventsResult, sectionsResult, accessResult] = await Promise.all([
+
+  const [
+    resolvedParams,
+    data,
+    eventsResult,
+    sectionsResult,
+    accessResult,
+    departmentsResult,
+  ] = await Promise.all([
+    searchParams,
     loadAdminDashboardData(session),
-    canManageEvents
-      ? getAllEventsForAdmin(session)
-      : Promise.resolve({ tableReady: false, tableCode: null, events: [] }),
-    canManageEvents ? getSiteSectionsForAdmin(session) : Promise.resolve(null),
-    session.role === "owner"
-      ? loadAdminAccessForOwner(session)
-      : Promise.resolve(null),
+    getAllEventsForAdmin(session),
+    getSiteSectionsForAdmin(session),
+    loadAdminAccessForAdmin(session),
+    loadWorkDepartmentsForAdmin(session),
   ]);
+
+  const initialTab = parseTabParam(resolvedParams.tab);
 
   const statCards = [
     {
@@ -70,63 +105,8 @@ export default async function AdminPage() {
     },
   ];
 
-  return (
-    <div className="w-full min-w-0 space-y-8">
-      <header className="flex flex-col justify-between gap-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-surface)] p-4 sm:flex-row sm:items-center sm:p-6">
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
-              {adminContent.adminControl.bannerCode}
-            </p>
-            <span className="hud-wrap-anywhere rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--color-text)]">
-              {data.adminEmail}
-            </span>
-            <span className="rounded-[4px] border border-[var(--color-accent)] bg-[var(--color-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-[var(--color-accent)]">
-              {adminContent.adminControl.accessManager.accessLevelPrefix}:{" "}
-              {data.adminRole.toUpperCase()}
-            </span>
-          </div>
-          <h1 className="font-display text-[32px] font-bold uppercase leading-[0.95] text-[var(--color-text)] sm:text-[40px]">
-            {adminContent.adminControl.title}
-          </h1>
-          <p className="text-[14px] text-[var(--color-muted)]">
-            {adminContent.adminControl.subtitle}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
-          >
-            {adminContent.adminControl.liveSiteLabel}
-          </Link>
-          <Link
-            href="/lab"
-            className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
-          >
-            {adminContent.adminControl.labSandboxLabel}
-          </Link>
-          <form action={adminSignOut}>
-            <button
-              type="submit"
-              className="min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
-            >
-              {adminContent.adminSignOut}
-            </button>
-          </form>
-        </div>
-      </header>
-
-      {!data.serviceConfigured ? (
-        <aside
-          role="status"
-          className="rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-4 py-3 font-mono text-[13px] font-semibold text-[var(--color-accent)]"
-        >
-          {adminContent.adminControl.serviceKeyMissingNotice}
-        </aside>
-      ) : null}
-
+  const overviewPanel = (
+    <div className="space-y-6">
       <section
         aria-label="Admin metrics"
         className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4"
@@ -148,45 +128,51 @@ export default async function AdminPage() {
         ))}
       </section>
 
-      {accessResult ? (
-        <AdminAccessManager
-          serviceConfigured={data.serviceConfigured}
-          tableReady={accessResult.tableReady}
-          tableCode={accessResult.tableCode}
-          ownerEmails={accessResult.ownerEmails}
-          entries={accessResult.entries}
-        />
-      ) : null}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
+            {adminContent.adminControl.dbStatusLabel}
+          </p>
+          <p className="mt-1.5 font-mono text-[14px] font-semibold text-[var(--color-text)]">
+            {data.dbConnected
+              ? `${adminContent.adminControl.connectedLabel} (${data.dbLatencyMs ?? 0} ms)`
+              : adminContent.adminControl.unreachableLabel}
+          </p>
+        </div>
 
-      {canManageEvents ? (
-        <AdminEventsManager
-          serviceConfigured={data.serviceConfigured}
-          tableReady={eventsResult.tableReady}
-          tableCode={eventsResult.tableCode}
-          events={eventsResult.events}
-        />
-      ) : null}
+        <div className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
+            {adminContent.adminControl.departmentsManager.heading}
+          </p>
+          <p className="mt-1.5 font-mono text-[14px] font-semibold text-[var(--color-text)]">
+            {departmentsResult.tableReady
+              ? `${departmentsResult.departments.filter((d) => d.is_active).length} active / ${departmentsResult.departments.length} total`
+              : adminContent.adminControl.missingTableLabel}
+          </p>
+        </div>
 
-      {canManageEvents && sectionsResult ? (
-        <AdminSiteSectionsManager
-          serviceConfigured={data.serviceConfigured}
-          initialData={sectionsResult}
-        />
-      ) : null}
-
-      <AdminControlClient
-        serviceConfigured={data.serviceConfigured}
-        canManageEntries={canManageEvents}
-        eventCounts={data.eventCounts}
-        registrations={data.registrations}
-        accommodations={data.accommodations}
-      />
+        <div className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
+            {adminContent.adminControl.accessManager.heading}
+          </p>
+          <p className="mt-1.5 font-mono text-[14px] font-semibold text-[var(--color-text)]">
+            {accessResult.tableReady
+              ? `${accessResult.seniorAdminEnvEmails.length} ENV · ${accessResult.entries.filter((e) => e.is_active).length} DB active`
+              : adminContent.adminControl.missingTableLabel}
+          </p>
+        </div>
+      </section>
 
       {data.serviceConfigured ? (
         <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
-          <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
-            {adminContent.adminControl.auditHeading}
-          </h2>
+          <div className="space-y-1">
+            <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
+              {adminContent.adminControl.auditHeading}
+            </h2>
+            <p className="text-[13px] text-[var(--color-muted)]">
+              {adminContent.adminControl.overviewQuickNote}
+            </p>
+          </div>
 
           {data.auditLogs.length > 0 ? (
             <div className="w-full overflow-x-auto rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]">
@@ -234,133 +220,273 @@ export default async function AdminPage() {
           )}
         </section>
       ) : null}
+    </div>
+  );
 
-      <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
-        <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
-          {adminContent.adminControl.healthHeading}
-        </h2>
+  const eventsPanel = (
+    <div className="space-y-6">
+      <AdminEventsManager
+        serviceConfigured={data.serviceConfigured}
+        tableReady={eventsResult.tableReady}
+        tableCode={eventsResult.tableCode}
+        events={eventsResult.events}
+      />
+      <AdminSiteSectionsManager
+        serviceConfigured={data.serviceConfigured}
+        initialData={sectionsResult}
+      />
+    </div>
+  );
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {data.health.map((item) => {
-            const statusText = !item.present
-              ? adminContent.adminControl.missingLabel
-              : item.note === "weak-secret"
-                ? adminContent.adminControl.weakSecretLabel
-                : adminContent.adminControl.okLabel;
-            const isHealthy = item.present && item.note !== "weak-secret";
+  const registrationsPanel = (
+    <AdminControlClient
+      serviceConfigured={data.serviceConfigured}
+      canManageEntries
+      eventCounts={data.eventCounts}
+      registrations={data.registrations}
+      accommodations={data.accommodations}
+    />
+  );
 
-            return (
-              <div
-                key={item.key}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px]"
-              >
-                <span className="hud-wrap-anywhere text-[var(--color-text)]">
-                  {item.key}
-                </span>
-                <span
-                  className={
-                    isHealthy
-                      ? "font-semibold text-[var(--color-text)]"
-                      : "font-semibold text-[var(--color-accent)]"
-                  }
-                >
-                  {statusText}
-                </span>
-              </div>
-            );
-          })}
+  const teamPanel = (
+    <div className="space-y-6">
+      <AdminDepartmentsManager
+        serviceConfigured={data.serviceConfigured}
+        tableReady={departmentsResult.tableReady}
+        tableCode={departmentsResult.tableCode}
+        departments={departmentsResult.departments}
+      />
+      <AdminAccessManager
+        serviceConfigured={data.serviceConfigured}
+        tableReady={accessResult.tableReady}
+        tableCode={accessResult.tableCode}
+        currentAdminEmail={session.email}
+        currentAdminRole={session.role}
+        seniorAdminEnvEmails={accessResult.seniorAdminEnvEmails}
+        entries={accessResult.entries}
+        profiles={accessResult.profiles}
+        departments={departmentsResult.departments}
+        events={eventsResult.events}
+      />
+    </div>
+  );
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
-            <span className="text-[var(--color-text)]">
-              {adminContent.adminControl.supabaseHostLabel}
-            </span>
-            <span className="hud-wrap-anywhere font-semibold text-[var(--color-text)]">
-              {data.supabaseHost ?? adminContent.adminControl.missingLabel}
-            </span>
-          </div>
+  const healthTableRows = [
+    {
+      label: adminContent.adminControl.eventsTableStatusLabel,
+      ready: data.eventsTableReady,
+      text: data.eventsTableReady
+        ? `${adminContent.adminControl.readyLabel} (${data.eventsRowCount ?? 0} ${adminContent.adminControl.eventsReadySuffix})`
+        : (data.eventsTableDiagnostic ??
+          adminContent.adminControl.eventsMissingLabel),
+    },
+    {
+      label: adminContent.adminControl.siteSectionsTableStatusLabel,
+      ready: data.siteSectionsTableReady,
+      text: data.siteSectionsTableReady
+        ? adminContent.adminControl.readyLabel
+        : `${adminContent.adminControl.missingTableLabel}${
+            data.siteSectionsTableCode ? ` (${data.siteSectionsTableCode})` : ""
+          }`,
+    },
+    {
+      label: adminContent.adminControl.adminAccessTableStatusLabel,
+      ready: accessResult.tableReady,
+      text: accessResult.tableReady
+        ? adminContent.adminControl.readyLabel
+        : `${adminContent.adminControl.missingTableLabel}${
+            accessResult.tableCode ? ` (${accessResult.tableCode})` : ""
+          }`,
+    },
+    {
+      label: adminContent.adminControl.workDepartmentsTableStatusLabel,
+      ready: data.workDepartmentsReady,
+      text: data.workDepartmentsReady
+        ? adminContent.adminControl.readyLabel
+        : `${adminContent.adminControl.missingTableLabel}${
+            data.workDepartmentsCode ? ` (${data.workDepartmentsCode})` : ""
+          }`,
+    },
+    {
+      label: adminContent.adminControl.workTasksTableStatusLabel,
+      ready: data.workTasksTableReady,
+      text: data.workTasksTableReady
+        ? adminContent.adminControl.readyLabel
+        : adminContent.adminControl.missingTableLabel,
+    },
+    {
+      label: adminContent.adminControl.workSessionsTableStatusLabel,
+      ready: data.workSessionsTableReady,
+      text: data.workSessionsTableReady
+        ? adminContent.adminControl.readyLabel
+        : adminContent.adminControl.missingTableLabel,
+    },
+    {
+      label: adminContent.adminControl.workSubmissionsTableStatusLabel,
+      ready: data.workSubmissionsTableReady,
+      text: data.workSubmissionsTableReady
+        ? adminContent.adminControl.readyLabel
+        : adminContent.adminControl.missingTableLabel,
+    },
+    {
+      label: adminContent.adminControl.notificationsTableStatusLabel,
+      ready: data.notificationsTableReady,
+      text: data.notificationsTableReady
+        ? adminContent.adminControl.readyLabel
+        : adminContent.adminControl.missingTableLabel,
+    },
+  ];
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
-            <span className="text-[var(--color-text)]">
-              {adminContent.adminControl.dbStatusLabel}
-            </span>
-            <span
-              className={
-                data.dbConnected
-                  ? "font-semibold text-[var(--color-text)]"
-                  : "font-semibold text-[var(--color-accent)]"
-              }
+  const healthPanel = (
+    <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
+      <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
+        {adminContent.adminControl.healthHeading}
+      </h2>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {data.health.map((item) => {
+          const statusText = !item.present
+            ? adminContent.adminControl.missingLabel
+            : item.note === "weak-secret"
+              ? adminContent.adminControl.weakSecretLabel
+              : adminContent.adminControl.okLabel;
+          const isHealthy = item.present && item.note !== "weak-secret";
+
+          return (
+            <div
+              key={item.key}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px]"
             >
-              {data.dbConnected
-                ? `${adminContent.adminControl.connectedLabel} (${data.dbLatencyMs ?? 0} ms)`
-                : `${adminContent.adminControl.unreachableLabel}${
-                    data.dbDiagnostic ? ` (${data.dbDiagnostic})` : ""
-                  }`}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
-            <span className="text-[var(--color-text)]">
-              {adminContent.adminControl.eventsTableStatusLabel}
-            </span>
-            <span
-              className={
-                data.eventsTableReady
-                  ? "font-semibold text-[var(--color-text)]"
-                  : "font-semibold text-[var(--color-accent)]"
-              }
-            >
-              {data.eventsTableReady
-                ? `${adminContent.adminControl.readyLabel} (${data.eventsRowCount ?? 0} ${adminContent.adminControl.eventsReadySuffix})`
-                : data.eventsTableDiagnostic ??
-                  adminContent.adminControl.eventsMissingLabel}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
-            <span className="text-[var(--color-text)]">
-              {adminContent.adminControl.siteSectionsTableStatusLabel}
-            </span>
-            <span
-              className={
-                data.siteSectionsTableReady
-                  ? "font-semibold text-[var(--color-text)]"
-                  : "font-semibold text-[var(--color-accent)]"
-              }
-            >
-              {data.siteSectionsTableReady
-                ? adminContent.adminControl.readyLabel
-                : `${adminContent.adminControl.missingTableLabel}${
-                    data.siteSectionsTableCode
-                      ? ` (${data.siteSectionsTableCode})`
-                      : ""
-                  }`}
-            </span>
-          </div>
-
-          {accessResult ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
-              <span className="text-[var(--color-text)]">
-                {adminContent.adminControl.adminAccessTableStatusLabel}
+              <span className="hud-wrap-anywhere text-[var(--color-text)]">
+                {item.key}
               </span>
               <span
                 className={
-                  accessResult.tableReady
+                  isHealthy
                     ? "font-semibold text-[var(--color-text)]"
                     : "font-semibold text-[var(--color-accent)]"
                 }
               >
-                {accessResult.tableReady
-                  ? adminContent.adminControl.readyLabel
-                  : `${adminContent.adminControl.missingTableLabel}${
-                      accessResult.tableCode
-                        ? ` (${accessResult.tableCode})`
-                        : ""
-                    }`}
+                {statusText}
               </span>
             </div>
-          ) : null}
+          );
+        })}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
+          <span className="text-[var(--color-text)]">
+            {adminContent.adminControl.supabaseHostLabel}
+          </span>
+          <span className="hud-wrap-anywhere font-semibold text-[var(--color-text)]">
+            {data.supabaseHost ?? adminContent.adminControl.missingLabel}
+          </span>
         </div>
-      </section>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
+          <span className="text-[var(--color-text)]">
+            {adminContent.adminControl.dbStatusLabel}
+          </span>
+          <span
+            className={
+              data.dbConnected
+                ? "font-semibold text-[var(--color-text)]"
+                : "font-semibold text-[var(--color-accent)]"
+            }
+          >
+            {data.dbConnected
+              ? `${adminContent.adminControl.connectedLabel} (${data.dbLatencyMs ?? 0} ms)`
+              : `${adminContent.adminControl.unreachableLabel}${
+                  data.dbDiagnostic ? ` (${data.dbDiagnostic})` : ""
+                }`}
+          </span>
+        </div>
+
+        {healthTableRows.map((row) => (
+          <div
+            key={row.label}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2"
+          >
+            <span className="text-[var(--color-text)]">{row.label}</span>
+            <span
+              className={
+                row.ready
+                  ? "font-semibold text-[var(--color-text)]"
+                  : "font-semibold text-[var(--color-accent)]"
+              }
+            >
+              {row.text}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
+  return (
+    <div className="w-full min-w-0 space-y-6">
+      <header className="flex flex-col justify-between gap-4 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-surface)] p-4 sm:flex-row sm:items-center sm:p-6">
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
+              {adminContent.adminControl.bannerCode}
+            </p>
+            <span className="hud-wrap-anywhere rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--color-text)]">
+              {data.adminEmail}
+            </span>
+            <span className="rounded-[4px] border border-[var(--color-accent)] bg-[var(--color-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-[var(--color-accent)]">
+              {adminContent.adminControl.accessManager.accessLevelPrefix}:{" "}
+              {getAdminRoleBadgeLabel(data.adminRole)}
+            </span>
+          </div>
+          <h1 className="font-display text-[32px] font-bold uppercase leading-[0.95] text-[var(--color-text)] sm:text-[40px]">
+            {adminContent.adminControl.title}
+          </h1>
+          <p className="text-[14px] text-[var(--color-muted)]">
+            {adminContent.adminControl.subtitle}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
+          >
+            {adminContent.adminControl.liveSiteLabel}
+          </Link>
+          <Link
+            href="/lab"
+            className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
+          >
+            {adminContent.adminControl.labSandboxLabel}
+          </Link>
+          <form action={adminSignOut}>
+            <button
+              type="submit"
+              className="min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
+            >
+              {adminContent.adminSignOut}
+            </button>
+          </form>
+        </div>
+      </header>
+
+      {!data.serviceConfigured ? (
+        <aside
+          role="status"
+          className="rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-4 py-3 font-mono text-[13px] font-semibold text-[var(--color-accent)]"
+        >
+          {adminContent.adminControl.serviceKeyMissingNotice}
+        </aside>
+      ) : null}
+
+      <AdminTabsShell
+        initialTab={initialTab}
+        overviewPanel={overviewPanel}
+        eventsPanel={eventsPanel}
+        registrationsPanel={registrationsPanel}
+        teamPanel={teamPanel}
+        healthPanel={healthPanel}
+      />
     </div>
   );
 }

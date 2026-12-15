@@ -4,9 +4,13 @@ create table if not exists public.profiles (
   full_name text,
   college text,
   phone text,
+  last_seen_at timestamptz default now(),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.profiles
+  add column if not exists last_seen_at timestamptz default now();
 
 create table if not exists public.events (
   slug text primary key check (
@@ -83,13 +87,37 @@ create table if not exists public.admin_access (
     email = lower(trim(email))
     and length(email) between 5 and 254
   ),
-  role text not null default 'admin' check (role in ('admin', 'coordinator')),
+  role text not null default 'team_member' check (
+    role in ('senior_admin', 'admin', 'team_head', 'team_member')
+  ),
+  department_slugs text[] not null default '{}'::text[],
+  event_slugs text[] not null default '{}'::text[],
   added_by text not null,
   note text check (note is null or length(note) <= 120),
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.admin_access
+  add column if not exists department_slugs text[] not null default '{}'::text[];
+
+alter table public.admin_access
+  add column if not exists event_slugs text[] not null default '{}'::text[];
+
+alter table public.admin_access
+  drop constraint if exists admin_access_role_check;
+
+update public.admin_access
+  set role = 'team_head'
+  where role = 'coordinator';
+
+alter table public.admin_access
+  alter column role set default 'team_member';
+
+alter table public.admin_access
+  add constraint admin_access_role_check
+  check (role in ('senior_admin', 'admin', 'team_head', 'team_member'));
 
 create table if not exists public.site_sections (
   key text primary key check (
@@ -99,6 +127,127 @@ create table if not exists public.site_sections (
   updated_by text,
   updated_at timestamptz not null default now()
 );
+
+create table if not exists public.work_departments (
+  slug text primary key check (
+    char_length(slug) <= 60
+    and slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+  ),
+  name text not null check (char_length(trim(name)) between 2 and 80),
+  description text not null default '',
+  is_active boolean not null default true,
+  sort_order integer not null default 100,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.work_tasks (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(trim(title)) between 3 and 160),
+  description text not null default '' check (char_length(description) <= 2000),
+  department_slug text references public.work_departments(slug) on delete set null,
+  event_slug text references public.events(slug) on delete set null,
+  assigned_to_email text not null check (
+    assigned_to_email = lower(trim(assigned_to_email))
+  ),
+  assigned_to_user_id uuid references auth.users(id) on delete set null,
+  assigned_by_email text not null,
+  priority text not null default 'normal' check (
+    priority in ('low', 'normal', 'high', 'urgent')
+  ),
+  status text not null default 'todo' check (
+    status in ('todo', 'in_progress', 'submitted', 'approved', 'changes_requested')
+  ),
+  due_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists work_tasks_assignee_status_created_idx
+  on public.work_tasks (assigned_to_email, status, created_at desc);
+
+create index if not exists work_tasks_dept_event_idx
+  on public.work_tasks (department_slug, event_slug);
+
+create table if not exists public.work_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  user_email text not null,
+  task_id uuid references public.work_tasks(id) on delete set null,
+  department_slug text references public.work_departments(slug) on delete set null,
+  event_slug text references public.events(slug) on delete set null,
+  status text not null default 'active' check (
+    status in ('active', 'on_break', 'submitted', 'flagged_stale')
+  ),
+  started_at timestamptz not null default now(),
+  last_resumed_at timestamptz,
+  paused_at timestamptz,
+  ended_at timestamptz,
+  accumulated_seconds integer not null default 0 check (accumulated_seconds >= 0),
+  total_break_seconds integer not null default 0 check (total_break_seconds >= 0),
+  work_summary text check (work_summary is null or char_length(work_summary) <= 2000),
+  review_status text not null default 'pending' check (
+    review_status in ('pending', 'approved', 'changes_requested')
+  ),
+  reviewed_by text,
+  review_note text check (review_note is null or char_length(review_note) <= 1000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create unique index if not exists work_sessions_one_open_per_user_idx
+  on public.work_sessions (user_id)
+  where status in ('active', 'on_break');
+
+create index if not exists work_sessions_user_created_idx
+  on public.work_sessions (user_id, created_at desc);
+
+create index if not exists work_sessions_review_created_idx
+  on public.work_sessions (review_status, created_at desc);
+
+create table if not exists public.work_submissions (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null references public.work_sessions(id) on delete cascade,
+  task_id uuid references public.work_tasks(id) on delete set null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null check (kind in ('file', 'link')),
+  file_name text not null check (char_length(trim(file_name)) between 1 and 200),
+  storage_path text,
+  mime_type text,
+  file_size_bytes integer check (
+    file_size_bytes is null
+    or (file_size_bytes > 0 and file_size_bytes <= 5242880)
+  ),
+  external_url text,
+  sha256_hash text,
+  created_at timestamptz not null default now(),
+  check (
+    (kind = 'file' and storage_path is not null and file_size_bytes is not null)
+    or (kind = 'link' and external_url is not null)
+  )
+);
+
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  recipient_email text not null check (
+    recipient_email = lower(trim(recipient_email))
+  ),
+  recipient_user_id uuid references auth.users(id) on delete set null,
+  type text not null check (
+    type in ('task_assigned', 'submission_reviewed', 'role_updated', 'system')
+  ),
+  title text not null check (char_length(trim(title)) between 2 and 160),
+  body text not null check (char_length(trim(body)) between 1 and 1000),
+  link_path text not null default '/workspace',
+  is_read boolean not null default false,
+  email_status text not null default 'pending' check (
+    email_status in ('pending', 'sent', 'skipped', 'failed')
+  ),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists notifications_recipient_read_created_idx
+  on public.notifications (recipient_email, is_read, created_at desc);
 
 create or replace function public.set_updated_at()
 returns trigger
@@ -136,24 +285,41 @@ create trigger site_sections_set_updated_at
 before update on public.site_sections
 for each row execute function public.set_updated_at();
 
+drop trigger if exists work_departments_set_updated_at on public.work_departments;
+create trigger work_departments_set_updated_at
+before update on public.work_departments
+for each row execute function public.set_updated_at();
+
+drop trigger if exists work_tasks_set_updated_at on public.work_tasks;
+create trigger work_tasks_set_updated_at
+before update on public.work_tasks
+for each row execute function public.set_updated_at();
+
+drop trigger if exists work_sessions_set_updated_at on public.work_sessions;
+create trigger work_sessions_set_updated_at
+before update on public.work_sessions
+for each row execute function public.set_updated_at();
+
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer set search_path = ''
 as $$
 begin
-  insert into public.profiles (id, email, full_name)
+  insert into public.profiles (id, email, full_name, last_seen_at)
   values (
     new.id,
     coalesce(new.email, ''),
     coalesce(
       new.raw_user_meta_data ->> 'full_name',
       new.raw_user_meta_data ->> 'name'
-    )
+    ),
+    now()
   )
   on conflict (id) do update
     set email = excluded.email,
         full_name = coalesce(excluded.full_name, public.profiles.full_name),
+        last_seen_at = now(),
         updated_at = now();
   return new;
 end;
@@ -212,6 +378,11 @@ alter table public.rate_limits enable row level security;
 alter table public.admin_audit_logs enable row level security;
 alter table public.admin_access enable row level security;
 alter table public.site_sections enable row level security;
+alter table public.work_departments enable row level security;
+alter table public.work_tasks enable row level security;
+alter table public.work_sessions enable row level security;
+alter table public.work_submissions enable row level security;
+alter table public.notifications enable row level security;
 
 drop policy if exists "anyone reads site sections" on public.site_sections;
 create policy "anyone reads site sections" on public.site_sections
@@ -269,6 +440,15 @@ values
   ('m-code', 'Q-10', 'M-Code', 'pre', 'TBA', 'TBA', 'TBA', 'TBA', 'TBA', 'TBA', 'TBA', '/images/events/m-code.svg', '["TBA"]'::jsonb, true, 100)
 on conflict (slug) do nothing;
 
+insert into public.work_departments (slug, name, description, is_active, sort_order)
+values
+  ('design', 'Design', 'Visual identity, posters, stage graphics, and print layouts.', true, 10),
+  ('production-decoration', 'Production & Decoration', 'Campus fabrication, booths, signage, and stage setup.', true, 20),
+  ('sponsorship', 'Sponsorship', 'Corporate outreach, proposals, deliverables, and partner decks.', true, 30),
+  ('publicity', 'Publicity', 'Social campaigns, campus outreach, and external college promotions.', true, 40),
+  ('content', 'Content', 'Copywriting, rulesets, announcements, and event scripts.', true, 50)
+on conflict (slug) do nothing;
+
 insert into public.profiles (id, email, full_name)
 select
   id,
@@ -283,7 +463,9 @@ grant all privileges on all sequences in schema public to service_role;
 
 revoke all on public.profiles, public.events, public.event_registrations,
   public.accommodation_requests, public.rate_limits, public.admin_audit_logs,
-  public.admin_access, public.site_sections
+  public.admin_access, public.site_sections, public.work_departments,
+  public.work_tasks, public.work_sessions, public.work_submissions,
+  public.notifications
   from anon, authenticated;
 
 grant select on public.events to anon, authenticated;
@@ -291,6 +473,5 @@ grant select on public.site_sections to anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert on public.event_registrations to authenticated;
 grant select, insert on public.accommodation_requests to authenticated;
-grant all privileges on public.admin_access to service_role;
 
 notify pgrst, 'reload schema';

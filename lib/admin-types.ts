@@ -3,7 +3,9 @@ import type { DetailRow } from "@/content/site";
 import type { SponsorItem } from "@/content/sponsors";
 import type { TeamMember } from "@/content/team";
 
-export type AdminRole = "owner" | "admin" | "coordinator";
+export type TeamRole = "senior_admin" | "admin" | "team_head" | "team_member";
+export type AdminPanelRole = "senior_admin" | "admin";
+export type AdminRole = AdminPanelRole;
 export type SiteSectionKey = "merch" | "accommodation" | "sponsors" | "team";
 
 export interface LiveMerchConfig {
@@ -88,9 +90,35 @@ export interface AdminAuditLogRow {
   created_at: string;
 }
 
+export interface WorkDepartmentRow {
+  slug: string;
+  name: string;
+  description: string;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+  taskCount: number;
+}
+
+export interface WorkDepartmentsLoadResult {
+  tableReady: boolean;
+  tableCode: string | null;
+  departments: WorkDepartmentRow[];
+}
+
+export interface ProfileDirectoryEntry {
+  id: string;
+  email: string;
+  full_name: string | null;
+  last_seen_at: string | null;
+}
+
 export interface AdminAccessRecord {
   email: string;
-  role: "admin" | "coordinator";
+  role: TeamRole;
+  department_slugs: string[];
+  event_slugs: string[];
   added_by: string;
   note: string | null;
   is_active: boolean;
@@ -101,8 +129,9 @@ export interface AdminAccessRecord {
 export interface AdminAccessLoadResult {
   tableReady: boolean;
   tableCode: string | null;
-  ownerEmails: string[];
+  seniorAdminEnvEmails: string[];
   entries: AdminAccessRecord[];
+  profiles: ProfileDirectoryEntry[];
 }
 
 export interface AdminEventCount {
@@ -145,6 +174,7 @@ export interface AdminEnvHealthItem {
 export interface AdminDashboardData {
   adminEmail: string;
   adminRole: AdminRole;
+  isEnvOwner: boolean;
   supabaseHost: string | null;
   serviceConfigured: boolean;
   dbConnected: boolean;
@@ -155,6 +185,14 @@ export interface AdminDashboardData {
   eventsTableDiagnostic: string | null;
   siteSectionsTableReady: boolean;
   siteSectionsTableCode: string | null;
+  workDepartmentsReady: boolean;
+  workDepartmentsCode: string | null;
+  workTablesReady: boolean;
+  workTablesDiagnostic: string | null;
+  workTasksTableReady: boolean;
+  workSessionsTableReady: boolean;
+  workSubmissionsTableReady: boolean;
+  notificationsTableReady: boolean;
   metrics: {
     profilesCount: number;
     registrationsCount: number;

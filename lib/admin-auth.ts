@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import type { AdminRole } from "@/lib/admin-types";
+import type { AdminPanelRole, TeamRole } from "@/lib/admin-types";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin-client";
 
 export const ADMIN_COOKIE_NAME = "metallum_admin_session";
@@ -13,9 +13,18 @@ export interface AdminSessionPayload {
   exp: number;
 }
 
+export interface TeamAccessResolution {
+  allowed: boolean;
+  role: TeamRole | null;
+  isEnvOwner: boolean;
+  departmentSlugs: string[];
+  eventSlugs: string[];
+}
+
 export interface AdminAccessResolution {
   allowed: boolean;
-  role: AdminRole | null;
+  role: AdminPanelRole | null;
+  isEnvOwner: boolean;
 }
 
 function sha256(value: string): Buffer {
@@ -36,7 +45,7 @@ export function getAllowedAdminEmails(): Set<string> {
   );
 }
 
-export function isOwnerEmail(email: string | null | undefined): boolean {
+export function isEnvSeniorAdmin(email: string | null | undefined): boolean {
   if (!email) {
     return false;
   }
@@ -47,48 +56,106 @@ export function isOwnerEmail(email: string | null | undefined): boolean {
   return getAllowedAdminEmails().has(normalized);
 }
 
-export async function resolveAdminAccess(
+function isTeamRole(raw: unknown): raw is TeamRole {
+  return (
+    raw === "senior_admin" ||
+    raw === "admin" ||
+    raw === "team_head" ||
+    raw === "team_member"
+  );
+}
+
+function normalizeSlugArray(raw: unknown): string[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export async function resolveTeamAccess(
   email: string | null | undefined,
   emailVerified = true
-): Promise<AdminAccessResolution> {
+): Promise<TeamAccessResolution> {
+  const denied: TeamAccessResolution = {
+    allowed: false,
+    role: null,
+    isEnvOwner: false,
+    departmentSlugs: [],
+    eventSlugs: [],
+  };
+
   if (!emailVerified || !email) {
-    return { allowed: false, role: null };
+    return denied;
   }
 
   const normalized = email.trim().toLowerCase();
   if (!normalized || !normalized.includes("@")) {
-    return { allowed: false, role: null };
+    return denied;
   }
 
-  if (isOwnerEmail(normalized)) {
-    return { allowed: true, role: "owner" };
+  if (isEnvSeniorAdmin(normalized)) {
+    return {
+      allowed: true,
+      role: "senior_admin",
+      isEnvOwner: true,
+      departmentSlugs: [],
+      eventSlugs: [],
+    };
   }
 
   const adminClient = createAdminSupabaseClient();
   if (!adminClient) {
-    return { allowed: false, role: null };
+    return denied;
   }
 
   try {
     const { data, error } = await adminClient
       .from("admin_access")
-      .select("role, is_active")
+      .select("role, is_active, department_slugs, event_slugs")
       .eq("email", normalized)
       .eq("is_active", true)
       .maybeSingle();
 
     if (error || !data || !data.is_active) {
-      return { allowed: false, role: null };
+      return denied;
     }
 
-    if (data.role === "admin" || data.role === "coordinator") {
-      return { allowed: true, role: data.role };
+    if (!isTeamRole(data.role)) {
+      return denied;
     }
 
-    return { allowed: false, role: null };
+    return {
+      allowed: true,
+      role: data.role,
+      isEnvOwner: false,
+      departmentSlugs: normalizeSlugArray(data.department_slugs),
+      eventSlugs: normalizeSlugArray(data.event_slugs),
+    };
   } catch {
-    return { allowed: false, role: null };
+    return denied;
   }
+}
+
+export async function resolveAdminAccess(
+  email: string | null | undefined,
+  emailVerified = true
+): Promise<AdminAccessResolution> {
+  const teamAccess = await resolveTeamAccess(email, emailVerified);
+  if (
+    !teamAccess.allowed ||
+    (teamAccess.role !== "senior_admin" && teamAccess.role !== "admin")
+  ) {
+    return { allowed: false, role: null, isEnvOwner: false };
+  }
+
+  return {
+    allowed: true,
+    role: teamAccess.role,
+    isEnvOwner: teamAccess.isEnvOwner,
+  };
 }
 
 export function verifyAdminPasscode(passcode: string): boolean {

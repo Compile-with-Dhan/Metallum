@@ -19,8 +19,12 @@ function isNoIndexPath(pathname: string): boolean {
     pathname.startsWith("/lab/") ||
     pathname === "/profile" ||
     pathname.startsWith("/profile/") ||
+    pathname === "/workspace" ||
+    pathname.startsWith("/workspace/") ||
     pathname === "/api/admin" ||
-    pathname.startsWith("/api/admin/")
+    pathname.startsWith("/api/admin/") ||
+    pathname === "/api/workspace" ||
+    pathname.startsWith("/api/workspace/")
   );
 }
 
@@ -84,7 +88,10 @@ export async function proxy(request: NextRequest) {
   if (
     config &&
     !hasClaims &&
-    (normalizedPath === "/profile" || normalizedPath.startsWith("/profile/"))
+    (normalizedPath === "/profile" ||
+      normalizedPath.startsWith("/profile/") ||
+      normalizedPath === "/workspace" ||
+      normalizedPath.startsWith("/workspace/"))
   ) {
     const redirectResponse = NextResponse.redirect(
       new URL("/?auth=required", request.url)

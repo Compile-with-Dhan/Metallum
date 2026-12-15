@@ -61,6 +61,11 @@ export interface AdminContentConfig {
     eventsMissingLabel: string;
     siteSectionsTableStatusLabel: string;
     adminAccessTableStatusLabel: string;
+    workDepartmentsTableStatusLabel: string;
+    workTasksTableStatusLabel: string;
+    workSessionsTableStatusLabel: string;
+    workSubmissionsTableStatusLabel: string;
+    notificationsTableStatusLabel: string;
     readyLabel: string;
     missingTableLabel: string;
     okLabel: string;
@@ -68,6 +73,14 @@ export interface AdminContentConfig {
     weakSecretLabel: string;
     connectedLabel: string;
     unreachableLabel: string;
+    workspaceTabs: {
+      overview: string;
+      eventsCms: string;
+      registrations: string;
+      teamDepts: string;
+      health: string;
+    };
+    overviewQuickNote: string;
     headers: {
       participant: string;
       email: string;
@@ -128,16 +141,30 @@ export interface AdminContentConfig {
       heading: string;
       accessLevelPrefix: string;
       setupBanner: string;
+      profilePickerLabel: string;
+      profileSearchPlaceholder: string;
+      profilePickerPlaceholder: string;
+      noMatchingProfiles: string;
       emailLabel: string;
       emailPlaceholder: string;
       roleLabel: string;
+      seniorAdminRoleOption: string;
       adminRoleOption: string;
-      coordinatorRoleOption: string;
+      teamHeadRoleOption: string;
+      teamMemberRoleOption: string;
+      seniorAdminShortLabel: string;
+      adminShortLabel: string;
+      teamHeadShortLabel: string;
+      teamMemberShortLabel: string;
+      assignedDepartmentsLabel: string;
+      assignedEventsLabel: string;
+      noDepartmentsAvailable: string;
+      noEventsAvailable: string;
       noteLabel: string;
       notePlaceholder: string;
       grantButtonLabel: string;
       grantingLabel: string;
-      ownerEnvBadge: string;
+      seniorAdminEnvBadge: string;
       activeBadge: string;
       revokedBadge: string;
       addedByPrefix: string;
@@ -147,6 +174,34 @@ export interface AdminContentConfig {
       confirmRemoveLabel: string;
       cancelRemoveLabel: string;
       noEntries: string;
+      editScopeLabel: string;
+    };
+    departmentsManager: {
+      heading: string;
+      notInitializedBanner: string;
+      addToggleLabel: string;
+      closeFormLabel: string;
+      createSubmitLabel: string;
+      updateSubmitLabel: string;
+      savingLabel: string;
+      editLabel: string;
+      cancelEditLabel: string;
+      archiveLabel: string;
+      restoreLabel: string;
+      deleteLabel: string;
+      confirmDeleteLabel: string;
+      cancelDeleteLabel: string;
+      activeBadge: string;
+      archivedBadge: string;
+      tasksSuffix: string;
+      deleteBlockedHint: string;
+      noDepartments: string;
+      fields: {
+        name: string;
+        slug: string;
+        description: string;
+        sortOrder: string;
+      };
     };
     siteSectionsManager: {
       heading: string;
@@ -286,6 +341,11 @@ export const adminContent: AdminContentConfig = {
     eventsMissingLabel: "MISSING / NOT EXPOSED",
     siteSectionsTableStatusLabel: "Site Sections Table (public.site_sections)",
     adminAccessTableStatusLabel: "Admin Access Table (public.admin_access)",
+    workDepartmentsTableStatusLabel: "Departments Table (public.work_departments)",
+    workTasksTableStatusLabel: "Work Tasks Table (public.work_tasks)",
+    workSessionsTableStatusLabel: "Work Sessions Table (public.work_sessions)",
+    workSubmissionsTableStatusLabel: "Work Submissions Table (public.work_submissions)",
+    notificationsTableStatusLabel: "Notifications Table (public.notifications)",
     readyLabel: "READY",
     missingTableLabel: "MISSING / NOT EXPOSED",
     okLabel: "OK",
@@ -293,6 +353,15 @@ export const adminContent: AdminContentConfig = {
     weakSecretLabel: "WEAK (< 32 CHARS)",
     connectedLabel: "CONNECTED",
     unreachableLabel: "UNREACHABLE",
+    workspaceTabs: {
+      overview: "Overview",
+      eventsCms: "Events & CMS",
+      registrations: "Registrations",
+      teamDepts: "Team & Depts",
+      health: "System Health",
+    },
+    overviewQuickNote:
+      "Live database metrics, event breakdowns, and recent administrative activity.",
     headers: {
       participant: "Participant",
       email: "Email",
@@ -351,20 +420,34 @@ export const adminContent: AdminContentConfig = {
       },
     },
     accessManager: {
-      heading: "Admin Access Control",
+      heading: "Team Roster & Access Control",
       accessLevelPrefix: "ACCESS LEVEL",
       setupBanner:
         "ADMIN ACCESS TABLE NOT INITIALIZED — Run supabase/schema.sql in Supabase SQL Editor",
+      profilePickerLabel: "Select registered user (public.profiles)",
+      profileSearchPlaceholder: "Filter registered users by name or Gmail...",
+      profilePickerPlaceholder: "Choose a logged-in Google account...",
+      noMatchingProfiles: "No matching registered Google accounts found.",
       emailLabel: "Google Email",
       emailPlaceholder: "teammate@gmail.com",
       roleLabel: "Role",
-      adminRoleOption: "Admin (Events, Registrations & Accommodation)",
-      coordinatorRoleOption: "Coordinator (View Registrations & CSV Export)",
+      seniorAdminRoleOption: "Senior Admin (Top Coordinator)",
+      adminRoleOption: "Admin (Assistant Coordinator)",
+      teamHeadRoleOption: "Team Head (Event / Dept Head)",
+      teamMemberRoleOption: "Team Member (Crew)",
+      seniorAdminShortLabel: "Senior Admin",
+      adminShortLabel: "Admin",
+      teamHeadShortLabel: "Team Head",
+      teamMemberShortLabel: "Team Member",
+      assignedDepartmentsLabel: "Assigned Departments",
+      assignedEventsLabel: "Assigned Events",
+      noDepartmentsAvailable: "No active departments configured.",
+      noEventsAvailable: "No events configured.",
       noteLabel: "Note (optional)",
-      notePlaceholder: "Events Head",
-      grantButtonLabel: "GRANT ACCESS",
-      grantingLabel: "Granting...",
-      ownerEnvBadge: "OWNER (ENV)",
+      notePlaceholder: "Design Head / Events Crew",
+      grantButtonLabel: "SAVE TEAM ACCESS",
+      grantingLabel: "Saving...",
+      seniorAdminEnvBadge: "SENIOR ADMIN (ENV)",
       activeBadge: "ACTIVE",
       revokedBadge: "REVOKED",
       addedByPrefix: "Added by",
@@ -373,7 +456,36 @@ export const adminContent: AdminContentConfig = {
       removeLabel: "Remove",
       confirmRemoveLabel: "Confirm Remove",
       cancelRemoveLabel: "Keep",
-      noEntries: "No additional DB admins or coordinators added yet.",
+      noEntries: "No additional coordinators or crew added yet.",
+      editScopeLabel: "Load into Form",
+    },
+    departmentsManager: {
+      heading: "Work Departments",
+      notInitializedBanner:
+        "DEPARTMENTS TABLE NOT INITIALIZED (PGRST205) — Run supabase/schema.sql in Supabase SQL Editor",
+      addToggleLabel: "+ Add Department",
+      closeFormLabel: "Close Form",
+      createSubmitLabel: "Create Department",
+      updateSubmitLabel: "Save Changes",
+      savingLabel: "Saving...",
+      editLabel: "Edit",
+      cancelEditLabel: "Cancel",
+      archiveLabel: "Archive",
+      restoreLabel: "Restore",
+      deleteLabel: "Delete",
+      confirmDeleteLabel: "Confirm Delete",
+      cancelDeleteLabel: "Keep",
+      activeBadge: "ACTIVE",
+      archivedBadge: "ARCHIVED",
+      tasksSuffix: "tasks",
+      deleteBlockedHint: "Archive instead (has linked tasks or sessions)",
+      noDepartments: "No departments found in database.",
+      fields: {
+        name: "Department Name",
+        slug: "Slug (URL ID)",
+        description: "Description (optional)",
+        sortOrder: "Sort Order",
+      },
     },
     siteSectionsManager: {
       heading: "Manage Site Content",

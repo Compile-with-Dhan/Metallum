@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isOwnerEmail } from "@/lib/admin-auth";
-import { requireOwnerSession } from "@/lib/admin-session";
+import { isEnvSeniorAdmin } from "@/lib/admin-auth";
+import { requireAdminSession } from "@/lib/admin-session";
+import type { TeamRole } from "@/lib/admin-types";
 import {
   createAdminSupabaseClient,
   writeAdminAuditLog,
@@ -29,21 +30,45 @@ export type AdminAccessActionState =
       fieldErrors?: AdminAccessFieldErrors;
     };
 
+const ROLE_LABELS: Record<TeamRole, string> = {
+  senior_admin: "Senior Admin",
+  admin: "Admin",
+  team_head: "Team Head",
+  team_member: "Team Member",
+};
+
 function getField(formData: FormData, key: string): string {
   const raw = formData.get(key);
   return typeof raw === "string" ? raw : "";
+}
+
+function getFieldArray(formData: FormData, key: string): string[] {
+  return formData
+    .getAll(key)
+    .filter((value): value is string => typeof value === "string");
+}
+
+function isEscalatedRole(role: string | null | undefined): boolean {
+  return role === "senior_admin" || role === "admin";
+}
+
+function revalidateAccessPaths(): void {
+  revalidatePath("/admin");
+  revalidatePath("/workspace");
 }
 
 export async function grantAdminAccessAction(
   _prevState: AdminAccessActionState,
   formData: FormData
 ): Promise<AdminAccessActionState> {
-  const owner = await requireOwnerSession();
+  const actor = await requireAdminSession();
 
   const validated = validateAdminAccessInput({
     email: getField(formData, "email"),
     role: getField(formData, "role"),
     note: getField(formData, "note"),
+    departmentSlugs: getFieldArray(formData, "departmentSlugs"),
+    eventSlugs: getFieldArray(formData, "eventSlugs"),
   });
 
   if (!validated.data) {
@@ -54,11 +79,23 @@ export async function grantAdminAccessAction(
     };
   }
 
-  if (isOwnerEmail(validated.data.email)) {
+  if (isEnvSeniorAdmin(validated.data.email)) {
     return {
       ok: false,
-      error: "This email is already a permanent owner.",
-      fieldErrors: { email: "This email is already a permanent owner." },
+      error: "This email is already a permanent Senior Admin (ENV).",
+      fieldErrors: {
+        email: "This email is already a permanent Senior Admin (ENV).",
+      },
+    };
+  }
+
+  if (actor.role !== "senior_admin" && isEscalatedRole(validated.data.role)) {
+    return {
+      ok: false,
+      error: "Only Senior Admins can manage Admin or Senior Admin roles.",
+      fieldErrors: {
+        role: "Only Senior Admins can assign Admin or Senior Admin roles.",
+      },
     };
   }
 
@@ -67,13 +104,32 @@ export async function grantAdminAccessAction(
     return { ok: false, error: "Supabase secret key is not configured." };
   }
 
+  const { data: existingEntry } = await adminClient
+    .from("admin_access")
+    .select("role")
+    .eq("email", validated.data.email)
+    .maybeSingle();
+
+  if (
+    actor.role !== "senior_admin" &&
+    existingEntry &&
+    isEscalatedRole(existingEntry.role)
+  ) {
+    return {
+      ok: false,
+      error: "Only Senior Admins can manage Admin or Senior Admin roles.",
+    };
+  }
+
   const { error } = await adminClient.from("admin_access").upsert(
     {
       email: validated.data.email,
       role: validated.data.role,
+      department_slugs: validated.data.departmentSlugs,
+      event_slugs: validated.data.eventSlugs,
       note: validated.data.note,
       is_active: true,
-      added_by: owner.email,
+      added_by: actor.email,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "email" }
@@ -84,20 +140,49 @@ export async function grantAdminAccessAction(
       code: error.code ?? null,
       message: error.message,
     });
-    return { ok: false, error: "Could not grant admin access." };
+    return { ok: false, error: "Could not save team member access." };
+  }
+
+  const { data: recipientProfile } = await adminClient
+    .from("profiles")
+    .select("id")
+    .ilike("email", validated.data.email)
+    .maybeSingle();
+
+  const roleDisplay = ROLE_LABELS[validated.data.role];
+  const notificationBody = `Your Metallum role was updated to ${roleDisplay} by ${actor.email}.`;
+  const { error: notifError } = await adminClient.from("notifications").insert({
+    recipient_email: validated.data.email,
+    recipient_user_id: recipientProfile?.id ?? null,
+    type: "role_updated",
+    title: `Role Assigned: ${roleDisplay}`,
+    body: notificationBody,
+    link_path: isEscalatedRole(validated.data.role) ? "/admin" : "/workspace",
+    email_status: "skipped",
+  });
+
+  if (
+    notifError &&
+    notifError.code !== "PGRST205" &&
+    notifError.code !== "42P01"
+  ) {
+    console.error("[admin-access] notification insert failed", {
+      code: notifError.code ?? null,
+      message: notifError.message,
+    });
   }
 
   await writeAdminAuditLog(
-    owner.email,
+    actor.email,
     "admin_access_grant",
     `${validated.data.email}:${validated.data.role}`
   );
-  revalidatePath("/admin");
+  revalidateAccessPaths();
 
   return {
     ok: true,
     data: {
-      message: `Access granted to ${validated.data.email} (${validated.data.role}).`,
+      message: `Access updated for ${validated.data.email} (${roleDisplay}).`,
     },
   };
 }
@@ -106,19 +191,36 @@ export async function revokeAdminAccessAction(
   email: string,
   nextActive = false
 ): Promise<AdminAccessActionState> {
-  const owner = await requireOwnerSession();
+  const actor = await requireAdminSession();
   const normalized = normalizeAdminEmail(email);
 
-  if (!normalized || isOwnerEmail(normalized) || normalized === owner.email) {
+  if (!normalized || isEnvSeniorAdmin(normalized) || normalized === actor.email) {
     return {
       ok: false,
-      error: "Cannot revoke a permanent owner account.",
+      error: "Cannot revoke a permanent Senior Admin or your own account.",
     };
   }
 
   const adminClient = createAdminSupabaseClient();
   if (!adminClient) {
     return { ok: false, error: "Supabase secret key is not configured." };
+  }
+
+  const { data: existingEntry } = await adminClient
+    .from("admin_access")
+    .select("role")
+    .eq("email", normalized)
+    .maybeSingle();
+
+  if (
+    actor.role !== "senior_admin" &&
+    existingEntry &&
+    isEscalatedRole(existingEntry.role)
+  ) {
+    return {
+      ok: false,
+      error: "Only Senior Admins can manage Admin or Senior Admin roles.",
+    };
   }
 
   const { error } = await adminClient
@@ -138,11 +240,11 @@ export async function revokeAdminAccessAction(
   }
 
   await writeAdminAuditLog(
-    owner.email,
+    actor.email,
     nextActive ? "admin_access_restore" : "admin_access_revoke",
     normalized
   );
-  revalidatePath("/admin");
+  revalidateAccessPaths();
 
   return {
     ok: true,
@@ -157,19 +259,36 @@ export async function revokeAdminAccessAction(
 export async function deleteAdminAccessAction(
   email: string
 ): Promise<AdminAccessActionState> {
-  const owner = await requireOwnerSession();
+  const actor = await requireAdminSession();
   const normalized = normalizeAdminEmail(email);
 
-  if (!normalized || isOwnerEmail(normalized) || normalized === owner.email) {
+  if (!normalized || isEnvSeniorAdmin(normalized) || normalized === actor.email) {
     return {
       ok: false,
-      error: "Cannot remove a permanent owner account.",
+      error: "Cannot remove a permanent Senior Admin or your own account.",
     };
   }
 
   const adminClient = createAdminSupabaseClient();
   if (!adminClient) {
     return { ok: false, error: "Supabase secret key is not configured." };
+  }
+
+  const { data: existingEntry } = await adminClient
+    .from("admin_access")
+    .select("role")
+    .eq("email", normalized)
+    .maybeSingle();
+
+  if (
+    actor.role !== "senior_admin" &&
+    existingEntry &&
+    isEscalatedRole(existingEntry.role)
+  ) {
+    return {
+      ok: false,
+      error: "Only Senior Admins can manage Admin or Senior Admin roles.",
+    };
   }
 
   const { error } = await adminClient
@@ -182,16 +301,16 @@ export async function deleteAdminAccessAction(
       code: error.code ?? null,
       message: error.message,
     });
-    return { ok: false, error: "Could not remove admin access entry." };
+    return { ok: false, error: "Could not remove team access entry." };
   }
 
-  await writeAdminAuditLog(owner.email, "admin_access_delete", normalized);
-  revalidatePath("/admin");
+  await writeAdminAuditLog(actor.email, "admin_access_delete", normalized);
+  revalidateAccessPaths();
 
   return {
     ok: true,
     data: {
-      message: `Removed ${normalized} from admin access list.`,
+      message: `Removed ${normalized} from team roster.`,
     },
   };
 }

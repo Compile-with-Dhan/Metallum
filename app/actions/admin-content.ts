@@ -97,8 +97,8 @@ export async function saveMerchSectionAction(
   formData: FormData
 ): Promise<AdminContentActionState> {
   const admin = await requireAdminSession();
-  if (admin.role === "coordinator") {
-    return { ok: false, error: "Coordinators have view-only access." };
+  if (admin.role !== "senior_admin" && admin.role !== "admin") {
+    return { ok: false, error: "Admin role required." };
   }
 
   const validated = validateMerchSectionInput(parseJsonPayload(formData));
@@ -114,8 +114,8 @@ export async function saveAccommodationSectionAction(
   formData: FormData
 ): Promise<AdminContentActionState> {
   const admin = await requireAdminSession();
-  if (admin.role === "coordinator") {
-    return { ok: false, error: "Coordinators have view-only access." };
+  if (admin.role !== "senior_admin" && admin.role !== "admin") {
+    return { ok: false, error: "Admin role required." };
   }
 
   const validated = validateAccommodationSectionInput(
@@ -136,8 +136,8 @@ export async function saveSponsorsSectionAction(
   formData: FormData
 ): Promise<AdminContentActionState> {
   const admin = await requireAdminSession();
-  if (admin.role === "coordinator") {
-    return { ok: false, error: "Coordinators have view-only access." };
+  if (admin.role !== "senior_admin" && admin.role !== "admin") {
+    return { ok: false, error: "Admin role required." };
   }
 
   const validated = validateSponsorsSectionInput(parseJsonPayload(formData));
@@ -153,8 +153,8 @@ export async function saveTeamSectionAction(
   formData: FormData
 ): Promise<AdminContentActionState> {
   const admin = await requireAdminSession();
-  if (admin.role === "coordinator") {
-    return { ok: false, error: "Coordinators have view-only access." };
+  if (admin.role !== "senior_admin" && admin.role !== "admin") {
+    return { ok: false, error: "Admin role required." };
   }
 
   const validated = validateTeamSectionInput(parseJsonPayload(formData));

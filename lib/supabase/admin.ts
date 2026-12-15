@@ -3,7 +3,6 @@ import { eventsContent } from "@/content/events";
 import { getAllowedAdminEmails } from "@/lib/admin-auth";
 import {
   requireAdminSession,
-  requireOwnerSession,
   type ResolvedAdminSession,
 } from "@/lib/admin-session";
 import type {
@@ -15,6 +14,10 @@ import type {
   AdminEnvHealthItem,
   AdminEventCount,
   AdminRegistrationRow,
+  ProfileDirectoryEntry,
+  TeamRole,
+  WorkDepartmentRow,
+  WorkDepartmentsLoadResult,
 } from "@/lib/admin-types";
 import {
   assertServerOnly,
@@ -267,6 +270,45 @@ export async function writeAdminAuditLog(
   }
 }
 
+function normalizeTeamRole(raw: unknown): TeamRole {
+  if (
+    raw === "senior_admin" ||
+    raw === "admin" ||
+    raw === "team_head" ||
+    raw === "team_member"
+  ) {
+    return raw;
+  }
+  return "team_member";
+}
+
+function normalizeSlugList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+function summarizeWorkTablesDiagnostic(checks: Array<{ name: string; error: { code?: string | null } | null }>): {
+  allReady: boolean;
+  diagnostic: string | null;
+} {
+  const missing = checks
+    .filter((c) => Boolean(c.error))
+    .map((c) => `${c.name} (${c.error?.code ?? "ERR"})`);
+
+  if (missing.length === 0) {
+    return { allReady: true, diagnostic: null };
+  }
+  return {
+    allReady: false,
+    diagnostic: missing.join(", "),
+  };
+}
+
 export async function loadAdminDashboardData(
   existingSession?: ResolvedAdminSession
 ): Promise<AdminDashboardData> {
@@ -282,6 +324,7 @@ export async function loadAdminDashboardData(
     return {
       adminEmail: session.email,
       adminRole: session.role,
+      isEnvOwner: session.isEnvOwner,
       supabaseHost,
       serviceConfigured: false,
       dbConnected: connectivity.connected,
@@ -292,6 +335,14 @@ export async function loadAdminDashboardData(
       eventsTableDiagnostic: "SECRET_MISSING",
       siteSectionsTableReady: false,
       siteSectionsTableCode: "SECRET_MISSING",
+      workDepartmentsReady: false,
+      workDepartmentsCode: "SECRET_MISSING",
+      workTablesReady: false,
+      workTablesDiagnostic: "SECRET_MISSING",
+      workTasksTableReady: false,
+      workSessionsTableReady: false,
+      workSubmissionsTableReady: false,
+      notificationsTableReady: false,
       metrics: {
         profilesCount: 0,
         registrationsCount: 0,
@@ -314,6 +365,11 @@ export async function loadAdminDashboardData(
     connectivity,
     eventsHealth,
     siteSectionsRes,
+    workDeptHealthRes,
+    workTasksHealthRes,
+    workSessionsHealthRes,
+    workSubmissionsHealthRes,
+    notificationsHealthRes,
     profilesRes,
     regRes,
     accRes,
@@ -323,6 +379,11 @@ export async function loadAdminDashboardData(
     checkAdminConnectivity(adminClient),
     checkEventsTableHealth(adminClient),
     adminClient.from("site_sections").select("key", { count: "exact", head: true }),
+    adminClient.from("work_departments").select("slug", { count: "exact", head: true }),
+    adminClient.from("work_tasks").select("id", { count: "exact", head: true }),
+    adminClient.from("work_sessions").select("id", { count: "exact", head: true }),
+    adminClient.from("work_submissions").select("id", { count: "exact", head: true }),
+    adminClient.from("notifications").select("id", { count: "exact", head: true }),
     adminClient.from("profiles").select("id", { count: "exact", head: true }),
     adminClient
       .from("event_registrations")
@@ -352,6 +413,18 @@ export async function loadAdminDashboardData(
   const siteSectionsTableCode = siteSectionsRes.error
     ? (siteSectionsRes.error.code ?? "DB_ERROR")
     : null;
+
+  const workDepartmentsReady = !workDeptHealthRes.error;
+  const workDepartmentsCode = workDeptHealthRes.error
+    ? (workDeptHealthRes.error.code ?? "DB_ERROR")
+    : null;
+
+  const workSummary = summarizeWorkTablesDiagnostic([
+    { name: "work_tasks", error: workTasksHealthRes.error },
+    { name: "work_sessions", error: workSessionsHealthRes.error },
+    { name: "work_submissions", error: workSubmissionsHealthRes.error },
+    { name: "notifications", error: notificationsHealthRes.error },
+  ]);
 
   const registrationsRaw = (regRes.data ?? []) as Array<{
     id: string;
@@ -459,6 +532,7 @@ export async function loadAdminDashboardData(
   return {
     adminEmail: session.email,
     adminRole: session.role,
+    isEnvOwner: session.isEnvOwner,
     supabaseHost,
     serviceConfigured: true,
     dbConnected: connectivity.connected,
@@ -469,6 +543,14 @@ export async function loadAdminDashboardData(
     eventsTableDiagnostic: eventsHealth.diagnostic,
     siteSectionsTableReady,
     siteSectionsTableCode,
+    workDepartmentsReady,
+    workDepartmentsCode,
+    workTablesReady: workSummary.allReady,
+    workTablesDiagnostic: workSummary.diagnostic,
+    workTasksTableReady: !workTasksHealthRes.error,
+    workSessionsTableReady: !workSessionsHealthRes.error,
+    workSubmissionsTableReady: !workSubmissionsHealthRes.error,
+    notificationsTableReady: !notificationsHealthRes.error,
     metrics: {
       profilesCount: profilesRes.count ?? 0,
       registrationsCount: registrations.length,
@@ -615,59 +697,270 @@ export async function deleteAccommodationRequestAdmin(
   return { ok: true };
 }
 
-export async function loadAdminAccessForOwner(
+export async function loadWorkDepartmentsForAdmin(
   existingSession?: ResolvedAdminSession
-): Promise<AdminAccessLoadResult> {
+): Promise<WorkDepartmentsLoadResult> {
   assertServerOnly();
-  if (existingSession) {
-    if (existingSession.role !== "owner") {
-      throw new Error("Forbidden: owner role required");
-    }
-  } else {
-    await requireOwnerSession();
+  if (!existingSession) {
+    await requireAdminSession();
   }
 
-  const ownerEmails = Array.from(getAllowedAdminEmails()).sort();
   const adminClient = createAdminSupabaseClient();
   if (!adminClient) {
     return {
       tableReady: false,
       tableCode: "SECRET_MISSING",
-      ownerEmails,
-      entries: [],
+      departments: [],
     };
   }
 
   try {
-    const { data, error } = await adminClient
-      .from("admin_access")
-      .select("email, role, added_by, note, is_active, created_at, updated_at")
-      .order("created_at", { ascending: false });
+    const [deptRes, tasksRes] = await Promise.all([
+      adminClient
+        .from("work_departments")
+        .select(
+          "slug, name, description, is_active, sort_order, created_at, updated_at"
+        )
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true }),
+      adminClient.from("work_tasks").select("department_slug"),
+    ]);
 
-    if (error) {
-      console.error("[admin-access] failed to load admin_access table", {
-        code: error.code ?? null,
-        message: error.message,
+    if (deptRes.error) {
+      console.error("[admin-departments] failed to load work_departments", {
+        code: deptRes.error.code ?? null,
+        message: deptRes.error.message,
       });
       return {
         tableReady: false,
-        tableCode: error.code ?? "DB_ERROR",
-        ownerEmails,
-        entries: [],
+        tableCode: deptRes.error.code ?? "DB_ERROR",
+        departments: [],
       };
     }
 
-    const entries: AdminAccessRecord[] = ((data ?? []) as Array<{
+    const taskCountByDept = new Map<string, number>();
+    if (!tasksRes.error && Array.isArray(tasksRes.data)) {
+      for (const row of tasksRes.data as Array<{ department_slug?: string | null }>) {
+        if (row.department_slug) {
+          taskCountByDept.set(
+            row.department_slug,
+            (taskCountByDept.get(row.department_slug) ?? 0) + 1
+          );
+        }
+      }
+    }
+
+    const departments: WorkDepartmentRow[] = (
+      (deptRes.data ?? []) as Array<{
+        slug: string;
+        name: string;
+        description?: string | null;
+        is_active: boolean;
+        sort_order: number;
+        created_at: string;
+        updated_at: string;
+      }>
+    ).map((row) => ({
+      slug: String(row.slug),
+      name: String(row.name),
+      description: typeof row.description === "string" ? row.description : "",
+      is_active: Boolean(row.is_active),
+      sort_order: typeof row.sort_order === "number" ? row.sort_order : 100,
+      created_at: String(row.created_at),
+      updated_at: String(row.updated_at),
+      taskCount: taskCountByDept.get(String(row.slug)) ?? 0,
+    }));
+
+    return {
+      tableReady: true,
+      tableCode: null,
+      departments,
+    };
+  } catch (err) {
+    console.error("[admin-departments] unexpected error", {
+      message: err instanceof Error ? err.message : "unknown",
+    });
+    return {
+      tableReady: false,
+      tableCode: "NETWORK",
+      departments: [],
+    };
+  }
+}
+
+async function fetchProfilesDirectory(
+  adminClient: SupabaseClient
+): Promise<ProfileDirectoryEntry[]> {
+  const res = await adminClient
+    .from("profiles")
+    .select("id, email, full_name, last_seen_at")
+    .order("last_seen_at", { ascending: false, nullsFirst: false })
+    .limit(500);
+
+  if (res.error && res.error.code === "42703") {
+    const fallback = await adminClient
+      .from("profiles")
+      .select("id, email, full_name")
+      .order("updated_at", { ascending: false })
+      .limit(500);
+
+    if (fallback.error || !Array.isArray(fallback.data)) {
+      return [];
+    }
+
+    return (
+      fallback.data as Array<{
+        id: string;
+        email: string;
+        full_name?: string | null;
+      }>
+    )
+      .filter((row) => typeof row.email === "string" && row.email.includes("@"))
+      .map((row) => ({
+        id: String(row.id),
+        email: String(row.email).trim().toLowerCase(),
+        full_name:
+          typeof row.full_name === "string" && row.full_name.trim()
+            ? row.full_name.trim()
+            : null,
+        last_seen_at: null,
+      }));
+  }
+
+  if (res.error || !Array.isArray(res.data)) {
+    return [];
+  }
+
+  return (
+    res.data as Array<{
+      id: string;
       email: string;
-      role: string;
-      added_by: string;
-      note?: string | null;
-      is_active: boolean;
-      created_at: string;
-      updated_at: string;
-    }>).map((row) => ({
+      full_name?: string | null;
+      last_seen_at?: string | null;
+    }>
+  )
+    .filter((row) => typeof row.email === "string" && row.email.includes("@"))
+    .map((row) => ({
+      id: String(row.id),
+      email: String(row.email).trim().toLowerCase(),
+      full_name:
+        typeof row.full_name === "string" && row.full_name.trim()
+          ? row.full_name.trim()
+          : null,
+      last_seen_at:
+        typeof row.last_seen_at === "string" ? row.last_seen_at : null,
+    }));
+}
+
+export async function loadAdminAccessForAdmin(
+  existingSession?: ResolvedAdminSession
+): Promise<AdminAccessLoadResult> {
+  assertServerOnly();
+  if (!existingSession) {
+    await requireAdminSession();
+  }
+
+  const seniorAdminEnvEmails = Array.from(getAllowedAdminEmails()).sort();
+  const adminClient = createAdminSupabaseClient();
+  if (!adminClient) {
+    return {
+      tableReady: false,
+      tableCode: "SECRET_MISSING",
+      seniorAdminEnvEmails,
+      entries: [],
+      profiles: [],
+    };
+  }
+
+  try {
+    const [accessRes, profiles] = await Promise.all([
+      adminClient
+        .from("admin_access")
+        .select(
+          "email, role, department_slugs, event_slugs, added_by, note, is_active, created_at, updated_at"
+        )
+        .order("created_at", { ascending: false }),
+      fetchProfilesDirectory(adminClient),
+    ]);
+
+    if (accessRes.error && accessRes.error.code === "42703") {
+      const legacyRes = await adminClient
+        .from("admin_access")
+        .select("email, role, added_by, note, is_active, created_at, updated_at")
+        .order("created_at", { ascending: false });
+
+      if (legacyRes.error) {
+        return {
+          tableReady: false,
+          tableCode: legacyRes.error.code ?? "DB_ERROR",
+          seniorAdminEnvEmails,
+          entries: [],
+          profiles,
+        };
+      }
+
+      const entries: AdminAccessRecord[] = (
+        (legacyRes.data ?? []) as Array<{
+          email: string;
+          role: string;
+          added_by: string;
+          note?: string | null;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        }>
+      ).map((row) => ({
+        email: String(row.email).toLowerCase(),
+        role: normalizeTeamRole(row.role),
+        department_slugs: [],
+        event_slugs: [],
+        added_by: String(row.added_by),
+        note: typeof row.note === "string" && row.note.trim() ? row.note : null,
+        is_active: Boolean(row.is_active),
+        created_at: String(row.created_at),
+        updated_at: String(row.updated_at),
+      }));
+
+      return {
+        tableReady: true,
+        tableCode: null,
+        seniorAdminEnvEmails,
+        entries,
+        profiles,
+      };
+    }
+
+    if (accessRes.error) {
+      console.error("[admin-access] failed to load admin_access table", {
+        code: accessRes.error.code ?? null,
+        message: accessRes.error.message,
+      });
+      return {
+        tableReady: false,
+        tableCode: accessRes.error.code ?? "DB_ERROR",
+        seniorAdminEnvEmails,
+        entries: [],
+        profiles,
+      };
+    }
+
+    const entries: AdminAccessRecord[] = (
+      (accessRes.data ?? []) as Array<{
+        email: string;
+        role: string;
+        department_slugs?: unknown;
+        event_slugs?: unknown;
+        added_by: string;
+        note?: string | null;
+        is_active: boolean;
+        created_at: string;
+        updated_at: string;
+      }>
+    ).map((row) => ({
       email: String(row.email).toLowerCase(),
-      role: row.role === "coordinator" ? "coordinator" : "admin",
+      role: normalizeTeamRole(row.role),
+      department_slugs: normalizeSlugList(row.department_slugs),
+      event_slugs: normalizeSlugList(row.event_slugs),
       added_by: String(row.added_by),
       note: typeof row.note === "string" && row.note.trim() ? row.note : null,
       is_active: Boolean(row.is_active),
@@ -678,8 +971,9 @@ export async function loadAdminAccessForOwner(
     return {
       tableReady: true,
       tableCode: null,
-      ownerEmails,
+      seniorAdminEnvEmails,
       entries,
+      profiles,
     };
   } catch (err) {
     console.error("[admin-access] unexpected error", {
@@ -688,8 +982,9 @@ export async function loadAdminAccessForOwner(
     return {
       tableReady: false,
       tableCode: "NETWORK",
-      ownerEmails,
+      seniorAdminEnvEmails,
       entries: [],
+      profiles: [],
     };
   }
 }

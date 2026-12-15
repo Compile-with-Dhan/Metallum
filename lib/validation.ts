@@ -1,3 +1,5 @@
+import type { TeamRole } from "@/lib/admin-types";
+
 export interface ValidationFieldErrors {
   eventSlug?: string;
   phone?: string;
@@ -63,12 +65,30 @@ export interface AdminAccessFieldErrors {
   email?: string;
   role?: string;
   note?: string;
+  departmentSlugs?: string;
+  eventSlugs?: string;
 }
 
 export interface ValidatedAdminAccess {
   email: string;
-  role: "admin" | "coordinator";
+  role: TeamRole;
   note: string | null;
+  departmentSlugs: string[];
+  eventSlugs: string[];
+}
+
+export interface WorkDepartmentFieldErrors {
+  name?: string;
+  slug?: string;
+  description?: string;
+  sortOrder?: string;
+}
+
+export interface ValidatedWorkDepartment {
+  slug: string;
+  name: string;
+  description: string;
+  sortOrder: number;
 }
 
 export interface ValidatedMerchSection {
@@ -128,6 +148,7 @@ const PHONE_REGEX = /^[0-9]{10}$/;
 const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 const RIOT_ID_REGEX = /^[^#]{1,48}#[A-Za-z0-9]{2,10}$/;
 const EVENT_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DEPARTMENT_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const QUEST_CODE_REGEX = /^[A-Z0-9-]{1,16}$/;
 const CONTROL_CHAR_REGEX = /[\u0000-\u001f\u007f]/;
 const ADMIN_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -136,10 +157,106 @@ export function normalizeAdminEmail(rawEmail: string): string {
   return rawEmail.trim().toLowerCase();
 }
 
+export function isValidDepartmentSlug(slug: string): boolean {
+  return (
+    slug.length > 0 && slug.length <= 60 && DEPARTMENT_SLUG_REGEX.test(slug)
+  );
+}
+
+export function slugifyDepartmentName(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}
+
+export function validateDepartmentInput(raw: {
+  name: string;
+  slug: string;
+  description: string;
+  sortOrder: string;
+}): {
+  data?: ValidatedWorkDepartment;
+  fieldErrors?: WorkDepartmentFieldErrors;
+} {
+  const name = raw.name.trim();
+  const rawSlug = raw.slug.trim().toLowerCase();
+  const slug = rawSlug || slugifyDepartmentName(name);
+  const description = raw.description.trim();
+  const sortOrderStr = raw.sortOrder.trim();
+  const parsedSort = sortOrderStr === "" ? 100 : Number(sortOrderStr);
+  const fieldErrors: WorkDepartmentFieldErrors = {};
+
+  if (name.length < 2 || name.length > 80 || CONTROL_CHAR_REGEX.test(name)) {
+    fieldErrors.name = "Department name must be 2 to 80 characters.";
+  }
+
+  if (!isValidDepartmentSlug(slug)) {
+    fieldErrors.slug =
+      "Slug must be lowercase letters, numbers, and single hyphens (max 60 chars).";
+  }
+
+  if (description.length > 240 || CONTROL_CHAR_REGEX.test(description)) {
+    fieldErrors.description = "Description must be 240 characters or fewer.";
+  }
+
+  if (
+    !Number.isInteger(parsedSort) ||
+    parsedSort < 0 ||
+    parsedSort > 9999
+  ) {
+    fieldErrors.sortOrder = "Sort order must be a whole number from 0 to 9999.";
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { fieldErrors };
+  }
+
+  return {
+    data: {
+      slug,
+      name,
+      description,
+      sortOrder: parsedSort,
+    },
+  };
+}
+
+function normalizeValidatedSlugList(
+  rawList: string[] | undefined,
+  validator: (value: string) => boolean
+): { values: string[]; invalid: boolean } {
+  if (!Array.isArray(rawList) || rawList.length === 0) {
+    return { values: [], invalid: false };
+  }
+
+  const unique = new Set<string>();
+  for (const item of rawList) {
+    const normalized = typeof item === "string" ? item.trim().toLowerCase() : "";
+    if (!normalized) {
+      continue;
+    }
+    if (!validator(normalized)) {
+      return { values: [], invalid: true };
+    }
+    unique.add(normalized);
+  }
+
+  if (unique.size > 30) {
+    return { values: [], invalid: true };
+  }
+
+  return { values: Array.from(unique), invalid: false };
+}
+
 export function validateAdminAccessInput(raw: {
   email: string;
   role: string;
   note?: string;
+  departmentSlugs?: string[];
+  eventSlugs?: string[];
 }): { data?: ValidatedAdminAccess; fieldErrors?: AdminAccessFieldErrors } {
   const email = normalizeAdminEmail(raw.email);
   const role = raw.role.trim().toLowerCase();
@@ -155,23 +272,50 @@ export function validateAdminAccessInput(raw: {
     fieldErrors.email = "Enter a valid Google email address (5 to 254 chars).";
   }
 
-  if (role !== "admin" && role !== "coordinator") {
-    fieldErrors.role = "Role must be admin or coordinator.";
+  if (
+    role !== "senior_admin" &&
+    role !== "admin" &&
+    role !== "team_head" &&
+    role !== "team_member"
+  ) {
+    fieldErrors.role =
+      "Role must be Senior Admin, Admin, Team Head, or Team Member.";
   }
 
   if (note.length > 120 || CONTROL_CHAR_REGEX.test(note)) {
     fieldErrors.note = "Note must be 120 characters or fewer.";
   }
 
+  const deptCheck = normalizeValidatedSlugList(
+    raw.departmentSlugs,
+    isValidDepartmentSlug
+  );
+  if (deptCheck.invalid) {
+    fieldErrors.departmentSlugs = "One or more selected departments are invalid.";
+  }
+
+  const eventCheck = normalizeValidatedSlugList(
+    raw.eventSlugs,
+    isValidEventSlug
+  );
+  if (eventCheck.invalid) {
+    fieldErrors.eventSlugs = "One or more selected events are invalid.";
+  }
+
   if (Object.keys(fieldErrors).length > 0) {
     return { fieldErrors };
   }
 
+  const typedRole = role as TeamRole;
+  const scoped = typedRole === "team_head" || typedRole === "team_member";
+
   return {
     data: {
       email,
-      role: role as "admin" | "coordinator",
+      role: typedRole,
       note: note.length > 0 ? note : null,
+      departmentSlugs: scoped ? deptCheck.values : [],
+      eventSlugs: scoped ? eventCheck.values : [],
     },
   };
 }
