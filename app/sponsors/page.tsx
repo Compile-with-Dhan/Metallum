@@ -4,7 +4,7 @@ import { sponsorsContent, type SponsorItem } from "@/content/sponsors";
 import { getSponsorsConfig } from "@/lib/site-content";
 import { isSafeExternalHttpsUrl } from "@/lib/validation";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: sponsorsContent.heading,

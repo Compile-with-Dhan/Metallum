@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AuthErrorBanner } from "@/components/AuthErrorBanner";
 import { Countdown } from "@/components/Countdown";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { SunThemeToggle } from "@/components/lab/SunThemeToggle";
@@ -12,6 +13,11 @@ import { eventsContent, type EventItem } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { sponsorsContent } from "@/content/sponsors";
 import { teamContent } from "@/content/team";
+import {
+  clearClientAuthMeCache,
+  fetchClientAuthMe,
+  subscribeClientAuthChange,
+} from "@/lib/auth-me-client";
 import { setActiveShape, setHoverShape } from "@/lib/particle-store";
 import {
   getNavSceneByPanel,
@@ -122,6 +128,10 @@ export function HomeExperience({
   };
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const [stageUser, setStageUser] = useState<StageUserSummary>(user);
+  const [authBannerMode, setAuthBannerMode] = useState<
+    "authError" | "authRequired" | null
+  >(null);
   const [mounted, setMounted] = useState(false);
   const [webglSupported, setWebglSupported] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -165,11 +175,16 @@ export function HomeExperience({
         savedForce3d = false;
       }
 
+      const urlPanel = initialPanel ?? parsePanelFromLocation();
+      const searchParams = new URLSearchParams(window.location.search);
+      const authError = searchParams.get("authError");
+      const authParam = searchParams.get("auth");
+
       const canRunCanvas =
         hasWebgl && ((!isReduced && !isConstrained) || savedForce3d);
 
       let shouldRunIntro = false;
-      if (canRunCanvas && !isReduced && initialPanel === null) {
+      if (canRunCanvas && !isReduced && urlPanel === null) {
         try {
           if (window.sessionStorage.getItem(INTRO_STORAGE_KEY) !== "1") {
             window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
@@ -180,6 +195,18 @@ export function HomeExperience({
         }
       }
 
+      if (urlPanel !== null && urlPanel !== initialPanel) {
+        setActivePanel(urlPanel);
+        setActiveShape(getNavSceneByPanel(urlPanel).shape);
+      }
+
+      setAuthBannerMode(
+        authError === "1"
+          ? "authError"
+          : authParam === "required"
+            ? "authRequired"
+            : null
+      );
       setWebglSupported(hasWebgl);
       setConstrainedNetwork(isConstrained);
       setReducedMotion(isReduced);
@@ -216,6 +243,17 @@ export function HomeExperience({
 
     function handlePopState() {
       const nextPanel = parsePanelFromLocation();
+      const searchParams = new URLSearchParams(window.location.search);
+      const authError = searchParams.get("authError");
+      const authParam = searchParams.get("auth");
+
+      setAuthBannerMode(
+        authError === "1"
+          ? "authError"
+          : authParam === "required"
+            ? "authRequired"
+            : null
+      );
       setActivePanel(nextPanel);
       setHoverItem(null);
       setHoverTop(null);
@@ -239,6 +277,43 @@ export function HomeExperience({
       window.removeEventListener("popstate", handlePopState);
     };
   }, [initialPanel]);
+
+  useEffect(() => {
+    if (!supabaseConfigured) {
+      return;
+    }
+
+    const controller = new AbortController();
+    let active = true;
+
+    void fetchClientAuthMe(controller.signal).then((me) => {
+      if (!active || controller.signal.aborted) {
+        return;
+      }
+      setStageUser({
+        isSignedIn: me.signedIn,
+        displayLabel: me.displayLabel ?? undefined,
+      });
+    });
+
+    const unsubscribe = subscribeClientAuthChange(() => {
+      void fetchClientAuthMe().then((me) => {
+        if (!active) {
+          return;
+        }
+        setStageUser({
+          isSignedIn: me.signedIn,
+          displayLabel: me.displayLabel ?? undefined,
+        });
+      });
+    });
+
+    return () => {
+      active = false;
+      controller.abort();
+      unsubscribe();
+    };
+  }, [supabaseConfigured]);
 
   useEffect(() => {
     if (baseTitleRef.current === null) {
@@ -339,6 +414,8 @@ export function HomeExperience({
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
+      clearClientAuthMeCache();
+      setStageUser({ isSignedIn: false });
       router.refresh();
     } finally {
       setSigningOut(false);
@@ -372,8 +449,33 @@ export function HomeExperience({
         ? activeItem.shape
         : "wordmark";
 
+  const showAuthErrorBanner = authBannerMode === "authError";
+  const showAuthRequiredBanner =
+    authBannerMode === "authRequired" && !stageUser.isSignedIn;
+
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col justify-between pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
+    <div className="space-y-4">
+      {showAuthErrorBanner ? (
+        <div className="relative z-30 mx-auto w-full max-w-[780px] px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+          <AuthErrorBanner
+            message={siteContent.auth.callbackError}
+            retryLabel={siteContent.auth.retryLabel}
+            hint={siteContent.auth.inAppBrowserHint}
+            isConfigured={supabaseConfigured}
+          />
+        </div>
+      ) : showAuthRequiredBanner ? (
+        <div className="relative z-30 mx-auto w-full max-w-[780px] px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+          <AuthErrorBanner
+            message={siteContent.auth.signInRequired}
+            retryLabel={siteContent.labels.signIn}
+            hint={siteContent.auth.inAppBrowserHint}
+            isConfigured={supabaseConfigured}
+          />
+        </div>
+      ) : null}
+
+      <div className="relative flex min-h-[100dvh] w-full flex-col justify-between pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
       <div
         aria-hidden="true"
         className="forge-stage-backdrop pointer-events-none fixed inset-0 z-0"
@@ -488,13 +590,15 @@ export function HomeExperience({
 
           {supabaseConfigured ? (
             <div className="flex w-full flex-col items-center gap-2 pt-1">
-              {user.isSignedIn && user.displayLabel ? (
+              {stageUser.isSignedIn && stageUser.displayLabel ? (
                 <p className="hud-wrap-anywhere max-w-full font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
-                  {siteContent.stage.exploreEventsLabel ? user.displayLabel : ""}
+                  {siteContent.stage.exploreEventsLabel
+                    ? stageUser.displayLabel
+                    : ""}
                 </p>
               ) : null}
               <div className="flex flex-wrap items-center justify-center gap-2.5">
-                {user.isSignedIn ? (
+                {stageUser.isSignedIn ? (
                   <>
                     <Link
                       href="/profile"
@@ -605,6 +709,7 @@ export function HomeExperience({
         siteSections={siteSections}
         onClose={handleClosePanel}
       />
+      </div>
     </div>
   );
 }

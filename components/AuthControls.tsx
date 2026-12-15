@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { clearClientAuthMeCache } from "@/lib/auth-me-client";
 import { createClient } from "@/lib/supabase/client";
 
 interface AuthControlsProps {
@@ -61,6 +62,7 @@ export function AuthControls({
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
+      clearClientAuthMeCache();
       onAction?.();
       router.refresh();
     } finally {

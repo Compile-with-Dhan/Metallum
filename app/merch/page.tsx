@@ -5,7 +5,7 @@ import { merchContent } from "@/content/merch";
 import { siteContent } from "@/content/site";
 import { getMerchConfig } from "@/lib/site-content";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: merchContent.heading,

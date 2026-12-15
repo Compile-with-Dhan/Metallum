@@ -4,7 +4,7 @@ import { teamContent } from "@/content/team";
 import { getTeamConfig } from "@/lib/site-content";
 import { isSafeExternalHttpsUrl } from "@/lib/validation";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: teamContent.heading,
