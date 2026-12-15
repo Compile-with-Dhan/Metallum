@@ -36,6 +36,8 @@ export interface AdminContentConfig {
       registrationsLabel: string;
       accommodationLabel: string;
       pendingAccommodationLabel: string;
+      pendingWorkReviewsLabel: string;
+      openReviewQueueLabel: string;
     };
     registrationsHeading: string;
     searchPlaceholder: string;
@@ -66,6 +68,8 @@ export interface AdminContentConfig {
     workSessionsTableStatusLabel: string;
     workSubmissionsTableStatusLabel: string;
     notificationsTableStatusLabel: string;
+    workProofsStorageStatusLabel: string;
+    workProofsReadyLabel: string;
     readyLabel: string;
     missingTableLabel: string;
     okLabel: string;
@@ -316,6 +320,8 @@ export const adminContent: AdminContentConfig = {
       registrationsLabel: "EVENT REGISTRATIONS",
       accommodationLabel: "ACCOMMODATION REQUESTS",
       pendingAccommodationLabel: "PENDING ACCOMMODATION",
+      pendingWorkReviewsLabel: "PENDING WORK REVIEWS",
+      openReviewQueueLabel: "Open Review Queue →",
     },
     registrationsHeading: "Event Registrations",
     searchPlaceholder: "Search name, email, college, phone, or team...",
@@ -346,6 +352,8 @@ export const adminContent: AdminContentConfig = {
     workSessionsTableStatusLabel: "Work Sessions Table (public.work_sessions)",
     workSubmissionsTableStatusLabel: "Work Submissions Table (public.work_submissions)",
     notificationsTableStatusLabel: "Notifications Table (public.notifications)",
+    workProofsStorageStatusLabel: "Work Proofs Storage (work-proofs)",
+    workProofsReadyLabel: "READY (PRIVATE)",
     readyLabel: "READY",
     missingTableLabel: "MISSING / NOT EXPOSED",
     okLabel: "OK",

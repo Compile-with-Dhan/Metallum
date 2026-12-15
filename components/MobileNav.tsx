@@ -18,6 +18,8 @@ interface MobileNavProps {
   authUnavailableLabel: string;
   openMenuLabel: string;
   closeMenuLabel: string;
+  workspaceHref?: string;
+  workspaceLabel?: string;
 }
 
 export function MobileNav({
@@ -30,6 +32,8 @@ export function MobileNav({
   authUnavailableLabel,
   openMenuLabel,
   closeMenuLabel,
+  workspaceHref,
+  workspaceLabel,
 }: MobileNavProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -169,6 +173,15 @@ export function MobileNav({
           </nav>
 
           <div className="mt-auto flex flex-col gap-3 border-t border-[var(--color-border)] pt-4">
+            {workspaceHref && workspaceLabel ? (
+              <Link
+                href={workspaceHref}
+                onClick={() => setOpen(false)}
+                className="btn-3d-secondary block w-full rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-4 py-2 text-center text-[14px] font-semibold text-[var(--color-accent)]"
+              >
+                {workspaceLabel}
+              </Link>
+            ) : null}
             <AuthControls
               userEmail={userEmail}
               isConfigured={supabaseConfigured}

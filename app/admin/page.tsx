@@ -128,7 +128,7 @@ export default async function AdminPage({
         ))}
       </section>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
           <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
             {adminContent.adminControl.dbStatusLabel}
@@ -161,6 +161,23 @@ export default async function AdminPage({
               : adminContent.adminControl.missingTableLabel}
           </p>
         </div>
+
+        <Link
+          href="/workspace?tab=reviews"
+          className="group rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] p-4 transition-colors duration-150 hover:bg-[var(--color-bg)]"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
+            {adminContent.adminControl.metrics.pendingWorkReviewsLabel}
+          </p>
+          <p className="mt-1.5 font-mono text-[16px] font-semibold tabular-nums text-[var(--color-text)]">
+            {data.serviceConfigured
+              ? String(data.metrics.pendingWorkReviewsCount)
+              : "TBA"}
+          </p>
+          <p className="mt-1 font-mono text-[11px] font-semibold text-[var(--color-accent)]">
+            {adminContent.adminControl.metrics.openReviewQueueLabel}
+          </p>
+        </Link>
       </section>
 
       {data.serviceConfigured ? (
@@ -335,6 +352,14 @@ export default async function AdminPage({
         ? adminContent.adminControl.readyLabel
         : adminContent.adminControl.missingTableLabel,
     },
+    {
+      label: adminContent.adminControl.workProofsStorageStatusLabel,
+      ready: data.workProofsBucketReady,
+      text: data.workProofsBucketReady
+        ? adminContent.adminControl.workProofsReadyLabel
+        : (data.workProofsBucketDiagnostic ??
+          adminContent.adminControl.missingTableLabel),
+    },
   ];
 
   const healthPanel = (
@@ -447,6 +472,12 @@ export default async function AdminPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/workspace"
+            className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-text)]"
+          >
+            Team Workspace
+          </Link>
           <Link
             href="/"
             className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"

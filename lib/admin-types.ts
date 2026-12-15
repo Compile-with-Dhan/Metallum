@@ -193,11 +193,14 @@ export interface AdminDashboardData {
   workSessionsTableReady: boolean;
   workSubmissionsTableReady: boolean;
   notificationsTableReady: boolean;
+  workProofsBucketReady: boolean;
+  workProofsBucketDiagnostic: string | null;
   metrics: {
     profilesCount: number;
     registrationsCount: number;
     accommodationCount: number;
     pendingAccommodationCount: number;
+    pendingWorkReviewsCount: number;
   };
   eventCounts: AdminEventCount[];
   registrations: AdminRegistrationRow[];

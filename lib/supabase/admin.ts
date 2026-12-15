@@ -309,6 +309,59 @@ function summarizeWorkTablesDiagnostic(checks: Array<{ name: string; error: { co
   };
 }
 
+async function checkWorkProofsBucketHealth(
+  adminClient: SupabaseClient
+): Promise<{ ready: boolean; diagnostic: string | null }> {
+  try {
+    const { data, error } = await adminClient.storage.getBucket("work-proofs");
+    if (error || !data) {
+      return {
+        ready: false,
+        diagnostic:
+          "MISSING — Create private bucket 'work-proofs' in Supabase Storage",
+      };
+    }
+    if (data.public === true) {
+      return {
+        ready: false,
+        diagnostic:
+          "UNSAFE (PUBLIC) — Switch bucket 'work-proofs' to Private in Supabase Storage",
+      };
+    }
+    return { ready: true, diagnostic: null };
+  } catch {
+    return {
+      ready: false,
+      diagnostic:
+        "MISSING — Create private bucket 'work-proofs' in Supabase Storage",
+    };
+  }
+}
+
+export async function getPendingWorkReviewCount(
+  existingClient?: SupabaseClient | null
+): Promise<number> {
+  assertServerOnly();
+  const client = existingClient ?? createAdminSupabaseClient();
+  if (!client) {
+    return 0;
+  }
+  try {
+    const { count, error } = await client
+      .from("work_sessions")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["submitted", "flagged_stale"])
+      .eq("review_status", "pending");
+
+    if (error) {
+      return 0;
+    }
+    return count ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
 export async function loadAdminDashboardData(
   existingSession?: ResolvedAdminSession
 ): Promise<AdminDashboardData> {
@@ -343,11 +396,14 @@ export async function loadAdminDashboardData(
       workSessionsTableReady: false,
       workSubmissionsTableReady: false,
       notificationsTableReady: false,
+      workProofsBucketReady: false,
+      workProofsBucketDiagnostic: "SECRET_MISSING",
       metrics: {
         profilesCount: 0,
         registrationsCount: 0,
         accommodationCount: 0,
         pendingAccommodationCount: 0,
+        pendingWorkReviewsCount: 0,
       },
       eventCounts: eventsContent.items.map((item) => ({
         slug: item.slug,
@@ -370,6 +426,8 @@ export async function loadAdminDashboardData(
     workSessionsHealthRes,
     workSubmissionsHealthRes,
     notificationsHealthRes,
+    workProofsBucketHealth,
+    pendingWorkReviewsCount,
     profilesRes,
     regRes,
     accRes,
@@ -384,6 +442,8 @@ export async function loadAdminDashboardData(
     adminClient.from("work_sessions").select("id", { count: "exact", head: true }),
     adminClient.from("work_submissions").select("id", { count: "exact", head: true }),
     adminClient.from("notifications").select("id", { count: "exact", head: true }),
+    checkWorkProofsBucketHealth(adminClient),
+    getPendingWorkReviewCount(adminClient),
     adminClient.from("profiles").select("id", { count: "exact", head: true }),
     adminClient
       .from("event_registrations")
@@ -551,11 +611,14 @@ export async function loadAdminDashboardData(
     workSessionsTableReady: !workSessionsHealthRes.error,
     workSubmissionsTableReady: !workSubmissionsHealthRes.error,
     notificationsTableReady: !notificationsHealthRes.error,
+    workProofsBucketReady: workProofsBucketHealth.ready,
+    workProofsBucketDiagnostic: workProofsBucketHealth.diagnostic,
     metrics: {
       profilesCount: profilesRes.count ?? 0,
       registrationsCount: registrations.length,
       accommodationCount: accommodations.length,
       pendingAccommodationCount,
+      pendingWorkReviewsCount,
     },
     eventCounts,
     registrations,

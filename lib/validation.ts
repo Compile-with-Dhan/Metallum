@@ -1,4 +1,5 @@
 import type { TeamRole } from "@/lib/admin-types";
+import type { TaskPriority } from "@/lib/workspace-types";
 
 export interface ValidationFieldErrors {
   eventSlug?: string;
@@ -91,6 +92,66 @@ export interface ValidatedWorkDepartment {
   sortOrder: number;
 }
 
+export interface StartWorkFieldErrors {
+  departmentSlug?: string;
+  eventSlug?: string;
+  taskId?: string;
+  scope?: string;
+}
+
+export interface ValidatedStartWork {
+  departmentSlug: string | null;
+  eventSlug: string | null;
+  taskId: string | null;
+}
+
+export interface StopWorkFieldErrors {
+  sessionId?: string;
+  workSummary?: string;
+  proofLabel?: string;
+  proofUrl?: string;
+}
+
+export interface ValidatedStopWork {
+  sessionId: string;
+  workSummary: string;
+  proofLabel: string | null;
+  proofUrl: string | null;
+}
+
+export interface CreateTaskFieldErrors {
+  title?: string;
+  description?: string;
+  departmentSlug?: string;
+  eventSlug?: string;
+  assignedToEmail?: string;
+  priority?: string;
+  dueAt?: string;
+  scope?: string;
+}
+
+export interface ValidatedCreateTask {
+  title: string;
+  description: string;
+  departmentSlug: string | null;
+  eventSlug: string | null;
+  assignedToEmail: string;
+  priority: TaskPriority;
+  dueAt: string | null;
+}
+
+export interface ReviewSessionFieldErrors {
+  sessionId?: string;
+  decision?: string;
+  reviewNote?: string;
+}
+
+export interface ValidatedReviewSession {
+  sessionId: string;
+  decision: "approved" | "changes_requested";
+  reviewNote: string | null;
+}
+
 export interface ValidatedMerchSection {
   intro: string;
   noteHeading: string;
@@ -151,7 +212,14 @@ const EVENT_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DEPARTMENT_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const QUEST_CODE_REGEX = /^[A-Z0-9-]{1,16}$/;
 const CONTROL_CHAR_REGEX = /[\u0000-\u001f\u007f]/;
+const MULTILINE_CONTROL_CHAR_REGEX = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 const ADMIN_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isValidUuid(value: string): boolean {
+  return UUID_REGEX.test(value.trim());
+}
 
 export function normalizeAdminEmail(rawEmail: string): string {
   return rawEmail.trim().toLowerCase();
@@ -637,6 +705,276 @@ export function isSafeExternalHttpsUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+function isPrivateOrLocalHostname(hostname: string): boolean {
+  const host = hostname.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (
+    !host ||
+    host === "localhost" ||
+    host === "::1" ||
+    host === "0.0.0.0" ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host.endsWith(".localhost")
+  ) {
+    return true;
+  }
+
+  if (host.startsWith("127.") || host.startsWith("10.") || host.startsWith("192.168.") || host.startsWith("169.254.")) {
+    return true;
+  }
+
+  const match172 = /^172\.(\d{1,3})\./.exec(host);
+  if (match172) {
+    const secondOctet = Number(match172[1]);
+    if (secondOctet >= 16 && secondOctet <= 31) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export function isSafeProofHttpsUrl(value: string): boolean {
+  if (!value || value.length > 500 || CONTROL_CHAR_REGEX.test(value)) {
+    return false;
+  }
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:") {
+      return false;
+    }
+    if (!parsed.hostname || !parsed.hostname.includes(".")) {
+      return false;
+    }
+    return !isPrivateOrLocalHostname(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function validateStartWorkInput(raw: {
+  departmentSlug?: string;
+  eventSlug?: string;
+  taskId?: string;
+}): { data?: ValidatedStartWork; fieldErrors?: StartWorkFieldErrors } {
+  const departmentSlug = (raw.departmentSlug ?? "").trim().toLowerCase();
+  const eventSlug = (raw.eventSlug ?? "").trim().toLowerCase();
+  const taskId = (raw.taskId ?? "").trim();
+  const fieldErrors: StartWorkFieldErrors = {};
+
+  if (departmentSlug && !isValidDepartmentSlug(departmentSlug)) {
+    fieldErrors.departmentSlug = "Invalid department selection.";
+  }
+
+  if (eventSlug && !isValidEventSlug(eventSlug)) {
+    fieldErrors.eventSlug = "Invalid event selection.";
+  }
+
+  if (taskId && !isValidUuid(taskId)) {
+    fieldErrors.taskId = "Invalid task selection.";
+  }
+
+  if (!departmentSlug && !eventSlug && !taskId) {
+    fieldErrors.scope =
+      "Select at least one department, event, or assigned task before starting.";
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { fieldErrors };
+  }
+
+  return {
+    data: {
+      departmentSlug: departmentSlug || null,
+      eventSlug: eventSlug || null,
+      taskId: taskId || null,
+    },
+  };
+}
+
+export function validateStopWorkInput(raw: {
+  sessionId: string;
+  workSummary: string;
+  proofLabel?: string;
+  proofUrl?: string;
+}): { data?: ValidatedStopWork; fieldErrors?: StopWorkFieldErrors } {
+  const sessionId = raw.sessionId.trim();
+  const workSummary = raw.workSummary.trim();
+  const proofLabel = (raw.proofLabel ?? "").trim();
+  const proofUrl = (raw.proofUrl ?? "").trim();
+  const fieldErrors: StopWorkFieldErrors = {};
+
+  if (!isValidUuid(sessionId)) {
+    fieldErrors.sessionId = "Invalid active work session.";
+  }
+
+  if (
+    workSummary.length < 10 ||
+    workSummary.length > 2000 ||
+    MULTILINE_CONTROL_CHAR_REGEX.test(workSummary)
+  ) {
+    fieldErrors.workSummary =
+      "Work summary must be 10 to 2000 characters with valid text.";
+  }
+
+  if (proofLabel.length > 0) {
+    if (
+      proofLabel.length < 2 ||
+      proofLabel.length > 120 ||
+      CONTROL_CHAR_REGEX.test(proofLabel)
+    ) {
+      fieldErrors.proofLabel = "Link label must be 2 to 120 characters.";
+    }
+  }
+
+  if (proofUrl.length > 0 && !isSafeProofHttpsUrl(proofUrl)) {
+    fieldErrors.proofUrl =
+      "Provide a valid public https:// URL (e.g. Drive, Figma, Docs, or GitHub).";
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { fieldErrors };
+  }
+
+  return {
+    data: {
+      sessionId,
+      workSummary,
+      proofLabel: proofLabel.length > 0 ? proofLabel : null,
+      proofUrl: proofUrl.length > 0 ? proofUrl : null,
+    },
+  };
+}
+
+export function validateCreateTaskInput(raw: {
+  title: string;
+  description?: string;
+  departmentSlug?: string;
+  eventSlug?: string;
+  assignedToEmail: string;
+  priority?: string;
+  dueAt?: string;
+}): { data?: ValidatedCreateTask; fieldErrors?: CreateTaskFieldErrors } {
+  const title = raw.title.trim();
+  const description = (raw.description ?? "").trim();
+  const departmentSlug = (raw.departmentSlug ?? "").trim().toLowerCase();
+  const eventSlug = (raw.eventSlug ?? "").trim().toLowerCase();
+  const assignedToEmail = normalizeAdminEmail(raw.assignedToEmail);
+  const priority = (raw.priority ?? "normal").trim().toLowerCase();
+  const dueAtRaw = (raw.dueAt ?? "").trim();
+  const fieldErrors: CreateTaskFieldErrors = {};
+
+  if (title.length < 3 || title.length > 160 || CONTROL_CHAR_REGEX.test(title)) {
+    fieldErrors.title = "Task title must be 3 to 160 characters.";
+  }
+
+  if (
+    description.length > 2000 ||
+    MULTILINE_CONTROL_CHAR_REGEX.test(description)
+  ) {
+    fieldErrors.description = "Description must be 2000 characters or fewer.";
+  }
+
+  if (departmentSlug && !isValidDepartmentSlug(departmentSlug)) {
+    fieldErrors.departmentSlug = "Invalid department selection.";
+  }
+
+  if (eventSlug && !isValidEventSlug(eventSlug)) {
+    fieldErrors.eventSlug = "Invalid event selection.";
+  }
+
+  if (!departmentSlug && !eventSlug) {
+    fieldErrors.scope =
+      "Select at least one department or event for this task.";
+  }
+
+  if (
+    assignedToEmail.length < 5 ||
+    assignedToEmail.length > 254 ||
+    CONTROL_CHAR_REGEX.test(assignedToEmail) ||
+    !ADMIN_EMAIL_REGEX.test(assignedToEmail)
+  ) {
+    fieldErrors.assignedToEmail = "Select a valid team member email.";
+  }
+
+  if (
+    priority !== "low" &&
+    priority !== "normal" &&
+    priority !== "high" &&
+    priority !== "urgent"
+  ) {
+    fieldErrors.priority = "Select a valid task priority.";
+  }
+
+  let resolvedDueAt: string | null = null;
+  if (dueAtRaw) {
+    const parsedDue = new Date(dueAtRaw);
+    const year = parsedDue.getUTCFullYear();
+    if (Number.isNaN(parsedDue.getTime()) || year < 2024 || year > 2035) {
+      fieldErrors.dueAt = "Enter a valid deadline date and time.";
+    } else {
+      resolvedDueAt = parsedDue.toISOString();
+    }
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { fieldErrors };
+  }
+
+  return {
+    data: {
+      title,
+      description,
+      departmentSlug: departmentSlug || null,
+      eventSlug: eventSlug || null,
+      assignedToEmail,
+      priority: priority as TaskPriority,
+      dueAt: resolvedDueAt,
+    },
+  };
+}
+
+export function validateReviewSessionInput(raw: {
+  sessionId: string;
+  decision: string;
+  reviewNote?: string;
+}): { data?: ValidatedReviewSession; fieldErrors?: ReviewSessionFieldErrors } {
+  const sessionId = raw.sessionId.trim();
+  const decision = raw.decision.trim().toLowerCase();
+  const reviewNote = (raw.reviewNote ?? "").trim();
+  const fieldErrors: ReviewSessionFieldErrors = {};
+
+  if (!isValidUuid(sessionId)) {
+    fieldErrors.sessionId = "Invalid submission session.";
+  }
+
+  if (decision !== "approved" && decision !== "changes_requested") {
+    fieldErrors.decision = "Review decision must be Approved or Changes Requested.";
+  }
+
+  if (
+    reviewNote.length > 1000 ||
+    MULTILINE_CONTROL_CHAR_REGEX.test(reviewNote)
+  ) {
+    fieldErrors.reviewNote = "Feedback note must be 1000 characters or fewer.";
+  } else if (decision === "changes_requested" && reviewNote.length < 5) {
+    fieldErrors.reviewNote =
+      "Provide at least 5 characters of feedback when requesting changes.";
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { fieldErrors };
+  }
+
+  return {
+    data: {
+      sessionId,
+      decision: decision as "approved" | "changes_requested",
+      reviewNote: reviewNote.length > 0 ? reviewNote : null,
+    },
+  };
 }
 
 function asTrimmedString(raw: unknown, maxLen: number, fallback = ""): string {
