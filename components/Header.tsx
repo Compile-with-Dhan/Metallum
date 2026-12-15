@@ -2,6 +2,7 @@ import Link from "next/link";
 import { siteContent } from "@/content/site";
 import { workspaceContent } from "@/content/workspace";
 import { resolveTeamAccess } from "@/lib/admin-auth";
+import { loadNotificationsForMember } from "@/lib/notifications";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { AuthControls } from "./AuthControls";
@@ -10,6 +11,7 @@ import { MetallumLogo } from "./MetallumLogo";
 import { MobileNav } from "./MobileNav";
 import { ThemeToggleControl } from "./ThemeToggleControl";
 import { TopBarShell } from "./TopBarShell";
+import { NotificationBell } from "./workspace/NotificationBell";
 
 export async function Header() {
   const supabaseConfigured = getSupabaseConfig() !== null;
@@ -18,6 +20,10 @@ export async function Header() {
     ? await resolveTeamAccess(authUser.email, authUser.emailVerified)
     : null;
   const showWorkspaceLink = Boolean(workspaceAccess?.allowed);
+  const notificationsData =
+    showWorkspaceLink && authUser?.email
+      ? await loadNotificationsForMember(authUser.email, 25)
+      : null;
 
   return (
     <TopBarShell>
@@ -39,6 +45,13 @@ export async function Header() {
             lightLabel={siteContent.labels.toggleLightMode}
             darkLabel={siteContent.labels.toggleDarkMode}
           />
+          {notificationsData ? (
+            <NotificationBell
+              initialUnreadCount={notificationsData.unreadCount}
+              initialItems={notificationsData.items}
+              initialNowMs={Date.parse(notificationsData.serverNowIso)}
+            />
+          ) : null}
           <div className="hidden items-center gap-2 lg:flex">
             {showWorkspaceLink ? (
               <Link

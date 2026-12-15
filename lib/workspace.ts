@@ -1,6 +1,7 @@
 import { getAllowedAdminEmails } from "@/lib/admin-auth";
 import type { ResolvedWorkspaceSession } from "@/lib/admin-session";
 import type { TeamRole } from "@/lib/admin-types";
+import { loadNotificationsForMember } from "@/lib/notifications";
 import {
   assertServerOnly,
   createAdminSupabaseClient,
@@ -289,6 +290,7 @@ export async function loadWorkspaceData(
       presenceMembers: [],
       assignableMembers: [],
       pendingReviewCount: 0,
+      notifications: { unreadCount: 0, items: [] },
       tablesReady: false,
       tablesCode: "SECRET_MISSING",
     };
@@ -302,6 +304,7 @@ export async function loadWorkspaceData(
     openSessionRes,
     myTasksRes,
     recentSessionsRes,
+    notificationsData,
     rosterRes,
     profilesRes,
     allOpenSessionsRes,
@@ -346,6 +349,7 @@ export async function loadWorkspaceData(
       .in("status", ["submitted", "flagged_stale"])
       .order("created_at", { ascending: false })
       .limit(20),
+    loadNotificationsForMember(workspaceSession.email, 25),
     isCoordinator
       ? adminClient
           .from("admin_access")
@@ -409,6 +413,7 @@ export async function loadWorkspaceData(
       presenceMembers: [],
       assignableMembers: [],
       pendingReviewCount: 0,
+      notifications: { unreadCount: 0, items: [] },
       tablesReady: false,
       tablesCode: missingCheck.code ?? "PGRST205",
     };
@@ -548,6 +553,7 @@ export async function loadWorkspaceData(
         presenceMembers: [],
         assignableMembers: [],
         pendingReviewCount: 0,
+        notifications: { unreadCount: 0, items: [] },
         tablesReady: false,
         tablesCode: submissionsRes.error.code ?? "PGRST205",
       };
@@ -811,6 +817,7 @@ export async function loadWorkspaceData(
     presenceMembers,
     assignableMembers,
     pendingReviewCount,
+    notifications: notificationsData,
     tablesReady: true,
     tablesCode: null,
   };

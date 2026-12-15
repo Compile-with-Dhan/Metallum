@@ -208,6 +208,28 @@ export interface WorkspaceContentConfig {
     proofsLabel: string;
     emptyState: string;
   };
+  notifications: {
+    heading: string;
+    markAllReadLabel: string;
+    markingAllLabel: string;
+    emptyState: string;
+    openAriaLabel: string;
+    closeAriaLabel: string;
+    unreadLabel: string;
+    neverTimeLabel: string;
+    emailBadges: {
+      sent: string;
+      skipped: string;
+      failed: string;
+      pending: string;
+    };
+    typeBadges: {
+      task_assigned: string;
+      submission_reviewed: string;
+      role_updated: string;
+      system: string;
+    };
+  };
 }
 
 export const workspaceContent: WorkspaceContentConfig = {
@@ -435,5 +457,27 @@ export const workspaceContent: WorkspaceContentConfig = {
     breakTimeLabel: "Break",
     proofsLabel: "Proofs",
     emptyState: "No work submissions match these filters.",
+  },
+  notifications: {
+    heading: "Notifications",
+    markAllReadLabel: "Mark all read",
+    markingAllLabel: "Marking...",
+    emptyState: "No notifications yet.",
+    openAriaLabel: "Open notifications",
+    closeAriaLabel: "Close notifications",
+    unreadLabel: "unread",
+    neverTimeLabel: "just now",
+    emailBadges: {
+      sent: "EMAIL SENT",
+      skipped: "IN-APP ONLY",
+      failed: "EMAIL FAILED",
+      pending: "EMAIL QUEUED",
+    },
+    typeBadges: {
+      task_assigned: "TASK",
+      submission_reviewed: "REVIEW",
+      role_updated: "ACCESS",
+      system: "SYSTEM",
+    },
   },
 };

@@ -6,6 +6,7 @@ import { AdminControlClient } from "@/components/admin/AdminControlClient";
 import { AdminDepartmentsManager } from "@/components/admin/AdminDepartmentsManager";
 import { AdminEventsManager } from "@/components/admin/AdminEventsManager";
 import { AdminSiteSectionsManager } from "@/components/admin/AdminSiteSectionsManager";
+import { TestGmailRelayButton } from "@/components/admin/TestGmailRelayButton";
 import {
   AdminTabsShell,
   type AdminWorkspaceTabId,
@@ -13,6 +14,7 @@ import {
 import { adminContent } from "@/content/admin";
 import { requireAdminSession } from "@/lib/admin-session";
 import { getAllEventsForAdmin } from "@/lib/events";
+import { getGmailRelayConfig } from "@/lib/notifications";
 import { getSiteSectionsForAdmin } from "@/lib/site-content";
 import {
   loadAdminAccessForAdmin,
@@ -79,6 +81,8 @@ export default async function AdminPage({
   ]);
 
   const initialTab = parseTabParam(resolvedParams.tab);
+  const gmailRelayConfigured = getGmailRelayConfig() !== null;
+  const canTestGmailRelay = session.isEnvOwner || session.role === "senior_admin";
 
   const statCards = [
     {
@@ -443,6 +447,28 @@ export default async function AdminPage({
             </span>
           </div>
         ))}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
+          <div className="space-y-1">
+            <p className="text-[var(--color-text)]">
+              {adminContent.adminControl.gmailRelayStatusLabel}
+            </p>
+            <p
+              className={
+                gmailRelayConfigured
+                  ? "font-semibold text-[var(--color-text)]"
+                  : "font-semibold text-[var(--color-accent)]"
+              }
+            >
+              {gmailRelayConfigured
+                ? adminContent.adminControl.gmailRelayConfiguredLabel
+                : adminContent.adminControl.gmailRelayNotConfiguredLabel}
+            </p>
+          </div>
+          {canTestGmailRelay ? (
+            <TestGmailRelayButton disabled={!gmailRelayConfigured} />
+          ) : null}
+        </div>
       </div>
     </section>
   );

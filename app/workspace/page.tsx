@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthControls } from "@/components/AuthControls";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { NotificationBell } from "@/components/workspace/NotificationBell";
 import { WorkspaceHeartbeat } from "@/components/workspace/WorkspaceHeartbeat";
 import {
   WorkspaceTabsShell,
@@ -162,6 +163,11 @@ export default async function WorkspacePage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <NotificationBell
+            initialUnreadCount={data.notifications.unreadCount}
+            initialItems={data.notifications.items}
+            initialNowMs={Date.parse(data.serverNowIso)}
+          />
           {canOpenAdmin ? (
             <Link
               href="/admin"

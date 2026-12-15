@@ -83,6 +83,31 @@ export function getAdminEnvHealth(): AdminEnvHealthItem[] {
             ? "strong-secret"
             : "weak-secret",
     },
+    {
+      key: "GMAIL_RELAY_URL",
+      present: (() => {
+        const rawUrl = process.env.GMAIL_RELAY_URL?.trim() ?? "";
+        if (!rawUrl) {
+          return false;
+        }
+        try {
+          return new URL(rawUrl).protocol === "https:";
+        } catch {
+          return false;
+        }
+      })(),
+    },
+    {
+      key: "GMAIL_RELAY_SECRET",
+      present: (process.env.GMAIL_RELAY_SECRET?.trim() ?? "").length >= 16,
+      note: (() => {
+        const secret = process.env.GMAIL_RELAY_SECRET?.trim() ?? "";
+        if (secret.length === 0) {
+          return undefined;
+        }
+        return secret.length >= 32 ? "strong-secret" : "weak-secret";
+      })(),
+    },
   ];
 }
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isEnvSeniorAdmin } from "@/lib/admin-auth";
 import { requireAdminSession } from "@/lib/admin-session";
 import type { TeamRole } from "@/lib/admin-types";
+import { createAndDispatchNotification } from "@/lib/notifications";
 import {
   createAdminSupabaseClient,
   writeAdminAuditLog,
@@ -150,27 +151,30 @@ export async function grantAdminAccessAction(
     .maybeSingle();
 
   const roleDisplay = ROLE_LABELS[validated.data.role];
-  const notificationBody = `Your Metallum role was updated to ${roleDisplay} by ${actor.email}.`;
-  const { error: notifError } = await adminClient.from("notifications").insert({
-    recipient_email: validated.data.email,
-    recipient_user_id: recipientProfile?.id ?? null,
+  const scopeParts = [
+    ...(validated.data.departmentSlugs.length > 0
+      ? [`Departments: ${validated.data.departmentSlugs.join(", ")}`]
+      : []),
+    ...(validated.data.eventSlugs.length > 0
+      ? [`Events: ${validated.data.eventSlugs.join(", ")}`]
+      : []),
+  ];
+  const scopeInfo = scopeParts.length > 0 ? ` (${scopeParts.join(" · ")})` : "";
+  const notificationBody = `Your Metallum role was updated to ${roleDisplay}${scopeInfo} by ${actor.email}.`;
+
+  await createAndDispatchNotification({
+    recipientEmail: validated.data.email,
+    recipientUserId:
+      recipientProfile && typeof recipientProfile.id === "string"
+        ? recipientProfile.id
+        : null,
     type: "role_updated",
     title: `Role Assigned: ${roleDisplay}`,
     body: notificationBody,
-    link_path: isEscalatedRole(validated.data.role) ? "/admin" : "/workspace",
-    email_status: "skipped",
+    linkPath: "/workspace",
+    emailSubject: "[Metallum 8.0] Team Workspace Access Granted",
+    actionLabel: "Open Team Workspace",
   });
-
-  if (
-    notifError &&
-    notifError.code !== "PGRST205" &&
-    notifError.code !== "42P01"
-  ) {
-    console.error("[admin-access] notification insert failed", {
-      code: notifError.code ?? null,
-      message: notifError.message,
-    });
-  }
 
   await writeAdminAuditLog(
     actor.email,

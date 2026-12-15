@@ -5,6 +5,7 @@ import { isEnvSeniorAdmin } from "@/lib/admin-auth";
 import { requireWorkspaceSession } from "@/lib/admin-session";
 import type { TeamRole } from "@/lib/admin-types";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { createAndDispatchNotification } from "@/lib/notifications";
 import {
   createAdminSupabaseClient,
   writeAdminAuditLog,
@@ -224,25 +225,21 @@ export async function createWorkTaskAction(
   const scopeLabel = [data.departmentSlug, data.eventSlug]
     .filter(Boolean)
     .join(" / ");
-  const dueText = data.dueAt ? ` Due ${data.dueAt.slice(0, 16).replace("T", " ")} UTC.` : "";
-  const notifBody = `${actor.email} assigned you a ${data.priority} priority task (${scopeLabel}).${dueText}`;
+  const dueText = data.dueAt
+    ? ` Deadline: ${data.dueAt.slice(0, 16).replace("T", " ")} UTC.`
+    : "";
+  const notifBody = `Department/Event: ${scopeLabel}. Priority: ${data.priority.toUpperCase()}.${dueText} Assigned by: ${actor.email}.`;
 
-  const { error: notifErr } = await adminClient.from("notifications").insert({
-    recipient_email: data.assignedToEmail,
-    recipient_user_id: matchedProfileId,
+  await createAndDispatchNotification({
+    recipientEmail: data.assignedToEmail,
+    recipientUserId: matchedProfileId,
     type: "task_assigned",
     title: `New Task Assigned: ${data.title.slice(0, 120)}`,
-    body: notifBody.slice(0, 1000),
-    link_path: "/workspace?tab=tasks",
-    email_status: "pending",
+    body: notifBody,
+    linkPath: "/workspace?tab=tasks",
+    emailSubject: `[Metallum 8.0] New Task: ${data.title.slice(0, 100)}`,
+    actionLabel: "View Assigned Task",
   });
-
-  if (notifErr) {
-    console.error("[workspace-tasks] notification insert failed", {
-      code: notifErr.code ?? null,
-      message: notifErr.message,
-    });
-  }
 
   await writeAdminAuditLog(
     actor.email,

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireWorkspaceSession } from "@/lib/admin-session";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { createAndDispatchNotification } from "@/lib/notifications";
 import {
   createAdminSupabaseClient,
   writeAdminAuditLog,
@@ -142,25 +143,24 @@ export async function reviewWorkSessionAction(
     decision === "approved"
       ? "Work Submission Approved"
       : "Changes Requested on Work Submission";
-  const noteSuffix = reviewNote ? ` Note: ${reviewNote}` : "";
-  const notifBody = `Your work session was marked ${decision === "approved" ? "Approved" : "Changes Requested"} by ${reviewer.email}.${noteSuffix}`;
+  const scopeLabel = [deptSlug, eventSlug].filter(Boolean).join(" / ");
+  const scopePrefix = scopeLabel ? ` (${scopeLabel})` : "";
+  const noteSuffix = reviewNote ? ` Feedback: ${reviewNote}` : "";
+  const notifBody = `Your work session${scopePrefix} was marked ${decision === "approved" ? "Approved" : "Changes Requested"} by ${reviewer.email}.${noteSuffix}`;
 
-  const { error: notifErr } = await adminClient.from("notifications").insert({
-    recipient_email: String(sessionRow.user_email).toLowerCase(),
-    recipient_user_id: String(sessionRow.user_id),
+  await createAndDispatchNotification({
+    recipientEmail: String(sessionRow.user_email).toLowerCase(),
+    recipientUserId: String(sessionRow.user_id),
     type: "submission_reviewed",
     title: decisionTitle,
-    body: notifBody.slice(0, 1000),
-    link_path: "/workspace?tab=work",
-    email_status: "pending",
+    body: notifBody,
+    linkPath: "/workspace?tab=work",
+    emailSubject:
+      decision === "approved"
+        ? "[Metallum 8.0] Work Submission Approved"
+        : "[Metallum 8.0] Changes Requested on Work Submission",
+    actionLabel: "View Review Feedback",
   });
-
-  if (notifErr) {
-    console.error("[workspace-reviews] notification insert failed", {
-      code: notifErr.code ?? null,
-      message: notifErr.message,
-    });
-  }
 
   await writeAdminAuditLog(
     reviewer.email,

@@ -70,6 +70,11 @@ export interface AdminContentConfig {
     notificationsTableStatusLabel: string;
     workProofsStorageStatusLabel: string;
     workProofsReadyLabel: string;
+    gmailRelayStatusLabel: string;
+    gmailRelayConfiguredLabel: string;
+    gmailRelayNotConfiguredLabel: string;
+    testEmailButtonLabel: string;
+    testEmailSendingLabel: string;
     readyLabel: string;
     missingTableLabel: string;
     okLabel: string;
@@ -354,6 +359,11 @@ export const adminContent: AdminContentConfig = {
     notificationsTableStatusLabel: "Notifications Table (public.notifications)",
     workProofsStorageStatusLabel: "Work Proofs Storage (work-proofs)",
     workProofsReadyLabel: "READY (PRIVATE)",
+    gmailRelayStatusLabel: "Gmail Notification Relay",
+    gmailRelayConfiguredLabel: "CONFIGURED",
+    gmailRelayNotConfiguredLabel: "NOT CONFIGURED (IN-APP ONLY)",
+    testEmailButtonLabel: "Send Test Email",
+    testEmailSendingLabel: "Sending...",
     readyLabel: "READY",
     missingTableLabel: "MISSING / NOT EXPOSED",
     okLabel: "OK",

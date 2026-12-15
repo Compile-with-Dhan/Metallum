@@ -118,6 +118,25 @@ export interface SelectedTaskPreset {
   eventSlug: string | null;
 }
 
+export type NotificationType =
+  | "task_assigned"
+  | "submission_reviewed"
+  | "role_updated"
+  | "system";
+
+export type NotificationEmailStatus = "pending" | "sent" | "skipped" | "failed";
+
+export interface WorkspaceNotificationItem {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  link_path: string;
+  is_read: boolean;
+  email_status: NotificationEmailStatus;
+  created_at: string;
+}
+
 export interface WorkspaceDashboardData {
   session: ResolvedWorkspaceSession;
   serverNowIso: string;
@@ -132,6 +151,10 @@ export interface WorkspaceDashboardData {
   presenceMembers: TeamPresenceMember[];
   assignableMembers: AssignableMemberOption[];
   pendingReviewCount: number;
+  notifications: {
+    unreadCount: number;
+    items: WorkspaceNotificationItem[];
+  };
   tablesReady: boolean;
   tablesCode: string | null;
 }
