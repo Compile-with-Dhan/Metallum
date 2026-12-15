@@ -443,8 +443,8 @@ export const siteContent: SiteConfig = {
   organiser: "Department of Metallurgy and Materials Engineering",
   college: "IIEST Shibpur",
   heroImage: "/images/hero-bg.webp",
-  startDateIso: "2027-01-01T00:00:00+05:30",
-  dateRangeDisplay: "1 January 2027",
+  startDateIso: "2027-02-12T00:00:00+05:30",
+  dateRangeDisplay: "12 February 2027",
   venue: "IIEST Shibpur",
   venueAddress: "Department of Metallurgy and Materials Engineering, IIEST Shibpur",
   venueMapUrl:
@@ -731,7 +731,7 @@ export const siteContent: SiteConfig = {
         title: "About",
         summary:
           "The Annual Technical Fest of the Department of Metallurgy and Materials Engineering, IIEST Shibpur, where innovation meets industry, culture, and competition.",
-        meta: "IIEST Shibpur · 1 January 2027",
+        meta: "IIEST Shibpur · 12 February 2027",
         panel: "about",
       },
       {
