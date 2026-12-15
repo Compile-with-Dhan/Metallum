@@ -118,7 +118,7 @@ export function PanelShell({
             : "hud-panel-clip invisible pointer-events-none fixed inset-0 z-50 flex h-[100dvh] w-full -translate-x-full bg-[var(--color-border)] p-[1px] opacity-0 transition-[transform,opacity,visibility] duration-300 ease-out lg:inset-y-0 lg:left-[220px] lg:right-auto lg:z-30 lg:h-auto lg:w-[min(560px,calc(100vw-220px))]"
         }
       >
-        <div className="hud-panel-clip flex h-full w-full flex-col bg-[var(--color-surface)]">
+        <div className="hud-panel-clip flex h-full w-full flex-col bg-[var(--color-surface)] shadow-[inset_0_1px_0_var(--color-specular)] lg:bg-[var(--color-surface-glass)] lg:backdrop-blur-md">
           {isOpen ? (
             <>
               <div className="relative flex shrink-0 items-center justify-between gap-3 overflow-hidden border-b border-[var(--color-border)] px-4 py-3.5 sm:px-6">
@@ -138,14 +138,24 @@ export function PanelShell({
                   </defs>
                   <rect width="100%" height="100%" fill="url(#hud-panel-halftone)" />
                 </svg>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 left-0 h-[1px] w-24 bg-[var(--color-accent)]"
+                />
 
-                <p className="relative z-10 min-w-0 truncate font-mono text-[12px] font-semibold tracking-wider text-[var(--color-accent)]">
-                  {item.number} / {item.label}{" "}
-                  <span className="text-[var(--color-muted)]">
-                    {"// "}
-                    {item.tag}
-                  </span>
-                </p>
+                <div className="relative z-10 flex min-w-0 items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="h-3.5 w-[2px] shrink-0 bg-[var(--color-accent)]"
+                  />
+                  <p className="min-w-0 truncate font-mono text-[12px] font-semibold tracking-wider text-[var(--color-accent)]">
+                    {item.number} / {item.label}{" "}
+                    <span className="text-[var(--color-muted)]">
+                      {"// "}
+                      {item.tag}
+                    </span>
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={onClose}

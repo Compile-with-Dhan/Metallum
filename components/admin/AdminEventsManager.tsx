@@ -8,7 +8,7 @@ import {
   updateAdminEventAction,
   type AdminEventActionState,
 } from "@/app/actions/admin-events";
-import { siteContent } from "@/content/site";
+import { adminContent } from "@/content/admin";
 import type { AdminManagedEventRow } from "@/lib/admin-types";
 
 interface AdminEventsManagerProps {
@@ -52,7 +52,7 @@ function EventEditorForm({
   const [slug, setSlug] = useState(initialEvent?.slug ?? "");
   const [slugEdited, setSlugEdited] = useState(mode === "edit");
 
-  const copy = siteContent.adminControl.eventsManager;
+  const copy = adminContent.adminControl.eventsManager;
   const fieldErrors = state.ok ? undefined : state.fieldErrors;
 
   return (
@@ -417,7 +417,7 @@ export function AdminEventsManager({
     return null;
   }
 
-  const copy = siteContent.adminControl.eventsManager;
+  const copy = adminContent.adminControl.eventsManager;
   const editingEvent = events.find((ev) => ev.slug === editingSlug);
 
   function handleToggleActive(slug: string, currentActive: boolean) {

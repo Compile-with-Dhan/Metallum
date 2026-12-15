@@ -32,13 +32,17 @@ export function EventCard({ event, linkLabel, questCode }: EventCardProps) {
       href={`/events/${event.slug}`}
       className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
     >
-      <div className="hud-card-clip flex h-full flex-col bg-[var(--color-border)] p-[1px] transition-colors duration-200 group-hover:bg-[var(--color-accent)] group-focus-visible:bg-[var(--color-accent)]">
-        <div className="hud-card-clip flex h-full flex-col bg-[var(--color-surface)]">
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] px-3 py-2">
-          <span className="font-mono text-[11px] font-semibold tracking-wider text-[var(--color-text)]">
+      <div className="hud-card-clip forge-surface-elevated flex h-full flex-col bg-[var(--color-border)] p-[1px] transition-colors duration-200 group-hover:bg-[var(--color-accent)] group-focus-visible:bg-[var(--color-accent)]">
+        <div className="hud-card-clip flex h-full flex-col bg-[var(--color-surface)] shadow-[inset_0_1px_0_var(--color-specular)]">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-bg)]/40 px-3.5 py-2.5">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider text-[var(--color-text)]">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 bg-[var(--color-accent)]"
+            />
             {resolvedCode}
           </span>
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-accent)]">
             {questTag}
           </span>
         </div>
@@ -66,39 +70,39 @@ export function EventCard({ event, linkLabel, questCode }: EventCardProps) {
           )}
         </div>
 
-        <div className="flex flex-1 flex-col justify-between gap-3 p-3.5">
-          <h3 className="truncate text-[17px] font-semibold leading-snug text-[var(--color-text)]">
+        <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+          <h3 className="truncate font-display text-[20px] font-bold uppercase leading-tight tracking-wide text-[var(--color-text)]">
             {event.name}
           </h3>
 
-          <dl className="grid grid-cols-2 gap-x-2 gap-y-1.5 font-mono text-[11px]">
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-[var(--color-border)] pt-2.5 font-mono text-[11px]">
             <div>
-              <dt className="text-[var(--color-muted)]">Date</dt>
+              <dt className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">Date</dt>
               <dd className="truncate text-[var(--color-text)]">
                 {fieldOrTba(event.dateTime)}
               </dd>
             </div>
             <div>
-              <dt className="text-[var(--color-muted)]">Venue</dt>
+              <dt className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">Venue</dt>
               <dd className="truncate text-[var(--color-text)]">
                 {fieldOrTba(event.venue)}
               </dd>
             </div>
             <div>
-              <dt className="text-[var(--color-muted)]">Prize</dt>
+              <dt className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">Prize</dt>
               <dd className="truncate text-[var(--color-text)]">
                 {fieldOrTba(event.prize)}
               </dd>
             </div>
             <div>
-              <dt className="text-[var(--color-muted)]">Fee</dt>
+              <dt className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">Fee</dt>
               <dd className="truncate text-[var(--color-text)]">
                 {fieldOrTba(event.fee)}
               </dd>
             </div>
           </dl>
 
-          <span className="font-mono text-[12px] font-semibold text-[var(--color-accent)]">
+          <span className="border-t border-[var(--color-border)] pt-2.5 font-mono text-[12px] font-semibold text-[var(--color-accent)]">
             {linkLabel}{" "}
             <span
               aria-hidden="true"

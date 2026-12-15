@@ -103,11 +103,17 @@ function CountdownBoxes({
           key={unit.key}
           className={
             unit.primary
-              ? "hud-card-clip min-w-0 bg-[var(--color-accent)] p-[1px]"
-              : "hud-card-clip min-w-0 bg-[var(--color-border)] p-[1px]"
+              ? "hud-card-clip forge-surface-elevated min-w-0 bg-[var(--color-accent)] p-[1px]"
+              : "hud-card-clip forge-surface-elevated min-w-0 bg-[var(--color-border)] p-[1px]"
           }
         >
-          <div className="hud-card-clip bg-[var(--color-surface)] px-1.5 py-2 text-center sm:px-4 sm:py-3">
+          <div className="hud-card-clip relative bg-[var(--color-surface)] px-1.5 py-2 text-center shadow-[inset_0_1px_0_var(--color-specular)] sm:px-4 sm:py-3 lg:bg-[var(--color-surface-glass)] lg:backdrop-blur-md">
+            {unit.primary ? (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[var(--color-accent)]"
+              />
+            ) : null}
             <p className="font-mono text-[clamp(1.2rem,5.8vw,2.5rem)] font-semibold leading-none tabular-nums text-[var(--color-text)]">
               {unit.value}
             </p>

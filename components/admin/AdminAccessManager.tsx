@@ -7,7 +7,7 @@ import {
   revokeAdminAccessAction,
   type AdminAccessActionState,
 } from "@/app/actions/admin-access";
-import { siteContent } from "@/content/site";
+import { adminContent } from "@/content/admin";
 import type { AdminAccessRecord } from "@/lib/admin-types";
 
 interface AdminAccessManagerProps {
@@ -55,7 +55,7 @@ export function AdminAccessManager({
     return null;
   }
 
-  const copy = siteContent.adminControl.accessManager;
+  const copy = adminContent.adminControl.accessManager;
   const fieldErrors = state.ok ? undefined : state.fieldErrors;
 
   function handleRevokeToggle(email: string, currentlyActive: boolean) {

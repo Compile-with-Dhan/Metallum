@@ -21,6 +21,7 @@ import {
   type SceneId,
 } from "@/lib/scenes";
 import { createClient } from "@/lib/supabase/client";
+import { useTheme } from "@/lib/use-theme";
 import { BootLine } from "./BootLine";
 import { HudFrame } from "./HudFrame";
 import { LeftNav, StageMenuButton } from "./LeftNav";
@@ -35,7 +36,6 @@ const ParticleCanvas = dynamic(() => import("../scene/ParticleCanvas"), {
 
 const INTRO_STORAGE_KEY = "metallum_intro_seen";
 const FORCE_3D_STORAGE_KEY = "metallum_force_3d";
-const THEME_STORAGE_KEY = "metallum_theme";
 
 interface NavigatorWithConnection extends Navigator {
   connection?: {
@@ -112,7 +112,7 @@ export function HomeExperience({
   const [reducedMotion, setReducedMotion] = useState(false);
   const [saveData, setSaveData] = useState(false);
   const [force3d, setForce3d] = useState(false);
-  const [isLightTheme, setIsLightTheme] = useState(false);
+  const { isLight: isLightTheme, toggleTheme: handleToggleTheme } = useTheme();
   const [canvasError, setCanvasError] = useState(false);
   const [introActive, setIntroActive] = useState(false);
   const [debugParticles, setDebugParticles] = useState(false);
@@ -143,21 +143,9 @@ export function HomeExperience({
       const hasWebgl = isWebGLSupported();
 
       let savedForce3d = false;
-      let savedLightTheme = document.documentElement.dataset.theme === "light";
       try {
         savedForce3d =
           window.sessionStorage.getItem(FORCE_3D_STORAGE_KEY) === "1";
-        const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-        if (storedTheme === "light") {
-          savedLightTheme = true;
-          document.documentElement.dataset.theme = "light";
-        } else if (storedTheme === "dark") {
-          savedLightTheme = false;
-          delete document.documentElement.dataset.theme;
-        } else {
-          savedLightTheme =
-            document.documentElement.dataset.theme === "light";
-        }
       } catch {
         savedForce3d = false;
       }
@@ -181,7 +169,6 @@ export function HomeExperience({
       setSaveData(isSaveData);
       setReducedMotion(isReduced);
       setForce3d(savedForce3d);
-      setIsLightTheme(savedLightTheme);
       setIntroActive(shouldRunIntro);
       setDebugParticles(
         process.env.NODE_ENV === "development" &&
@@ -318,26 +305,6 @@ export function HomeExperience({
     }
   }, [force3d]);
 
-  const handleToggleTheme = useCallback(() => {
-    setIsLightTheme((prev) => {
-      const next = !prev;
-      if (next) {
-        document.documentElement.dataset.theme = "light";
-      } else {
-        delete document.documentElement.dataset.theme;
-      }
-      try {
-        window.localStorage.setItem(
-          THEME_STORAGE_KEY,
-          next ? "light" : "dark"
-        );
-      } catch {
-        return next;
-      }
-      return next;
-    });
-  }, []);
-
   const isMobileDimmed = activePanel !== null && viewportWidth < 1024;
   const offsetX = computeDesktopOffsetX(activePanel !== null, viewportWidth);
   const activeItem = activePanel ? getNavSceneByPanel(activePanel) : null;
@@ -386,6 +353,10 @@ export function HomeExperience({
 
   return (
     <div className="relative flex min-h-[100dvh] w-full flex-col justify-between pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
+      <div
+        aria-hidden="true"
+        className="forge-stage-backdrop pointer-events-none fixed inset-0 z-0"
+      />
       {showFallbackImage ? (
         <div
           className={
@@ -464,16 +435,22 @@ export function HomeExperience({
         <div
           className={
             activePanel === null
-              ? "flex w-full min-w-0 max-w-[480px] flex-col items-center gap-3 opacity-100 transition-opacity duration-200 sm:gap-4"
-              : "pointer-events-none flex w-full min-w-0 max-w-[480px] flex-col items-center gap-3 opacity-0 transition-opacity duration-200 sm:gap-4"
+              ? "flex w-full min-w-0 max-w-[480px] flex-col items-center gap-3.5 opacity-100 transition-opacity duration-200 sm:gap-4"
+              : "pointer-events-none flex w-full min-w-0 max-w-[480px] flex-col items-center gap-3.5 opacity-0 transition-opacity duration-200 sm:gap-4"
           }
         >
           <BootLine text={siteContent.stage.bootLine} active={introActive} />
 
-          <p className="hud-wrap-anywhere max-w-full font-mono text-[clamp(0.68rem,2.8vw,0.82rem)] tracking-wide text-[var(--color-muted)]">
-            {siteContent.edition} · {siteContent.dateRangeDisplay} ·{" "}
-            {siteContent.venue}
-          </p>
+          <div className="inline-flex max-w-full items-center gap-2 border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1 shadow-[inset_0_1px_0_var(--color-specular)] lg:bg-[var(--color-surface-glass)] lg:backdrop-blur-md">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 bg-[var(--color-accent)]"
+            />
+            <p className="hud-wrap-anywhere font-mono text-[clamp(0.68rem,2.7vw,0.8rem)] uppercase tracking-wider text-[var(--color-muted)]">
+              {siteContent.edition} · {siteContent.dateRangeDisplay} ·{" "}
+              {siteContent.venue}
+            </p>
+          </div>
 
           <Countdown
             targetIso={siteContent.startDateIso}

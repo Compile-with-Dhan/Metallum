@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { adminSignOutLab } from "@/app/actions/admin-auth";
 import { LabExperience } from "@/components/lab/LabExperience";
+import { adminContent } from "@/content/admin";
 import { siteContent } from "@/content/site";
 import { requireAdminSession } from "@/lib/admin-session";
 import { getPublicEvents } from "@/lib/events";
@@ -54,7 +55,7 @@ export default async function LabPage({
                 type="submit"
                 className="min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1.5 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
               >
-                {siteContent.labels.adminSignOut}
+                {adminContent.adminSignOut}
               </button>
             </form>
           </div>

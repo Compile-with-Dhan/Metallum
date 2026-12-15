@@ -78,7 +78,7 @@ async function saveSiteSection(
       ok: false,
       error:
         error.code === "PGRST205" || error.code === "42P01"
-          ? "Site sections table missing. Run supabase/add-site-sections.sql first."
+          ? "Site sections table missing. Run supabase/schema.sql in Supabase SQL Editor."
           : "Could not save changes.",
     };
   }

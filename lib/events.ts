@@ -59,7 +59,7 @@ function logEventsFallbackOnce(code: string | null | undefined, message: string)
     }
     loggedMissingEventsOnce = true;
     console.warn(
-      "[events] public.events missing or not exposed; falling back to content/events.ts. Run supabase/fix-events-table.sql in Supabase SQL Editor and reload PostgREST schema cache",
+      "[events] public.events missing or not exposed; falling back to content/events.ts. Run supabase/schema.sql in Supabase SQL Editor and reload PostgREST schema cache",
       { code, message }
     );
     return;

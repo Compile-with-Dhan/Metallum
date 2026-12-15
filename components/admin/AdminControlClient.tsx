@@ -8,6 +8,7 @@ import {
   updateAccommodationStatus,
   type AccommodationStatusActionState,
 } from "@/app/actions/admin-control";
+import { adminContent } from "@/content/admin";
 import { siteContent } from "@/content/site";
 import type {
   AdminAccommodationRow,
@@ -72,12 +73,12 @@ function DeleteEntryControl({
             type="button"
             disabled={isPending}
             onClick={handleConfirmDelete}
-            aria-label={`${siteContent.adminControl.confirmDeleteLabel} ${itemLabel}`}
+            aria-label={`${adminContent.adminControl.confirmDeleteLabel} ${itemLabel}`}
             className="min-h-9 rounded-[4px] border border-[var(--color-accent)] bg-[var(--color-accent)] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase text-[var(--color-accent-text)] disabled:opacity-60"
           >
             {isPending
-              ? siteContent.adminControl.deletingLabel
-              : siteContent.adminControl.confirmDeleteLabel}
+              ? adminContent.adminControl.deletingLabel
+              : adminContent.adminControl.confirmDeleteLabel}
           </button>
           <button
             type="button"
@@ -88,7 +89,7 @@ function DeleteEntryControl({
             }}
             className="min-h-9 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--color-text)] disabled:opacity-60"
           >
-            {siteContent.adminControl.cancelDeleteLabel}
+            {adminContent.adminControl.cancelDeleteLabel}
           </button>
         </div>
       ) : (
@@ -98,10 +99,10 @@ function DeleteEntryControl({
             setConfirming(true);
             setErrorMessage(null);
           }}
-          aria-label={`${siteContent.adminControl.deleteEntryLabel} ${itemLabel}`}
+          aria-label={`${adminContent.adminControl.deleteEntryLabel} ${itemLabel}`}
           className="min-h-9 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--color-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
         >
-          {siteContent.adminControl.deleteEntryLabel}
+          {adminContent.adminControl.deleteEntryLabel}
         </button>
       )}
       {errorMessage ? (
@@ -134,7 +135,7 @@ function AccommodationStatusForm({
       <input type="hidden" name="requestId" value={requestId} />
       <select
         name="status"
-        aria-label={siteContent.adminControl.headers.status}
+        aria-label={adminContent.adminControl.headers.status}
         value={selected}
         onChange={(e) =>
           setSelected(e.target.value as "pending" | "approved" | "rejected")
@@ -157,8 +158,8 @@ function AccommodationStatusForm({
         className="min-h-9 rounded-[4px] bg-[var(--color-accent)] px-3 py-1 font-mono text-[12px] font-semibold uppercase text-[var(--color-accent-text)] disabled:opacity-60"
       >
         {isPending
-          ? siteContent.adminControl.updatingStatusLabel
-          : siteContent.adminControl.updateStatusLabel}
+          ? adminContent.adminControl.updatingStatusLabel
+          : adminContent.adminControl.updateStatusLabel}
       </button>
       {state.message ? (
         <span
@@ -243,14 +244,14 @@ export function AdminControlClient({
       <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
-            {siteContent.adminControl.registrationsHeading}
+            {adminContent.adminControl.registrationsHeading}
           </h2>
           <a
             href={registrationExportHref}
             className="hud-btn-press inline-flex min-h-11"
           >
             <span className="hud-btn-clip inline-flex min-h-11 items-center bg-[var(--color-accent)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)]">
-              {siteContent.adminControl.exportCsvLabel}
+              {adminContent.adminControl.exportCsvLabel}
             </span>
           </a>
         </div>
@@ -284,18 +285,18 @@ export function AdminControlClient({
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={siteContent.adminControl.searchPlaceholder}
-            aria-label={siteContent.adminControl.searchPlaceholder}
+            placeholder={adminContent.adminControl.searchPlaceholder}
+            aria-label={adminContent.adminControl.searchPlaceholder}
             className="min-h-11 w-full min-w-0 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[14px] text-[var(--color-text)] placeholder:text-[var(--color-muted)]"
           />
           <select
             value={selectedEventSlug}
             onChange={(e) => setSelectedEventSlug(e.target.value)}
-            aria-label={siteContent.adminControl.headers.event}
+            aria-label={adminContent.adminControl.headers.event}
             className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 font-mono text-[13px] text-[var(--color-text)]"
           >
             <option value="all">
-              {siteContent.adminControl.allEventsOption}
+              {adminContent.adminControl.allEventsOption}
             </option>
             {eventCounts.map((item) => (
               <option key={item.slug} value={item.slug}>
@@ -311,29 +312,29 @@ export function AdminControlClient({
               <thead>
                 <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface)] font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.participant}
+                    {adminContent.adminControl.headers.participant}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.email}
+                    {adminContent.adminControl.headers.email}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.phone}
+                    {adminContent.adminControl.headers.phone}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.college}
+                    {adminContent.adminControl.headers.college}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.event}
+                    {adminContent.adminControl.headers.event}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.esports}
+                    {adminContent.adminControl.headers.esports}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.submitted}
+                    {adminContent.adminControl.headers.submitted}
                   </th>
                   {canManageEntries ? (
                     <th className="px-3 py-2.5">
-                      {siteContent.adminControl.headers.action}
+                      {adminContent.adminControl.headers.action}
                     </th>
                   ) : null}
                 </tr>
@@ -379,7 +380,7 @@ export function AdminControlClient({
           </div>
         ) : (
           <p className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-[14px] text-[var(--color-muted)]">
-            {siteContent.adminControl.noRegistrations}
+            {adminContent.adminControl.noRegistrations}
           </p>
         )}
       </section>
@@ -387,17 +388,17 @@ export function AdminControlClient({
       <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
-            {siteContent.adminControl.accommodationHeading}
+            {adminContent.adminControl.accommodationHeading}
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              aria-label={siteContent.adminControl.headers.status}
+              aria-label={adminContent.adminControl.headers.status}
               className="min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 font-mono text-[13px] text-[var(--color-text)]"
             >
               <option value="all">
-                {siteContent.adminControl.allStatusOption}
+                {adminContent.adminControl.allStatusOption}
               </option>
               <option value="pending">
                 {siteContent.profile.statusLabels.pending}
@@ -414,7 +415,7 @@ export function AdminControlClient({
               className="hud-btn-press inline-flex min-h-11"
             >
               <span className="hud-btn-clip inline-flex min-h-11 items-center bg-[var(--color-accent)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)]">
-                {siteContent.adminControl.exportCsvLabel}
+                {adminContent.adminControl.exportCsvLabel}
               </span>
             </a>
           </div>
@@ -426,27 +427,27 @@ export function AdminControlClient({
               <thead>
                 <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface)] font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.participant}
+                    {adminContent.adminControl.headers.participant}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.email}
+                    {adminContent.adminControl.headers.email}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.phone}
+                    {adminContent.adminControl.headers.phone}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.college}
+                    {adminContent.adminControl.headers.college}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.dates}
+                    {adminContent.adminControl.headers.dates}
                   </th>
                   <th className="px-3 py-2.5">
-                    {siteContent.adminControl.headers.notes}
+                    {adminContent.adminControl.headers.notes}
                   </th>
                   <th className="px-3 py-2.5">
                     {canManageEntries
-                      ? siteContent.adminControl.headers.action
-                      : siteContent.adminControl.headers.status}
+                      ? adminContent.adminControl.headers.action
+                      : adminContent.adminControl.headers.status}
                   </th>
                 </tr>
               </thead>
@@ -498,7 +499,7 @@ export function AdminControlClient({
           </div>
         ) : (
           <p className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-[14px] text-[var(--color-muted)]">
-            {siteContent.adminControl.noAccommodation}
+            {adminContent.adminControl.noAccommodation}
           </p>
         )}
       </section>

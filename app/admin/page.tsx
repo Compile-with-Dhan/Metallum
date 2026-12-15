@@ -5,7 +5,7 @@ import { AdminAccessManager } from "@/components/admin/AdminAccessManager";
 import { AdminControlClient } from "@/components/admin/AdminControlClient";
 import { AdminEventsManager } from "@/components/admin/AdminEventsManager";
 import { AdminSiteSectionsManager } from "@/components/admin/AdminSiteSectionsManager";
-import { siteContent } from "@/content/site";
+import { adminContent } from "@/content/admin";
 import { requireAdminSession } from "@/lib/admin-session";
 import { getAllEventsForAdmin } from "@/lib/events";
 import { getSiteSectionsForAdmin } from "@/lib/site-content";
@@ -17,8 +17,8 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: siteContent.adminControl.metadataTitle,
-  description: siteContent.adminControl.metadataDescription,
+  title: adminContent.adminControl.metadataTitle,
+  description: adminContent.adminControl.metadataDescription,
   robots: { index: false, follow: false },
 };
 
@@ -47,23 +47,23 @@ export default async function AdminPage() {
 
   const statCards = [
     {
-      label: siteContent.adminControl.metrics.profilesLabel,
+      label: adminContent.adminControl.metrics.profilesLabel,
       value: data.serviceConfigured ? String(data.metrics.profilesCount) : "TBA",
     },
     {
-      label: siteContent.adminControl.metrics.registrationsLabel,
+      label: adminContent.adminControl.metrics.registrationsLabel,
       value: data.serviceConfigured
         ? String(data.metrics.registrationsCount)
         : "TBA",
     },
     {
-      label: siteContent.adminControl.metrics.accommodationLabel,
+      label: adminContent.adminControl.metrics.accommodationLabel,
       value: data.serviceConfigured
         ? String(data.metrics.accommodationCount)
         : "TBA",
     },
     {
-      label: siteContent.adminControl.metrics.pendingAccommodationLabel,
+      label: adminContent.adminControl.metrics.pendingAccommodationLabel,
       value: data.serviceConfigured
         ? String(data.metrics.pendingAccommodationCount)
         : "TBA",
@@ -76,21 +76,21 @@ export default async function AdminPage() {
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
-              {siteContent.adminControl.bannerCode}
+              {adminContent.adminControl.bannerCode}
             </p>
             <span className="hud-wrap-anywhere rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--color-text)]">
               {data.adminEmail}
             </span>
             <span className="rounded-[4px] border border-[var(--color-accent)] bg-[var(--color-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-[var(--color-accent)]">
-              {siteContent.adminControl.accessManager.accessLevelPrefix}:{" "}
+              {adminContent.adminControl.accessManager.accessLevelPrefix}:{" "}
               {data.adminRole.toUpperCase()}
             </span>
           </div>
           <h1 className="font-display text-[32px] font-bold uppercase leading-[0.95] text-[var(--color-text)] sm:text-[40px]">
-            {siteContent.adminControl.title}
+            {adminContent.adminControl.title}
           </h1>
           <p className="text-[14px] text-[var(--color-muted)]">
-            {siteContent.adminControl.subtitle}
+            {adminContent.adminControl.subtitle}
           </p>
         </div>
 
@@ -99,20 +99,20 @@ export default async function AdminPage() {
             href="/"
             className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
           >
-            {siteContent.adminControl.liveSiteLabel}
+            {adminContent.adminControl.liveSiteLabel}
           </Link>
           <Link
             href="/lab"
             className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
           >
-            {siteContent.adminControl.labSandboxLabel}
+            {adminContent.adminControl.labSandboxLabel}
           </Link>
           <form action={adminSignOut}>
             <button
               type="submit"
               className="min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-text)]"
             >
-              {siteContent.labels.adminSignOut}
+              {adminContent.adminSignOut}
             </button>
           </form>
         </div>
@@ -123,7 +123,7 @@ export default async function AdminPage() {
           role="status"
           className="rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-4 py-3 font-mono text-[13px] font-semibold text-[var(--color-accent)]"
         >
-          {siteContent.adminControl.serviceKeyMissingNotice}
+          {adminContent.adminControl.serviceKeyMissingNotice}
         </aside>
       ) : null}
 
@@ -185,7 +185,7 @@ export default async function AdminPage() {
       {data.serviceConfigured ? (
         <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
           <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
-            {siteContent.adminControl.auditHeading}
+            {adminContent.adminControl.auditHeading}
           </h2>
 
           {data.auditLogs.length > 0 ? (
@@ -194,16 +194,16 @@ export default async function AdminPage() {
                 <thead>
                   <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface)] font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted)]">
                     <th className="px-3 py-2.5">
-                      {siteContent.adminControl.headers.adminEmail}
+                      {adminContent.adminControl.headers.adminEmail}
                     </th>
                     <th className="px-3 py-2.5">
-                      {siteContent.adminControl.headers.auditAction}
+                      {adminContent.adminControl.headers.auditAction}
                     </th>
                     <th className="px-3 py-2.5">
-                      {siteContent.adminControl.headers.auditTarget}
+                      {adminContent.adminControl.headers.auditTarget}
                     </th>
                     <th className="px-3 py-2.5">
-                      {siteContent.adminControl.headers.submitted}
+                      {adminContent.adminControl.headers.submitted}
                     </th>
                   </tr>
                 </thead>
@@ -229,7 +229,7 @@ export default async function AdminPage() {
             </div>
           ) : (
             <p className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-[14px] text-[var(--color-muted)]">
-              {siteContent.adminControl.noAuditLogs}
+              {adminContent.adminControl.noAuditLogs}
             </p>
           )}
         </section>
@@ -237,16 +237,16 @@ export default async function AdminPage() {
 
       <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
         <h2 className="font-display text-[24px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[28px]">
-          {siteContent.adminControl.healthHeading}
+          {adminContent.adminControl.healthHeading}
         </h2>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {data.health.map((item) => {
             const statusText = !item.present
-              ? siteContent.adminControl.missingLabel
+              ? adminContent.adminControl.missingLabel
               : item.note === "weak-secret"
-                ? siteContent.adminControl.weakSecretLabel
-                : siteContent.adminControl.okLabel;
+                ? adminContent.adminControl.weakSecretLabel
+                : adminContent.adminControl.okLabel;
             const isHealthy = item.present && item.note !== "weak-secret";
 
             return (
@@ -272,16 +272,16 @@ export default async function AdminPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
             <span className="text-[var(--color-text)]">
-              {siteContent.adminControl.supabaseHostLabel}
+              {adminContent.adminControl.supabaseHostLabel}
             </span>
             <span className="hud-wrap-anywhere font-semibold text-[var(--color-text)]">
-              {data.supabaseHost ?? siteContent.adminControl.missingLabel}
+              {data.supabaseHost ?? adminContent.adminControl.missingLabel}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
             <span className="text-[var(--color-text)]">
-              {siteContent.adminControl.dbStatusLabel}
+              {adminContent.adminControl.dbStatusLabel}
             </span>
             <span
               className={
@@ -291,8 +291,8 @@ export default async function AdminPage() {
               }
             >
               {data.dbConnected
-                ? `${siteContent.adminControl.connectedLabel} (${data.dbLatencyMs ?? 0} ms)`
-                : `${siteContent.adminControl.unreachableLabel}${
+                ? `${adminContent.adminControl.connectedLabel} (${data.dbLatencyMs ?? 0} ms)`
+                : `${adminContent.adminControl.unreachableLabel}${
                     data.dbDiagnostic ? ` (${data.dbDiagnostic})` : ""
                   }`}
             </span>
@@ -300,7 +300,7 @@ export default async function AdminPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
             <span className="text-[var(--color-text)]">
-              {siteContent.adminControl.eventsTableStatusLabel}
+              {adminContent.adminControl.eventsTableStatusLabel}
             </span>
             <span
               className={
@@ -310,15 +310,15 @@ export default async function AdminPage() {
               }
             >
               {data.eventsTableReady
-                ? `${siteContent.adminControl.readyLabel} (${data.eventsRowCount ?? 0} ${siteContent.adminControl.eventsReadySuffix})`
+                ? `${adminContent.adminControl.readyLabel} (${data.eventsRowCount ?? 0} ${adminContent.adminControl.eventsReadySuffix})`
                 : data.eventsTableDiagnostic ??
-                  siteContent.adminControl.eventsMissingLabel}
+                  adminContent.adminControl.eventsMissingLabel}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
             <span className="text-[var(--color-text)]">
-              {siteContent.adminControl.siteSectionsTableStatusLabel}
+              {adminContent.adminControl.siteSectionsTableStatusLabel}
             </span>
             <span
               className={
@@ -328,8 +328,8 @@ export default async function AdminPage() {
               }
             >
               {data.siteSectionsTableReady
-                ? siteContent.adminControl.readyLabel
-                : `${siteContent.adminControl.missingTableLabel}${
+                ? adminContent.adminControl.readyLabel
+                : `${adminContent.adminControl.missingTableLabel}${
                     data.siteSectionsTableCode
                       ? ` (${data.siteSectionsTableCode})`
                       : ""
@@ -340,7 +340,7 @@ export default async function AdminPage() {
           {accessResult ? (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3 font-mono text-[12px] sm:col-span-2">
               <span className="text-[var(--color-text)]">
-                {siteContent.adminControl.adminAccessTableStatusLabel}
+                {adminContent.adminControl.adminAccessTableStatusLabel}
               </span>
               <span
                 className={
@@ -350,8 +350,8 @@ export default async function AdminPage() {
                 }
               >
                 {accessResult.tableReady
-                  ? siteContent.adminControl.readyLabel
-                  : `${siteContent.adminControl.missingTableLabel}${
+                  ? adminContent.adminControl.readyLabel
+                  : `${adminContent.adminControl.missingTableLabel}${
                       accessResult.tableCode
                         ? ` (${accessResult.tableCode})`
                         : ""

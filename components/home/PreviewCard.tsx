@@ -17,7 +17,7 @@ export function PreviewCard({ item, summary, topOffset }: PreviewCardProps) {
       style={topOffset !== null ? { top: `${topOffset}px` } : undefined}
       className="hud-card-clip pointer-events-none fixed left-[228px] z-40 hidden w-[280px] -translate-y-1/2 bg-[var(--color-border)] p-[1px] transition-opacity duration-150 lg:block"
     >
-      <div className="hud-card-clip bg-[var(--color-surface)] p-4">
+      <div className="hud-card-clip bg-[var(--color-surface)] p-4 shadow-[inset_0_1px_0_var(--color-specular)] lg:bg-[var(--color-surface-glass)] lg:backdrop-blur-md">
         <div className="flex items-center justify-between gap-2">
           <p className="font-mono text-[11px] font-semibold tracking-wider text-[var(--color-accent)]">
             {item.number} / {item.label}

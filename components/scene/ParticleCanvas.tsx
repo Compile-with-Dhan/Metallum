@@ -2,12 +2,23 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import {
+  buildSeeds,
+  sampleCloudPositions,
+  sampleCrystalLatticePositions,
+  sampleGearPositions,
+  sampleIngotPositions,
+  sampleRingPositions,
+  sampleWordmarkPositions,
+} from "@/lib/particle-shapes";
 import { SHAPE_INDEX, useParticleStore } from "@/lib/particle-store";
 
 const STEEL_COLOR = new THREE.Color("#98A1AD");
 const EMBER_COLOR = new THREE.Color("#FF6A1A");
+const CORE_COLOR = new THREE.Color("#FFB380");
 const LIGHT_STEEL_COLOR = new THREE.Color("#4E5866");
 const LIGHT_EMBER_COLOR = new THREE.Color("#B83E00");
+const LIGHT_CORE_COLOR = new THREE.Color("#D9621E");
 const MORPH_DURATION_SEC = 1.2;
 const INTRO_DURATION_SEC = 1.5;
 
@@ -27,6 +38,7 @@ const VERTEX_SHADER = `
   uniform float uMorph;
   uniform float uIntro;
   uniform float uOffsetX;
+  uniform float uCameraZ;
   uniform vec2 uPointer;
   uniform float uPointerActive;
   uniform float uRadius;
@@ -35,6 +47,7 @@ const VERTEX_SHADER = `
   varying float vEmber;
   varying float vAlpha;
   varying float vPhase;
+  varying float vDepth;
 
   mat2 rot2(float a) {
     float c = cos(a);
@@ -126,8 +139,10 @@ const VERTEX_SHADER = `
     vPhase = phase;
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    float viewDepth = max(-mvPosition.z, 0.5);
+    vDepth = clamp(smoothstep(uCameraZ + 2.2, uCameraZ - 1.2, viewDepth), 0.0, 1.0);
     gl_PointSize = clamp(
-      (uPointSize * (1.0 + vEmber * 0.45) * uPixelRatio) / max(-mvPosition.z, 0.5),
+      (uPointSize * (1.0 + vEmber * 0.45) * uPixelRatio) / viewDepth,
       1.5,
       14.0
     );
@@ -139,20 +154,29 @@ const FRAGMENT_SHADER = `
   uniform float uTime;
   uniform vec3 uSteelColor;
   uniform vec3 uEmberColor;
+  uniform vec3 uCoreColor;
+  uniform float uCoreMix;
 
   varying float vEmber;
   varying float vAlpha;
   varying float vPhase;
+  varying float vDepth;
 
   void main() {
     vec2 centered = gl_PointCoord - vec2(0.5);
     float d = length(centered);
     if (d > 0.5) discard;
 
-    float edge = smoothstep(0.5, 0.16, d);
+    float edge = smoothstep(0.5, 0.14, d);
+    float coreMask = smoothstep(0.28, 0.02, d) * vEmber * uCoreMix;
     float flicker = 0.6 + 0.4 * sin(uTime * 19.0 + vPhase * 37.6991);
-    vec3 color = mix(uSteelColor, uEmberColor, vEmber);
-    float alpha = vAlpha * edge * mix(1.0, flicker, vEmber);
+    vec3 baseColor = mix(uSteelColor, uEmberColor, vEmber);
+    vec3 color = mix(baseColor, uCoreColor, coreMask) * mix(0.86, 1.08, vDepth);
+    float alpha = clamp(
+      vAlpha * edge * mix(0.62, 1.05, vDepth) * mix(1.0, flicker, vEmber),
+      0.0,
+      1.0
+    );
 
     gl_FragColor = vec4(color, alpha);
   }
@@ -160,260 +184,6 @@ const FRAGMENT_SHADER = `
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
-function shufflePoints(pts: Array<[number, number, number]>) {
-  for (let i = pts.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = pts[i];
-    pts[i] = pts[j];
-    pts[j] = tmp;
-  }
-}
-
-function packPoints(
-  pts: Array<[number, number, number]>,
-  count: number
-): Float32Array {
-  const out = new Float32Array(count * 3);
-  if (pts.length === 0) return out;
-  for (let i = 0; i < count; i += 1) {
-    const [x, y, z] = pts[i % pts.length];
-    out[i * 3] = x + (Math.random() - 0.5) * 0.025;
-    out[i * 3 + 1] = y + (Math.random() - 0.5) * 0.025;
-    out[i * 3 + 2] = z + (Math.random() - 0.5) * 0.025;
-  }
-  return out;
-}
-
-function sampleWordmarkPositions(
-  count: number,
-  wordWidth: number
-): Float32Array {
-  const canvasWidth = 1024;
-  const canvasHeight = 256;
-  const offscreen = document.createElement("canvas");
-  offscreen.width = canvasWidth;
-  offscreen.height = canvasHeight;
-
-  const ctx = offscreen.getContext("2d");
-  const sampled: Array<[number, number, number]> = [];
-  const aspectHeight = wordWidth * (canvasHeight / canvasWidth);
-
-  if (ctx) {
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = '700 172px "Barlow Condensed", Arial, sans-serif';
-    ctx.fillText("METALLUM", canvasWidth / 2, canvasHeight / 2 + 4);
-
-    const imageData = ctx.getImageData(0, 0, canvasWidth, canvasHeight).data;
-    const step = count <= 4000 ? 3 : 2;
-    for (let y = 0; y < canvasHeight; y += step) {
-      for (let x = 0; x < canvasWidth; x += step) {
-        const alpha = imageData[(y * canvasWidth + x) * 4 + 3];
-        if (alpha > 120) {
-          const nx = (x / canvasWidth - 0.5) * wordWidth;
-          const ny = (0.5 - y / canvasHeight) * aspectHeight;
-          const nz = (Math.random() - 0.5) * 0.14;
-          sampled.push([nx, ny, nz]);
-        }
-      }
-    }
-  }
-
-  shufflePoints(sampled);
-  return packPoints(sampled, count);
-}
-
-function sampleCrystalLatticePositions(
-  count: number,
-  scale: number
-): Float32Array {
-  const pts: Array<[number, number, number]> = [];
-  const grid = 3;
-  const half = scale * 0.5;
-  const step = scale / (grid - 1);
-
-  for (let ix = 0; ix < grid; ix += 1) {
-    for (let iy = 0; iy < grid; iy += 1) {
-      for (let iz = 0; iz < grid; iz += 1) {
-        const x = -half + ix * step;
-        const y = -half + iy * step;
-        const z = -half + iz * step;
-
-        for (let s = 0; s < 22; s += 1) {
-          const theta = Math.random() * Math.PI * 2;
-          const phi = Math.acos(2 * Math.random() - 1);
-          const r = 0.09 * Math.cbrt(Math.random());
-          pts.push([
-            x + r * Math.sin(phi) * Math.cos(theta),
-            y + r * Math.sin(phi) * Math.sin(theta),
-            z + r * Math.cos(phi),
-          ]);
-        }
-
-        if (ix < grid - 1) {
-          for (let k = 1; k < 10; k += 1) {
-            pts.push([x + (k / 10) * step, y, z]);
-          }
-        }
-        if (iy < grid - 1) {
-          for (let k = 1; k < 10; k += 1) {
-            pts.push([x, y + (k / 10) * step, z]);
-          }
-        }
-        if (iz < grid - 1) {
-          for (let k = 1; k < 10; k += 1) {
-            pts.push([x, y, z + (k / 10) * step]);
-          }
-        }
-      }
-    }
-  }
-
-  shufflePoints(pts);
-  return packPoints(pts, count);
-}
-
-function sampleGearPositions(count: number, radius: number): Float32Array {
-  const pts: Array<[number, number, number]> = [];
-  const teeth = 12;
-  const innerRim = radius * 0.62;
-  const outerRim = radius * 0.84;
-  const toothTip = radius * 1.04;
-  const hubRadius = radius * 0.24;
-
-  for (let i = 0; i < count; i += 1) {
-    const rChoice = Math.random();
-    let x = 0;
-    let y = 0;
-    const z = (Math.random() - 0.5) * 0.26;
-
-    if (rChoice < 0.45) {
-      const a = Math.random() * Math.PI * 2;
-      const r = THREE.MathUtils.lerp(innerRim, outerRim, Math.random());
-      x = Math.cos(a) * r;
-      y = Math.sin(a) * r;
-    } else if (rChoice < 0.78) {
-      const toothIdx = Math.floor(Math.random() * teeth);
-      const centerAngle = (toothIdx / teeth) * Math.PI * 2;
-      const halfSpan = ((Math.PI * 2) / teeth) * 0.24;
-      const a = centerAngle + (Math.random() * 2 - 1) * halfSpan;
-      const r = THREE.MathUtils.lerp(outerRim, toothTip, Math.random());
-      x = Math.cos(a) * r;
-      y = Math.sin(a) * r;
-    } else if (rChoice < 0.9) {
-      const a = Math.random() * Math.PI * 2;
-      const r = THREE.MathUtils.lerp(hubRadius * 0.55, hubRadius, Math.random());
-      x = Math.cos(a) * r;
-      y = Math.sin(a) * r;
-    } else {
-      const spokeIdx = Math.floor(Math.random() * 6);
-      const a = (spokeIdx / 6) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
-      const r = THREE.MathUtils.lerp(hubRadius, innerRim, Math.random());
-      x = Math.cos(a) * r;
-      y = Math.sin(a) * r;
-    }
-
-    pts.push([x, y, z]);
-  }
-
-  shufflePoints(pts);
-  return packPoints(pts, count);
-}
-
-function sampleIngotPositions(count: number, scale: number): Float32Array {
-  const pts: Array<[number, number, number]> = [];
-  const halfLen = scale * 1.15;
-  const baseHalfW = scale * 0.48;
-  const topHalfW = scale * 0.34;
-  const halfH = scale * 0.3;
-
-  const euler = new THREE.Euler(0.38, -0.42, 0.06);
-  const vec = new THREE.Vector3();
-
-  for (let i = 0; i < count; i += 1) {
-    const faceChoice = Math.random();
-    const u = Math.random() * 2 - 1;
-    const v = Math.random() * 2 - 1;
-
-    if (faceChoice < 0.35) {
-      vec.set(u * (halfLen * 0.86), halfH, v * topHalfW);
-    } else if (faceChoice < 0.58) {
-      vec.set(u * halfLen, -halfH, v * baseHalfW);
-    } else if (faceChoice < 0.84) {
-      const side = Math.random() < 0.5 ? 1 : -1;
-      const yT = Math.random();
-      const y = THREE.MathUtils.lerp(-halfH, halfH, yT);
-      const halfW = THREE.MathUtils.lerp(baseHalfW, topHalfW, yT);
-      const halfL = THREE.MathUtils.lerp(halfLen, halfLen * 0.86, yT);
-      vec.set(u * halfL, y, side * halfW);
-    } else {
-      const end = Math.random() < 0.5 ? 1 : -1;
-      const yT = Math.random();
-      const y = THREE.MathUtils.lerp(-halfH, halfH, yT);
-      const halfW = THREE.MathUtils.lerp(baseHalfW, topHalfW, yT);
-      const halfL = THREE.MathUtils.lerp(halfLen, halfLen * 0.86, yT);
-      vec.set(end * halfL, y, v * halfW);
-    }
-
-    vec.applyEuler(euler);
-    pts.push([vec.x, vec.y, vec.z]);
-  }
-
-  shufflePoints(pts);
-  return packPoints(pts, count);
-}
-
-function sampleRingPositions(count: number, scale: number): Float32Array {
-  const pts: Array<[number, number, number]> = [];
-  const majorR = scale * 0.78;
-  const minorR = scale * 0.2;
-
-  for (let i = 0; i < count; i += 1) {
-    const u = Math.random() * Math.PI * 2;
-    const v = Math.random() * Math.PI * 2;
-    const rTube = minorR * Math.sqrt(Math.random());
-    const ringRadius = majorR + rTube * Math.cos(v);
-    const x = ringRadius * Math.cos(u);
-    const y = ringRadius * Math.sin(u);
-    const z = rTube * Math.sin(v);
-    pts.push([x, y, z]);
-  }
-
-  shufflePoints(pts);
-  return packPoints(pts, count);
-}
-
-function sampleCloudPositions(count: number, scale: number): Float32Array {
-  const pts: Array<[number, number, number]> = [];
-  const maxR = scale * 1.15;
-
-  for (let i = 0; i < count; i += 1) {
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
-    const r = maxR * (0.28 + 0.72 * Math.cbrt(Math.random()));
-    pts.push([
-      r * Math.sin(phi) * Math.cos(theta) * 1.35,
-      r * Math.cos(phi) * 0.82,
-      r * Math.sin(phi) * Math.sin(theta) * 0.85,
-    ]);
-  }
-
-  shufflePoints(pts);
-  return packPoints(pts, count);
-}
-
-function buildSeeds(count: number): Float32Array {
-  const seeds = new Float32Array(count * 3);
-  for (let i = 0; i < count; i += 1) {
-    seeds[i * 3] = Math.random();
-    seeds[i * 3 + 1] = Math.random();
-    seeds[i * 3 + 2] = Math.random();
-  }
-  return seeds;
 }
 
 export interface ParticleCanvasProps {
@@ -553,13 +323,28 @@ const ParticleCanvas = memo(function ParticleCanvas({
       uMorph: { value: number };
       uIntro: { value: number };
       uOffsetX: { value: number };
+      uCameraZ: { value: number };
       uPointer: { value: THREE.Vector2 };
       uPointerActive: { value: number };
       uRadius: { value: number };
       uPushStrength: { value: number };
       uSteelColor: { value: THREE.Color };
       uEmberColor: { value: THREE.Color };
+      uCoreColor: { value: THREE.Color };
+      uCoreMix: { value: number };
     };
+
+    const initialIsLight = document.documentElement.dataset.theme === "light";
+    const targetSteelColor = (
+      initialIsLight ? LIGHT_STEEL_COLOR : STEEL_COLOR
+    ).clone();
+    const targetEmberColor = (
+      initialIsLight ? LIGHT_EMBER_COLOR : EMBER_COLOR
+    ).clone();
+    const targetCoreColor = (
+      initialIsLight ? LIGHT_CORE_COLOR : CORE_COLOR
+    ).clone();
+    let targetCoreMix = initialIsLight ? 0.35 : 0.85;
 
     const initialIdx = targetShapeRef.current;
     let introActive = introRef.current;
@@ -609,22 +394,15 @@ const ParticleCanvas = memo(function ParticleCanvas({
         uOffsetX: {
           value: (offsetXRef.current / Math.max(width, 1)) * visibleWidth,
         },
+        uCameraZ: { value: camera.position.z },
         uPointer: { value: new THREE.Vector2(999, 999) },
         uPointerActive: { value: 0 },
         uRadius: { value: isNarrow ? 1.1 : 1.45 },
         uPushStrength: { value: isNarrow ? 0.42 : 0.58 },
-        uSteelColor: {
-          value: (document.documentElement.dataset.theme === "light"
-            ? LIGHT_STEEL_COLOR
-            : STEEL_COLOR
-          ).clone(),
-        },
-        uEmberColor: {
-          value: (document.documentElement.dataset.theme === "light"
-            ? LIGHT_EMBER_COLOR
-            : EMBER_COLOR
-          ).clone(),
-        },
+        uSteelColor: { value: targetSteelColor.clone() },
+        uEmberColor: { value: targetEmberColor.clone() },
+        uCoreColor: { value: targetCoreColor.clone() },
+        uCoreMix: { value: targetCoreMix },
       };
 
       material = new THREE.ShaderMaterial({
@@ -741,6 +519,7 @@ const ParticleCanvas = memo(function ParticleCanvas({
       renderer.setPixelRatio(nextDpr);
       renderer.setSize(w, h, false);
       uniforms.uPixelRatio.value = nextDpr;
+      uniforms.uCameraZ.value = camera.position.z;
     }
 
     let rafId = 0;
@@ -854,6 +633,16 @@ const ParticleCanvas = memo(function ParticleCanvas({
       pointerCurrent.lerp(pointerTarget, useWander ? 0.05 : 0.18);
       uniforms.uPointer.value.copy(pointerCurrent);
 
+      const themeLerp = 1 - Math.exp(-12 * dtSec);
+      uniforms.uSteelColor.value.lerp(targetSteelColor, themeLerp);
+      uniforms.uEmberColor.value.lerp(targetEmberColor, themeLerp);
+      uniforms.uCoreColor.value.lerp(targetCoreColor, themeLerp);
+      uniforms.uCoreMix.value = THREE.MathUtils.lerp(
+        uniforms.uCoreMix.value,
+        targetCoreMix,
+        themeLerp
+      );
+
       try {
         renderer.render(scene, camera);
       } catch (error) {
@@ -958,14 +747,11 @@ const ParticleCanvas = memo(function ParticleCanvas({
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     function syncThemeColors() {
-      if (!material) return;
       const isLight = document.documentElement.dataset.theme === "light";
-      material.uniforms.uSteelColor.value.copy(
-        isLight ? LIGHT_STEEL_COLOR : STEEL_COLOR
-      );
-      material.uniforms.uEmberColor.value.copy(
-        isLight ? LIGHT_EMBER_COLOR : EMBER_COLOR
-      );
+      targetSteelColor.copy(isLight ? LIGHT_STEEL_COLOR : STEEL_COLOR);
+      targetEmberColor.copy(isLight ? LIGHT_EMBER_COLOR : EMBER_COLOR);
+      targetCoreColor.copy(isLight ? LIGHT_CORE_COLOR : CORE_COLOR);
+      targetCoreMix = isLight ? 0.35 : 0.85;
     }
 
     const themeObserver = new MutationObserver(syncThemeColors);

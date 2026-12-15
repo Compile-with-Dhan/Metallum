@@ -206,7 +206,7 @@ function logSectionsFallbackOnce(code: string | null, message: string) {
     if (loggedMissingSiteSectionsOnce) return;
     loggedMissingSiteSectionsOnce = true;
     console.warn(
-      "[site-sections] public.site_sections unavailable; using static defaults. Run supabase/add-site-sections.sql in Supabase SQL Editor",
+      "[site-sections] public.site_sections unavailable; using static defaults. Run supabase/schema.sql in Supabase SQL Editor",
       { code, message }
     );
     return;

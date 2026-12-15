@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AdminLoginForm } from "@/components/AdminLoginForm";
 import { AuthControls } from "@/components/AuthControls";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { adminContent } from "@/content/admin";
 import { siteContent } from "@/content/site";
 import { resolveAdminAccess, sanitizeAdminNextPath } from "@/lib/admin-auth";
 import { getAdminSession } from "@/lib/admin-session";
@@ -12,8 +13,8 @@ import { getAuthenticatedUser } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: siteContent.adminLogin.title,
-  description: siteContent.adminLogin.description,
+  title: adminContent.adminLogin.title,
+  description: adminContent.adminLogin.description,
   robots: { index: false, follow: false },
 };
 
@@ -41,23 +42,23 @@ export default async function AdminLoginPage({
       <section className="card-3d w-full min-w-0 max-w-[560px] space-y-6 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <div className="space-y-2">
           <p className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
-            {siteContent.adminControl.bannerCode}
+            {adminContent.adminControl.bannerCode}
           </p>
           <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)]">
-            {siteContent.adminLogin.title}
+            {adminContent.adminLogin.title}
           </h1>
           <p className="text-[16px] text-[var(--color-muted)]">
-            {siteContent.adminLogin.description}
+            {adminContent.adminLogin.description}
           </p>
         </div>
 
         <div className="space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
           <p className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
-            {siteContent.adminLogin.googleStepHeading}
+            {adminContent.adminLogin.googleStepHeading}
           </p>
           <p className="text-[14px] text-[var(--color-muted)]">
             {supabaseConfigured
-              ? siteContent.adminLogin.googleStepText
+              ? adminContent.adminLogin.googleStepText
               : siteContent.auth.notConfigured}
           </p>
           {supabaseConfigured ? (
@@ -80,13 +81,13 @@ export default async function AdminLoginPage({
       <section className="card-3d w-full min-w-0 max-w-[560px] space-y-5 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <div className="space-y-2">
           <p className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
-            {siteContent.adminControl.bannerCode}
+            {adminContent.adminControl.bannerCode}
           </p>
           <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)]">
-            {siteContent.adminLogin.accessDeniedTitle}
+            {adminContent.adminLogin.accessDeniedTitle}
           </h1>
           <p className="text-[15px] text-[var(--color-muted)]">
-            {siteContent.adminLogin.accessDeniedText}
+            {adminContent.adminLogin.accessDeniedText}
           </p>
         </div>
 
@@ -94,7 +95,7 @@ export default async function AdminLoginPage({
           userEmail={authUser.email ?? siteContent.labels.profile}
           isConfigured={supabaseConfigured}
           signInLabel={siteContent.labels.signIn}
-          signOutLabel={siteContent.adminLogin.switchAccountLabel}
+          signOutLabel={adminContent.adminLogin.switchAccountLabel}
           profileLabel={siteContent.labels.profile}
           unavailableLabel={siteContent.auth.notConfigured}
           hideProfileLink
@@ -107,26 +108,26 @@ export default async function AdminLoginPage({
     <section className="card-3d w-full min-w-0 max-w-[560px] space-y-6 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
       <div className="space-y-2">
         <p className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
-          {siteContent.adminControl.bannerCode}
+          {adminContent.adminControl.bannerCode}
         </p>
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)]">
-          {siteContent.adminLogin.passcodeStepHeading}
+          {adminContent.adminLogin.passcodeStepHeading}
         </h1>
         <p className="text-[15px] text-[var(--color-muted)]">
-          {siteContent.adminLogin.passcodeStepText}
+          {adminContent.adminLogin.passcodeStepText}
         </p>
         <p className="hud-wrap-anywhere font-mono text-[12px] text-[var(--color-muted)]">
-          {siteContent.adminLogin.signedInEmailLabel}:{" "}
+          {adminContent.adminLogin.signedInEmailLabel}:{" "}
           <span className="text-[var(--color-text)]">{authUser.email}</span>
         </p>
       </div>
 
       <AdminLoginForm
-        passcodeLabel={siteContent.adminLogin.passcodeLabel}
-        showPasswordLabel={siteContent.adminLogin.showPasswordLabel}
-        hidePasswordLabel={siteContent.adminLogin.hidePasswordLabel}
-        submitLabel={siteContent.adminLogin.submitLabel}
-        submittingLabel={siteContent.adminLogin.submittingLabel}
+        passcodeLabel={adminContent.adminLogin.passcodeLabel}
+        showPasswordLabel={adminContent.adminLogin.showPasswordLabel}
+        hidePasswordLabel={adminContent.adminLogin.hidePasswordLabel}
+        submitLabel={adminContent.adminLogin.submitLabel}
+        submittingLabel={adminContent.adminLogin.submittingLabel}
         redirectTo={nextPath}
       />
 
@@ -135,7 +136,7 @@ export default async function AdminLoginPage({
           userEmail={authUser.email ?? siteContent.labels.profile}
           isConfigured={supabaseConfigured}
           signInLabel={siteContent.labels.signIn}
-          signOutLabel={siteContent.adminLogin.switchAccountLabel}
+          signOutLabel={adminContent.adminLogin.switchAccountLabel}
           profileLabel={siteContent.labels.profile}
           unavailableLabel={siteContent.auth.notConfigured}
           hideProfileLink

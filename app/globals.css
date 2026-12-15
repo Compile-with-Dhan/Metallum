@@ -3,6 +3,10 @@
 :root {
   --color-bg: #0b0d10;
   --color-surface: #14181d;
+  --color-surface-glass: rgba(20, 24, 29, 0.84);
+  --color-specular: rgba(232, 230, 225, 0.08);
+  --color-ember-ambient: rgba(255, 106, 26, 0.09);
+  --color-steel-ambient: rgba(152, 161, 173, 0.07);
   --color-text: #e8e6e1;
   --color-muted: #98a1ad;
   --color-border: #262c33;
@@ -14,6 +18,10 @@
 [data-theme="light"] {
   --color-bg: #f2f0eb;
   --color-surface: #ffffff;
+  --color-surface-glass: rgba(255, 255, 255, 0.86);
+  --color-specular: rgba(17, 21, 27, 0.06);
+  --color-ember-ambient: rgba(184, 62, 0, 0.06);
+  --color-steel-ambient: rgba(78, 88, 102, 0.05);
   --color-text: #11151b;
   --color-muted: #4e5866;
   --color-border: #cfd5dc;
@@ -97,6 +105,26 @@ a {
 
 .card-3d {
   box-shadow: none;
+}
+
+.forge-stage-backdrop {
+  background-image:
+    radial-gradient(64% 48% at 50% 78%, var(--color-ember-ambient) 0%, transparent 72%),
+    radial-gradient(72% 52% at 50% 18%, var(--color-steel-ambient) 0%, transparent 74%);
+}
+
+.forge-surface-elevated {
+  box-shadow: inset 0 1px 0 var(--color-specular);
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .forge-surface-elevated:hover,
+  .group:hover .forge-surface-elevated {
+    transform: translateY(-2px);
+  }
 }
 
 @media (min-width: 1024px) {
@@ -289,6 +317,11 @@ textarea:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme="light"] {
+    --color-surface-glass: var(--color-surface);
+  }
+
   *,
   *::before,
   *::after {
@@ -298,11 +331,19 @@ textarea:focus-visible {
     scroll-behavior: auto !important;
   }
 
+  [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
   .hud-speed-lines {
     display: none !important;
     animation: none !important;
   }
 
+  .forge-surface-elevated,
+  .forge-surface-elevated:hover,
+  .group:hover .forge-surface-elevated,
   .hud-nav-shift,
   .group:hover .hud-nav-shift,
   .group:focus-visible .hud-nav-shift,
