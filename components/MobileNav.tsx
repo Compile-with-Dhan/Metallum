@@ -41,8 +41,6 @@ export function MobileNav({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
 
-  const isStageRoute = pathname === "/" || pathname === "/lab";
-
   useEffect(() => {
     if (!open) return;
 
@@ -72,10 +70,6 @@ export function MobileNav({
       document.body.style.overflow = prevBodyOverflow;
     };
   }, [open]);
-
-  if (isStageRoute) {
-    return null;
-  }
 
   return (
     <div className="lg:hidden">

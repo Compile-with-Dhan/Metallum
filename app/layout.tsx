@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { MainShell } from "@/components/MainShell";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { siteContent } from "@/content/site";
 
@@ -113,8 +111,7 @@ export default function RootLayout({
           >
             {siteContent.labels.skipToContent}
           </a>
-          <Header />
-          <MainShell>{children}</MainShell>
+          {children}
           <Footer />
         </SmoothScroll>
       </body>

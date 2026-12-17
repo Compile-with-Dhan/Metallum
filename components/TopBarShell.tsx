@@ -1,17 +1,11 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
 
 export function TopBarShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
-  const isStageRoute = pathname === "/" || pathname === "/lab";
-
   useEffect(() => {
-    if (isStageRoute) return;
-
     function updateScroll() {
       setScrolled(window.scrollY > 24);
     }
@@ -19,11 +13,7 @@ export function TopBarShell({ children }: { children: ReactNode }) {
     updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });
     return () => window.removeEventListener("scroll", updateScroll);
-  }, [isStageRoute]);
-
-  if (isStageRoute) {
-    return null;
-  }
+  }, []);
 
   return (
     <header

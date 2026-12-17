@@ -6,11 +6,6 @@ import type { NavItem } from "@/content/site";
 
 export function DesktopNav({ navItems }: { navItems: NavItem[] }) {
   const pathname = usePathname();
-  const isStageRoute = pathname === "/" || pathname === "/lab";
-
-  if (isStageRoute) {
-    return null;
-  }
 
   return (
     <nav
