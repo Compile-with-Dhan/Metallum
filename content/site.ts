@@ -194,6 +194,18 @@ export interface SiteConfig {
     liveHomeLabel: string;
     heroVideoUrl: string;
     heroPosterUrl: string;
+    scene1VideoUrl: string;
+    scene1PosterUrl: string;
+    scene2VideoUrl: string;
+    scene2PosterUrl: string;
+    scene1Alt: string;
+    scene2Alt: string;
+    heroKicker: string;
+    heroSubline: string;
+    heroEyebrow: string;
+    heroEditionMeta: string;
+    heroDisciplineLine: string;
+    heroMottoLine: string;
     tagline: string;
     ctaLabel: string;
     scrollCue: string;
@@ -202,6 +214,7 @@ export interface SiteConfig {
       videoOnLabel: string;
       videoOffLabel: string;
       videoAriaLabel: string;
+      slowNetworkPosterLabel: string;
       particlesOnLabel: string;
       particlesOffLabel: string;
       particlesAriaLabel: string;
@@ -468,6 +481,20 @@ export const siteContent: SiteConfig = {
     liveHomeLabel: "Live main page",
     heroVideoUrl: "/videos/lab-hero.mp4",
     heroPosterUrl: "/videos/lab-hero-poster.webp",
+    scene1VideoUrl: "/videos/lab-scene-1.mp4",
+    scene1PosterUrl: "/videos/lab-scene-1-poster.webp",
+    scene2VideoUrl: "/videos/lab-scene-2.mp4",
+    scene2PosterUrl: "/videos/lab-scene-2-poster.webp",
+    scene1Alt:
+      "Floating bronze-and-stone Metallum 8.0 metallurgical citadel above golden sunset clouds",
+    scene2Alt:
+      "Grand arched bronze-and-stone foundry rotunda overlooking sunset clouds and flickering braziers",
+    heroKicker: "VIII EDITION · IIEST SHIBPUR",
+    heroSubline: "DEPT. OF METALLURGY & MATERIALS ENGINEERING",
+    heroEyebrow: "IIEST SHIBPUR PRESENTS",
+    heroEditionMeta: "8TH EDITION",
+    heroDisciplineLine: "ANNUAL TECHNICAL FEST OF METALLURGY & MATERIALS ENGINEERING",
+    heroMottoLine: "FORGING THE FUTURE",
     tagline: "FORGE PROTOCOL // LAB BUILD",
     ctaLabel: "EXPLORE QUESTS",
     scrollCue: "Scroll to ignite the forge",
@@ -476,6 +503,7 @@ export const siteContent: SiteConfig = {
       videoOnLabel: "VIDEO: ON",
       videoOffLabel: "VIDEO: OFF",
       videoAriaLabel: "Toggle background stage video",
+      slowNetworkPosterLabel: "POSTER MODE (SLOW NET)",
       particlesOnLabel: "3D: ON",
       particlesOffLabel: "3D: OFF",
       particlesAriaLabel: "Toggle 3D ember particle overlay",
