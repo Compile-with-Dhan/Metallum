@@ -21,7 +21,6 @@ interface LabCinemaStageProps {
   rotundaVisible: boolean;
   isPastStage: boolean;
   isLight: boolean;
-  offsetX: number;
   progressRef: MutableRefObject<number>;
   pointerRef: MutableRefObject<{ x: number; y: number }>;
 }
@@ -42,7 +41,6 @@ export function LabCinemaStage({
   rotundaVisible,
   isPastStage,
   isLight,
-  offsetX,
   progressRef,
   pointerRef,
 }: LabCinemaStageProps) {
@@ -162,7 +160,7 @@ export function LabCinemaStage({
       <div
         style={{
           opacity: "var(--lab-s1-op, 1)",
-          transform: `translate3d(calc(${offsetX}px + var(--lab-px, 0px)), calc(var(--lab-s1-y, 0%) + var(--lab-py, 0px)), 0) scale(var(--lab-s1-scale, 1))`,
+          transform: `translate3d(var(--lab-px, 0px), calc(var(--lab-s1-y, 0%) + var(--lab-py, 0px)), 0) scale(var(--lab-s1-scale, 1))`,
         }}
         className="absolute inset-0 will-change-transform"
       >
@@ -214,7 +212,7 @@ export function LabCinemaStage({
         {shouldLoadScene2 ? (
           <div
             style={{
-              transform: `translate3d(calc(${offsetX}px + var(--lab-px, 0px)), calc(var(--lab-s2-y, 0%) + var(--lab-py, 0px)), 0) scale(var(--lab-s2-scale, 1.06))`,
+              transform: `translate3d(var(--lab-px, 0px), calc(var(--lab-s2-y, 0%) + var(--lab-py, 0px)), 0) scale(var(--lab-s2-scale, 1.06))`,
             }}
             className="absolute inset-0 will-change-transform"
           >
@@ -251,14 +249,7 @@ export function LabCinemaStage({
         ) : null}
 
         {!hasRealScene2Visual && rotundaVisible ? (
-          <div
-            style={
-              offsetX > 0
-                ? { transform: `translate3d(${offsetX}px, 0, 0)` }
-                : undefined
-            }
-            className="absolute inset-0 transition-transform duration-300 motion-reduce:transform-none"
-          >
+          <div className="absolute inset-0">
             <LabProceduralRotunda
               progressRef={progressRef}
               pointerRef={pointerRef}

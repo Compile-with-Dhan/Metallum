@@ -54,7 +54,7 @@ const FRAGMENT_SHADER = `
   }
 
   void main() {
-    if (uProgress < 0.18 || uProgress > 0.60) {
+    if (uProgress < 0.16 || uProgress > 0.52) {
       gl_FragColor = vec4(0.0);
       return;
     }
@@ -68,8 +68,8 @@ const FRAGMENT_SHADER = `
     );
     float billow = fbm4(p * 2.4 + 1.8 * q - vec2(t * 0.5, uProgress * 2.8));
 
-    float enterCurtain = smoothstep(0.22, 0.37, uProgress);
-    float leaveCurtain = smoothstep(0.41, 0.56, uProgress);
+    float enterCurtain = smoothstep(0.20, 0.34, uProgress);
+    float leaveCurtain = smoothstep(0.38, 0.48, uProgress);
 
     float bottomFront = -0.35 + enterCurtain * 1.75;
     float topClear = -0.35 + leaveCurtain * 1.75;
@@ -78,7 +78,7 @@ const FRAGMENT_SHADER = `
     float coverIn = 1.0 - smoothstep(bottomFront - 0.28, bottomFront + 0.12, vUv.y + edgeWave);
     float coverOut = smoothstep(topClear - 0.14, topClear + 0.26, vUv.y - edgeWave);
 
-    float midPeak = smoothstep(0.355, 0.378, uProgress) * (1.0 - smoothstep(0.398, 0.425, uProgress));
+    float midPeak = smoothstep(0.33, 0.35, uProgress) * (1.0 - smoothstep(0.375, 0.395, uProgress));
     float cloudMask = clamp(max(coverIn * coverOut, midPeak), 0.0, 1.0);
 
     if (cloudMask < 0.005) {
@@ -194,7 +194,7 @@ export function LabCloudWipe({ progressRef, isLight }: LabCloudWipeProps) {
     let clearedIdle = false;
 
     function isActiveRange(progress: number): boolean {
-      return progress >= 0.18 && progress <= 0.60;
+      return progress >= 0.16 && progress <= 0.52;
     }
 
     function step(now: number) {

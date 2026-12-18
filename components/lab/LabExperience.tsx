@@ -8,10 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import {
-  PanelShell,
-  type LivePanelSectionsProp,
-} from "@/components/home/PanelShell";
+import { type LivePanelSectionsProp } from "@/components/home/PanelShell";
 import { PreviewCard } from "@/components/home/PreviewCard";
 import { SpeedLinesBurst } from "@/components/home/SpeedLinesBurst";
 import { eventsContent, type EventItem } from "@/content/events";
@@ -31,6 +28,7 @@ import { LabCinemaHud } from "./LabCinemaHud";
 import { LabCinemaStage } from "./LabCinemaStage";
 import { LabCloudWipe } from "./LabCloudWipe";
 import { LabHeroEmblem } from "./LabHeroEmblem";
+import { LabPanelDrawer } from "./LabPanelDrawer";
 import { LabPortalCards } from "./LabPortalCards";
 import "./lab-cinema.css";
 
@@ -91,6 +89,8 @@ const INITIAL_LAB_STYLE = {
   "--lab-card-stagger-left": "0px",
   "--lab-card-stagger-center": "0px",
   "--lab-card-stagger-right": "0px",
+  "--lab-outro-op": "0",
+  "--lab-outro-y": "24px",
 } as CSSProperties;
 
 function clamp01(value: number): number {
@@ -125,16 +125,17 @@ function applyCinemaVars(
   );
 
   if (reduced) {
-    const showCards = p >= 0.45;
+    const showOutro = p >= 0.8;
+    const showCards = p >= 0.44 && !showOutro;
     el.style.setProperty("--lab-s1-scale", "1");
     el.style.setProperty("--lab-s1-y", "0%");
-    el.style.setProperty("--lab-s1-op", showCards ? "0" : "1");
+    el.style.setProperty("--lab-s1-op", p >= 0.36 ? "0" : "1");
     el.style.setProperty("--lab-v-veil", "0");
     el.style.setProperty("--lab-wipe-op", "0");
-    el.style.setProperty("--lab-s2-op", showCards ? "1" : "0");
+    el.style.setProperty("--lab-s2-op", p >= 0.36 ? "1" : "0");
     el.style.setProperty("--lab-s2-scale", "1");
     el.style.setProperty("--lab-s2-y", "0%");
-    el.style.setProperty("--lab-a1-op", showCards ? "0" : "1");
+    el.style.setProperty("--lab-a1-op", p >= 0.36 ? "0" : "1");
     el.style.setProperty("--lab-a1-y", "0px");
     el.style.setProperty("--lab-a1-scale", "1");
     el.style.setProperty("--lab-title-track", "0.14em");
@@ -143,18 +144,20 @@ function applyCinemaVars(
     el.style.setProperty("--lab-card-stagger-left", "0px");
     el.style.setProperty("--lab-card-stagger-center", "0px");
     el.style.setProperty("--lab-card-stagger-right", "0px");
+    el.style.setProperty("--lab-outro-op", showOutro ? "1" : "0");
+    el.style.setProperty("--lab-outro-y", "0px");
     return;
   }
 
-  const heroDissolve = easeOutCubic(segment(p, 0.08, 0.24));
-  const titleSpread = easeOutCubic(segment(p, 0.06, 0.24));
-  const s1Push = easeOutCubic(segment(p, 0, 0.39));
+  const heroDissolve = easeOutCubic(segment(p, 0.06, 0.22));
+  const titleSpread = easeOutCubic(segment(p, 0.04, 0.22));
+  const s1Push = easeOutCubic(segment(p, 0, 0.365));
   const veil = 0.25 * (1 - segment(p, 0, 0.14));
 
-  const inScene2 = p >= 0.385;
-  const wipeIn = segment(p, 0.24, 0.37);
-  const wipeOut = segment(p, 0.41, 0.54);
-  const s2Pan = easeOutCubic(segment(p, 0.38, 0.9));
+  const inScene2 = p >= 0.36;
+  const wipeIn = segment(p, 0.2, 0.34);
+  const wipeOut = segment(p, 0.38, 0.48);
+  const s2Pan = easeOutCubic(segment(p, 0.36, 0.92));
 
   let cardsY = 110;
   let cardsOp = 0;
@@ -162,11 +165,11 @@ function applyCinemaVars(
   let staggerCenter = 0;
   let staggerRight = 24;
 
-  if (p >= 0.46 && p <= 0.88) {
-    if (p < 0.66) {
-      const enter = easeOutCubic(segment(p, 0.48, 0.66));
+  if (p >= 0.42 && p <= 0.84) {
+    if (p < 0.6) {
+      const enter = easeOutCubic(segment(p, 0.44, 0.6));
       cardsY = 105 * (1 - enter);
-      cardsOp = clamp01(segment(p, 0.47, 0.55));
+      cardsOp = clamp01(segment(p, 0.44, 0.52));
       staggerLeft = (1 - enter) * 28;
       staggerCenter = (1 - enter) * -12;
       staggerRight = (1 - enter) * 38;
@@ -177,15 +180,17 @@ function applyCinemaVars(
       staggerCenter = 0;
       staggerRight = 0;
     } else {
-      const exit = segment(p, 0.68, 0.86);
+      const exit = segment(p, 0.68, 0.82);
       const exitEase = exit * exit * (3 - 2 * exit);
       cardsY = -115 * exitEase;
-      cardsOp = 1 - segment(p, 0.8, 0.87);
+      cardsOp = 1 - segment(p, 0.76, 0.82);
       staggerLeft = exitEase * -24;
       staggerCenter = exitEase * 10;
       staggerRight = exitEase * -34;
     }
   }
+
+  const outroEnter = easeOutCubic(segment(p, 0.78, 0.88));
 
   el.style.setProperty("--lab-s1-scale", (1 + s1Push * 0.18).toFixed(4));
   el.style.setProperty("--lab-s1-y", `${(-s1Push * 2.5).toFixed(3)}%`);
@@ -216,6 +221,11 @@ function applyCinemaVars(
     "--lab-card-stagger-right",
     `${staggerRight.toFixed(1)}px`
   );
+  el.style.setProperty("--lab-outro-op", outroEnter.toFixed(3));
+  el.style.setProperty(
+    "--lab-outro-y",
+    `${((1 - outroEnter) * 24).toFixed(1)}px`
+  );
 }
 
 function resetMobileVars(el: HTMLElement) {
@@ -233,16 +243,8 @@ function resetMobileVars(el: HTMLElement) {
   el.style.setProperty("--lab-a1-y", "0px");
   el.style.setProperty("--lab-a1-scale", "1");
   el.style.setProperty("--lab-title-track", "0.14em");
-}
-
-function computeDesktopOffsetX(
-  panelOpen: boolean,
-  viewportWidth: number
-): number {
-  if (!panelOpen || viewportWidth < 1024) return 0;
-  const panelWidth = Math.min(560, viewportWidth - 220);
-  const occupiedRightEdge = 220 + panelWidth;
-  return occupiedRightEdge / 2;
+  el.style.setProperty("--lab-outro-op", "0");
+  el.style.setProperty("--lab-outro-y", "24px");
 }
 
 function parsePanelFromLocation(): PanelId | null {
@@ -280,13 +282,13 @@ export function LabExperience({
   const [activePanel, setActivePanel] = useState<PanelId | null>(initialPanel);
   const [hoverItem, setHoverItem] = useState<NavSceneItem | null>(null);
   const [hoverTop, setHoverTop] = useState<number | null>(null);
-  const [viewportWidth, setViewportWidth] = useState<number>(1280);
   const [burstId, setBurstId] = useState(0);
   const [inScene2, setInScene2] = useState(false);
   const [isScene2Active, setIsScene2Active] = useState(false);
   const [preloadScene2Trigger, setPreloadScene2Trigger] = useState(false);
   const [rotundaVisible, setRotundaVisible] = useState(false);
   const [cardsInteractive, setCardsInteractive] = useState(false);
+  const [outroInteractive, setOutroInteractive] = useState(false);
   const [isPastStage, setIsPastStage] = useState(false);
   const [showcaseCleanMode, setShowcaseCleanMode] = useState(false);
 
@@ -319,7 +321,6 @@ export function LabExperience({
       reducedMotionRef.current = isReduced;
       setConstrainedNetwork(isConstrained);
       setReducedMotion(isReduced);
-      setViewportWidth(window.innerWidth);
       setMounted(true);
     });
 
@@ -334,10 +335,6 @@ export function LabExperience({
       );
     }
 
-    function handleResize() {
-      setViewportWidth(window.innerWidth);
-    }
-
     function handlePopState() {
       const nextPanel = parsePanelFromLocation();
       setActivePanel(nextPanel);
@@ -347,14 +344,12 @@ export function LabExperience({
 
     motionQuery.addEventListener("change", handleMotionChange);
     nav.connection?.addEventListener?.("change", handleConnectionChange);
-    window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("popstate", handlePopState);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       motionQuery.removeEventListener("change", handleMotionChange);
       nav.connection?.removeEventListener?.("change", handleConnectionChange);
-      window.removeEventListener("resize", handleResize);
       window.removeEventListener("popstate", handlePopState);
     };
   }, [initialPanel]);
@@ -400,6 +395,7 @@ export function LabExperience({
     let lastPreloadScene2 = false;
     let lastRotundaVisible = false;
     let lastCardsInteractive = false;
+    let lastOutroInteractive = false;
     let lastPastStage = false;
 
     function measureTarget() {
@@ -434,6 +430,10 @@ export function LabExperience({
           lastCardsInteractive = false;
           setCardsInteractive(false);
         }
+        if (lastOutroInteractive) {
+          lastOutroInteractive = false;
+          setOutroInteractive(false);
+        }
         return;
       }
 
@@ -451,7 +451,9 @@ export function LabExperience({
     function tick() {
       rafId = 0;
       const track = trackRef.current;
-      if (!track || window.innerWidth < 1024) return;
+      if (!track || window.innerWidth < 1024 || activePanelRef.current !== null) {
+        return;
+      }
 
       const target = targetProgressRef.current;
       const prev = progressRef.current;
@@ -482,39 +484,45 @@ export function LabExperience({
         reducedMotionRef.current
       );
 
-      if (next >= 0.18 && next <= 0.6) {
+      if (next >= 0.16 && next <= 0.52) {
         window.dispatchEvent(new Event("lab-cinema-wake"));
       }
 
-      const nextScene2 = next >= 0.385;
+      const nextScene2 = next >= 0.36;
       if (nextScene2 !== lastInScene2) {
         lastInScene2 = nextScene2;
         setInScene2(nextScene2);
       }
 
-      const nextScene2Active = next >= 0.4;
+      const nextScene2Active = next >= 0.375;
       if (nextScene2Active !== lastScene2Active) {
         lastScene2Active = nextScene2Active;
         setIsScene2Active(nextScene2Active);
       }
 
-      if (!lastPreloadScene2 && next >= 0.12) {
+      if (!lastPreloadScene2 && next >= 0.1) {
         lastPreloadScene2 = true;
         setPreloadScene2Trigger(true);
       }
 
-      const nextRotunda = next >= 0.34;
+      const nextRotunda = next >= 0.32;
       if (nextRotunda !== lastRotundaVisible) {
         lastRotundaVisible = nextRotunda;
         setRotundaVisible(nextRotunda);
       }
 
       const nextCardsInteractive = reducedMotionRef.current
-        ? next >= 0.45
-        : next >= 0.5 && next <= 0.83;
+        ? next >= 0.44 && next < 0.8
+        : next >= 0.48 && next <= 0.78;
       if (nextCardsInteractive !== lastCardsInteractive) {
         lastCardsInteractive = nextCardsInteractive;
         setCardsInteractive(nextCardsInteractive);
+      }
+
+      const nextOutroInteractive = next >= 0.8;
+      if (nextOutroInteractive !== lastOutroInteractive) {
+        lastOutroInteractive = nextOutroInteractive;
+        setOutroInteractive(nextOutroInteractive);
       }
 
       const nextPast = next >= 0.99;
@@ -543,6 +551,7 @@ export function LabExperience({
       if (
         window.innerWidth < 1024 ||
         reducedMotionRef.current ||
+        activePanelRef.current !== null ||
         !hoverQuery.matches
       ) {
         return;
@@ -651,7 +660,6 @@ export function LabExperience({
     setVideoOverride((prev) => !(prev !== null ? prev : !isConstrainedOrReduced));
   }, [isConstrainedOrReduced]);
 
-  const offsetX = computeDesktopOffsetX(activePanel !== null, viewportWidth);
   const activeItem = activePanel ? getNavSceneByPanel(activePanel) : null;
 
   const effectiveVideoEnabled =
@@ -680,7 +688,7 @@ export function LabExperience({
       <div
         ref={trackRef}
         style={INITIAL_LAB_STYLE}
-        className="relative w-full lg:min-h-[440vh]"
+        className="relative w-full lg:min-h-[325vh]"
       >
         <div
           ref={viewportRef}
@@ -703,7 +711,6 @@ export function LabExperience({
             rotundaVisible={rotundaVisible}
             isPastStage={isPastStage}
             isLight={isLightTheme}
-            offsetX={offsetX}
             progressRef={progressRef}
             pointerRef={pointerRef}
           />
@@ -724,35 +731,45 @@ export function LabExperience({
             mobileTriggerRef={mobileTriggerRef}
           />
 
-          <LabHeroEmblem
-            eventName={siteContent.eventName}
-            editionNumber="8.0"
-            eyebrow={siteContent.labStage.heroEyebrow}
-            editionMeta={siteContent.labStage.heroEditionMeta}
-            disciplineLine={siteContent.labStage.heroDisciplineLine}
-            mottoLine={siteContent.labStage.heroMottoLine}
-            dateRangeDisplay={siteContent.dateRangeDisplay}
-            startDateIso={siteContent.startDateIso}
-            isLight={isLightTheme}
-            countdownCopy={{
-              heading: siteContent.waiting.countdownHeading,
-              liveMessage: siteContent.waiting.liveMessage,
-              tbaNote: siteContent.waiting.tbaCountdownNote,
-              labels: {
-                days: siteContent.waiting.days,
-                hours: siteContent.waiting.hours,
-                minutes: siteContent.waiting.minutes,
-                seconds: siteContent.waiting.seconds,
-              },
-            }}
-            ctaLabel={siteContent.labStage.ctaLabel}
-            onExplore={() => handleOpenPanelById("events")}
-            interactive={!inScene2 && activePanel === null}
-          />
+          <div
+            className={
+              activePanel !== null
+                ? "pointer-events-none flex w-full flex-1 flex-col opacity-0 transition-opacity duration-200"
+                : "flex w-full flex-1 flex-col opacity-100 transition-opacity duration-200"
+            }
+          >
+            <LabHeroEmblem
+              eventName={siteContent.eventName}
+              editionNumber="8.0"
+              eyebrow={siteContent.labStage.heroEyebrow}
+              editionMeta={siteContent.labStage.heroEditionMeta}
+              disciplineLine={siteContent.labStage.heroDisciplineLine}
+              mottoLine={siteContent.labStage.heroMottoLine}
+              dateRangeDisplay={siteContent.dateRangeDisplay}
+              startDateIso={siteContent.startDateIso}
+              isLight={isLightTheme}
+              countdownCopy={{
+                heading: siteContent.waiting.countdownHeading,
+                liveMessage: siteContent.waiting.liveMessage,
+                tbaNote: siteContent.waiting.tbaCountdownNote,
+                labels: {
+                  days: siteContent.waiting.days,
+                  hours: siteContent.waiting.hours,
+                  minutes: siteContent.waiting.minutes,
+                  seconds: siteContent.waiting.seconds,
+                },
+              }}
+              ctaLabel={siteContent.labStage.ctaLabel}
+              onExplore={() => handleOpenPanelById("events")}
+              interactive={!inScene2 && activePanel === null}
+            />
+          </div>
 
           <div
-            style={{ opacity: "var(--lab-a1-op, 1)" }}
-            className="pointer-events-none relative z-20 flex w-full flex-col items-center gap-2 px-4 pb-2"
+            style={{
+              opacity: activePanel !== null ? "0" : "var(--lab-a1-op, 1)",
+            }}
+            className="pointer-events-none relative z-20 flex w-full flex-col items-center gap-2 px-4 pb-2 transition-opacity duration-200"
           >
             <p className="hud-wrap-anywhere inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#e2b870] sm:text-[12px]">
               <span>SCROLL</span>
@@ -760,37 +777,85 @@ export function LabExperience({
             </p>
           </div>
 
-          <div className="relative z-30 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 font-mono text-[11px] lg:fixed lg:bottom-3 lg:left-4 lg:z-30 lg:px-0">
-            <button
-              type="button"
-              aria-pressed={effectiveVideoEnabled}
-              aria-label={siteContent.labStage.controls.videoAriaLabel}
-              onClick={handleToggleVideo}
+          <div
+            style={{
+              opacity: activePanel === null ? "var(--lab-outro-op, 0)" : "0",
+              transform: "translate3d(0, var(--lab-outro-y, 24px), 0)",
+            }}
+            className="pointer-events-none fixed inset-x-0 bottom-7 z-20 hidden justify-center px-28 transition-opacity duration-200 will-change-transform lg:flex"
+          >
+            <div
               className={
-                effectiveVideoEnabled
-                  ? "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
-                  : "inline-flex min-h-11 items-center font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+                outroInteractive && activePanel === null
+                  ? "lab-outro-strip pointer-events-auto flex flex-col items-center gap-3 px-6 py-3.5 text-center"
+                  : "lab-outro-strip pointer-events-none flex flex-col items-center gap-3 px-6 py-3.5 text-center"
               }
             >
-              {effectiveVideoEnabled
-                ? siteContent.labStage.controls.videoOnLabel
-                : siteContent.labStage.controls.videoOffLabel}
-            </button>
+              <p className="lab-serif-font lab-hero-meta-text text-[11px] font-semibold uppercase tracking-[0.26em]">
+                METALLUM 8.0 · IIEST SHIBPUR
+              </p>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleOpenPanelById("events")}
+                  className="lab-gold-cta inline-flex min-h-11 items-center justify-center px-5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-opacity hover:opacity-90"
+                >
+                  EXPLORE EVENTS
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenPanelById("accommodation")}
+                  className="lab-bronze-pill inline-flex min-h-11 items-center justify-center px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                >
+                  ACCOMMODATION
+                </button>
+              </div>
+              <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#e2b870]">
+                <span>CONTINUE TO CONTACT</span>
+                <span aria-hidden="true">↓</span>
+              </p>
+            </div>
+          </div>
 
-            {constrainedNetwork && !effectiveVideoEnabled ? (
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
-                {siteContent.labStage.controls.slowNetworkPosterLabel}
-              </span>
-            ) : null}
+          <div
+            className={
+              activePanel !== null
+                ? "pointer-events-none relative z-30 flex justify-center px-4 pb-2 opacity-0 transition-opacity duration-200 lg:fixed lg:bottom-4 lg:left-4 lg:z-30 lg:p-0"
+                : "relative z-30 flex justify-center px-4 pb-2 opacity-100 transition-opacity duration-200 lg:fixed lg:bottom-4 lg:left-4 lg:z-30 lg:p-0"
+            }
+          >
+            <div className="inline-flex flex-wrap items-center justify-center gap-2.5 whitespace-nowrap rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)]/90 px-3 py-1 font-mono text-[11px]">
+              <button
+                type="button"
+                aria-pressed={effectiveVideoEnabled}
+                aria-label={siteContent.labStage.controls.videoAriaLabel}
+                onClick={handleToggleVideo}
+                className={
+                  effectiveVideoEnabled
+                    ? "inline-flex min-h-10 items-center whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+                    : "inline-flex min-h-10 items-center whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+                }
+              >
+                {effectiveVideoEnabled
+                  ? siteContent.labStage.controls.videoOnLabel
+                  : siteContent.labStage.controls.videoOffLabel}
+              </button>
+
+              {constrainedNetwork && !effectiveVideoEnabled ? (
+                <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
+                  {siteContent.labStage.controls.slowNetworkPosterLabel}
+                </span>
+              ) : null}
+            </div>
           </div>
 
           <PreviewCard
-            item={hoverItem}
-            summary={hoverItem ? summaries[hoverItem.id] : ""}
+            item={activePanel === null ? hoverItem : null}
+            summary={activePanel === null && hoverItem ? summaries[hoverItem.id] : ""}
             topOffset={hoverTop}
           />
 
-          <PanelShell
+          <LabPanelDrawer
             activePanel={activePanel}
             item={activeItem}
             summary={activeItem ? summaries[activeItem.id] : ""}

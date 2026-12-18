@@ -479,7 +479,7 @@ export const siteContent: SiteConfig = {
     bannerText: "Experimental video stage preview. Public / remains unchanged.",
     backToAdminLabel: "Admin control",
     liveHomeLabel: "Live main page",
-    heroVideoUrl: "/videos/lab-hero.mp4",
+    heroVideoUrl: "/videos/lab-scene-1.mp4",
     heroPosterUrl: "/videos/lab-hero-poster.webp",
     scene1VideoUrl: "/videos/lab-scene-1.mp4",
     scene1PosterUrl: "/videos/lab-scene-1-poster.webp",

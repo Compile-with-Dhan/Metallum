@@ -67,6 +67,12 @@ body {
   overflow-x: clip;
 }
 
+[data-theme="light"] .metallum-logo-circle {
+  background-color: #11151b;
+  border-radius: 9999px;
+  padding: 2px;
+}
+
 @media (max-height: 500px) and (orientation: landscape) {
   .hud-stage-content {
     padding-top: 2.25rem;

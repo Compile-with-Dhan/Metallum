@@ -156,6 +156,47 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
+.lab-outro-strip {
+  border: 1px solid rgba(226, 184, 112, 0.38);
+  border-radius: 10px;
+  background-color: rgba(11, 13, 16, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 226, 178, 0.12);
+}
+
+[data-theme="light"] .lab-outro-strip {
+  border-color: rgba(158, 104, 43, 0.42);
+  background-color: rgba(250, 246, 239, 0.94);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.lab-drawer-surface {
+  background-color: var(--color-surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+}
+
+[data-theme="light"] .lab-drawer-surface {
+  background-color: #ffffff;
+  border-color: rgba(158, 104, 43, 0.42);
+}
+
+.lab-drawer-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(218, 165, 92, 0.4) transparent;
+}
+
+.lab-drawer-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lab-drawer-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lab-drawer-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(218, 165, 92, 0.4);
+  border-radius: 9999px;
+}
+
 .lab-gold-cta {
   clip-path: polygon(
     10px 0,
@@ -181,6 +222,73 @@
   border: 1px solid rgba(218, 165, 92, 0.45);
   background-color: rgba(14, 17, 22, 0.92);
   color: #f5efe4;
+}
+
+.lab-explore-cta {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 220ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.lab-explore-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(226, 184, 112, 0.28) 50%,
+    transparent 75%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .lab-explore-cta:hover {
+    transform: translateY(-2px) scale(1.03);
+    border-color: #ff6a1a;
+    color: #fff3dc;
+    background-color: rgba(255, 106, 26, 0.16);
+    filter: drop-shadow(0 6px 14px rgba(255, 106, 26, 0.38));
+  }
+
+  .lab-explore-cta:hover::after {
+    transform: translateX(120%);
+  }
+
+  [data-theme="light"] .lab-explore-cta:hover {
+    color: #b83e00;
+    border-color: #b83e00;
+    background-color: rgba(184, 62, 0, 0.1);
+    filter: drop-shadow(0 6px 12px rgba(184, 62, 0, 0.22));
+  }
+}
+
+.lab-explore-cta:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.lab-hud-key-btn {
+  transition:
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 200ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+@media (hover: hover) {
+  .lab-hud-key-btn:hover {
+    transform: translateY(-2px) scale(1.06);
+    filter: drop-shadow(0 4px 10px rgba(226, 184, 112, 0.28));
+  }
 }
 
 [data-theme="light"] .lab-top-dock {
@@ -240,6 +348,19 @@
     -webkit-backdrop-filter: blur(12px);
   }
 
+  .lab-outro-strip {
+    background-color: rgba(11, 13, 16, 0.74);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .lab-drawer-surface {
+    background-color: rgba(12, 15, 20, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(226, 184, 112, 0.16);
+  }
+
   [data-theme="light"] .lab-top-dock {
     background-color: rgba(247, 244, 237, 0.78);
   }
@@ -259,6 +380,15 @@
   [data-theme="light"] .lab-countdown-strip {
     background-color: rgba(250, 246, 239, 0.82);
   }
+
+  [data-theme="light"] .lab-outro-strip {
+    background-color: rgba(250, 246, 239, 0.84);
+  }
+
+  [data-theme="light"] .lab-drawer-surface {
+    background-color: rgba(252, 249, 244, 0.92);
+    border-color: rgba(158, 104, 43, 0.42);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -266,10 +396,24 @@
   .lab-rail-pill,
   .lab-ornate-card-inner,
   .lab-bronze-pill,
-  .lab-countdown-strip {
+  .lab-explore-cta,
+  .lab-hud-key-btn,
+  .lab-countdown-strip,
+  .lab-outro-strip,
+  .lab-drawer-surface {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     transition: none !important;
+  }
+
+  .lab-explore-cta::after {
+    display: none !important;
+  }
+
+  .lab-explore-cta:hover,
+  .lab-hud-key-btn:hover {
+    transform: none !important;
+    filter: none !important;
   }
 
   .lab-emblem-3d {

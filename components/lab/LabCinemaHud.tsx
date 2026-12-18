@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { MetallumLogo } from "@/components/MetallumLogo";
-import { SocialIcon } from "@/components/SocialIcon";
+import {
+  SOCIAL_BRAND_HOVER_CLASS,
+  SOCIAL_BULGE_BASE_CLASS,
+  SocialIcon,
+} from "@/components/SocialIcon";
 import { siteContent } from "@/content/site";
 import { socialContent } from "@/content/social";
 import { trapFocusOnTab } from "@/lib/focus-trap";
@@ -30,10 +34,10 @@ type RailAction =
 
 const LEFT_RAIL_ITEMS: readonly RailAction[] = [
   { kind: "home", id: "home", label: "Home", icon: "home" },
+  { kind: "panel", id: "about", label: "About", icon: "about" },
   { kind: "panel", id: "events", label: "Events", icon: "events" },
   { kind: "panel", id: "sponsors", label: "Sponsors", icon: "sponsors" },
   { kind: "panel", id: "team", label: "Team", icon: "team" },
-  { kind: "panel", id: "about", label: "About", icon: "about" },
   { kind: "link", id: "merch", label: "Merch", href: "/merch", icon: "merch" },
 ];
 
@@ -200,7 +204,7 @@ export function LabCinemaHud({
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 lg:px-6">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 lg:px-6">
         <div className="pointer-events-auto flex items-center gap-2">
           <button
             ref={mobileTriggerRef}
@@ -295,9 +299,21 @@ export function LabCinemaHud({
           <button
             type="button"
             onClick={() => onOpenPanel("events")}
-            className="lab-bronze-pill hidden min-h-11 items-center px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sm:inline-flex"
+            className="lab-bronze-pill lab-explore-cta group hidden min-h-11 items-center gap-1.5 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] sm:inline-flex"
           >
-            EXPLORE QUESTS
+            <span>EXPLORE QUESTS</span>
+            <svg
+              aria-hidden="true"
+              width="12"
+              height="12"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none"
+            >
+              <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="square" />
+            </svg>
           </button>
 
           <button
@@ -316,18 +332,24 @@ export function LabCinemaHud({
             }
             className={
               showcaseCleanMode
-                ? "lab-gold-cta inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-mono text-[11px] font-bold uppercase"
-                : "lab-bronze-pill inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-mono text-[11px] font-semibold uppercase hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                ? "lab-gold-cta lab-hud-key-btn group relative inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-mono text-[11px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+                : "lab-bronze-pill lab-hud-key-btn group relative inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-mono text-[11px] font-semibold uppercase hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
             }
           >
-            H
+            <span>H</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 top-full mt-2 hidden whitespace-nowrap rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[10px] font-normal tracking-wider text-[var(--color-text)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 lg:block"
+            >
+              {showcaseCleanMode ? "SHOW ADMIN BAR (H)" : "HIDE ADMIN BAR (H)"}
+            </span>
           </button>
         </div>
       </div>
 
       <aside
         aria-label="Lab quick navigation rail"
-        className="lab-rail-pill fixed left-4 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-1 p-1.5 lg:flex"
+        className="lab-rail-pill fixed left-4 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-1 p-1.5 lg:z-50 lg:flex"
       >
         {LEFT_RAIL_ITEMS.map((entry) => {
           const isActive =
@@ -411,7 +433,7 @@ export function LabCinemaHud({
       {activeSocialLinks.length > 0 ? (
         <nav
           aria-label={socialContent.navLabel}
-          className="lab-rail-pill fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-1.5 p-1.5 lg:flex"
+          className="lab-rail-pill fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-1.5 overflow-visible p-1.5 lg:flex"
         >
           {activeSocialLinks.map((item) => (
             <a
@@ -420,9 +442,9 @@ export function LabCinemaHud({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={item.label}
-              className="group relative inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-[var(--color-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+              className={`group relative inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-transparent text-[var(--color-muted)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] ${SOCIAL_BULGE_BASE_CLASS} ${SOCIAL_BRAND_HOVER_CLASS[item.platform]}`}
             >
-              <SocialIcon platform={item.platform} />
+              <SocialIcon platform={item.platform} branded />
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute right-full top-1/2 mr-2.5 hidden -translate-y-1/2 whitespace-nowrap rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--color-text)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 lg:block"
