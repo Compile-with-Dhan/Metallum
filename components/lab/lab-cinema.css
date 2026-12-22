@@ -4,6 +4,30 @@
   box-shadow: inset 0 -1px 0 rgba(218, 165, 92, 0.45);
 }
 
+.lab-mobile-bar {
+  border-bottom: 1px solid rgba(218, 165, 92, 0.22);
+  background-color: rgba(11, 13, 16, 0.95);
+  color: #f5efe4;
+}
+
+[data-theme="light"] .lab-mobile-bar {
+  border-bottom-color: rgba(158, 104, 43, 0.28);
+  background-color: #f2f0eb;
+  color: #11151b;
+}
+
+.lab-mobile-sheet {
+  border-bottom: 1px solid rgba(218, 165, 92, 0.28);
+  background-color: #0e1117;
+  color: #f5efe4;
+}
+
+[data-theme="light"] .lab-mobile-sheet {
+  border-bottom-color: rgba(158, 104, 43, 0.34);
+  background-color: #f7f4ed;
+  color: #11151b;
+}
+
 .lab-rail-pill {
   border-radius: 14px;
   border: 1px solid rgba(218, 165, 92, 0.34);
@@ -37,7 +61,7 @@
     0 calc(100% - 18px),
     0 18px
   );
-  background-color: rgba(12, 15, 20, 0.92);
+  background-color: rgba(12, 15, 20, 0.94);
   box-shadow: inset 0 1px 0 rgba(226, 184, 112, 0.22);
 }
 
@@ -53,6 +77,93 @@
     rotateY(var(--lab-tilt-y, 0deg));
   transform-style: preserve-3d;
   will-change: transform, opacity;
+}
+
+@keyframes lab-poster-drift {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-0.6%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+}
+
+.lab-poster-ambient {
+  animation: lab-poster-drift 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.lab-mobile-cloud-bank-low {
+  opacity: var(--lab-cloud-op, 0);
+  transform: translate3d(0, calc(var(--lab-cloud-y, 28vh) * 1.15), 0);
+  background: radial-gradient(
+    ellipse 125% 62% at 50% 78%,
+    rgba(244, 169, 126, 0.92) 0%,
+    rgba(217, 121, 91, 0.85) 36%,
+    rgba(42, 30, 44, 0.9) 76%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+}
+
+.lab-mobile-cloud-bank-core {
+  opacity: var(--lab-cloud-peak, 0);
+  background:
+    radial-gradient(
+      ellipse 120% 75% at 50% 50%,
+      rgba(217, 121, 91, 0.52) 0%,
+      rgba(61, 50, 64, 0.92) 48%,
+      rgba(26, 23, 30, 0.98) 88%
+    ),
+    linear-gradient(180deg, #1a171e 0%, #3d3240 52%, #241923 100%);
+  will-change: opacity;
+}
+
+.lab-mobile-cloud-bank-high {
+  opacity: var(--lab-cloud-op, 0);
+  transform: translate3d(0, calc(var(--lab-cloud-y, 28vh) * -0.85), 0);
+  background: radial-gradient(
+    ellipse 120% 58% at 50% 24%,
+    rgba(244, 169, 126, 0.78) 0%,
+    rgba(130, 74, 72, 0.76) 44%,
+    rgba(26, 23, 30, 0.86) 80%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+}
+
+[data-theme="light"] .lab-mobile-cloud-bank-low {
+  background: radial-gradient(
+    ellipse 125% 62% at 50% 78%,
+    rgba(251, 244, 232, 0.96) 0%,
+    rgba(236, 224, 208, 0.9) 42%,
+    rgba(209, 125, 79, 0.45) 78%,
+    transparent 100%
+  );
+}
+
+[data-theme="light"] .lab-mobile-cloud-bank-core {
+  background:
+    radial-gradient(
+      ellipse 120% 75% at 50% 50%,
+      rgba(251, 244, 232, 0.96) 0%,
+      rgba(236, 224, 208, 0.98) 54%,
+      rgba(218, 198, 178, 1) 92%
+    ),
+    linear-gradient(180deg, #e7ded3 0%, #f5ede2 52%, #e0d3c3 100%);
+}
+
+[data-theme="light"] .lab-mobile-cloud-bank-high {
+  background: radial-gradient(
+    ellipse 120% 58% at 50% 24%,
+    rgba(251, 244, 232, 0.92) 0%,
+    rgba(222, 186, 152, 0.82) 48%,
+    rgba(236, 224, 208, 0.88) 82%,
+    transparent 100%
+  );
 }
 
 .lab-hero-sky-veil {
@@ -143,7 +254,7 @@
   border-left: 1px solid rgba(226, 184, 112, 0.16);
   border-right: 1px solid rgba(226, 184, 112, 0.16);
   border-radius: 8px;
-  background-color: rgba(11, 13, 16, 0.88);
+  background-color: rgba(11, 13, 16, 0.9);
   box-shadow: inset 0 1px 0 rgba(255, 226, 178, 0.1);
 }
 
@@ -159,13 +270,13 @@
 .lab-outro-strip {
   border: 1px solid rgba(226, 184, 112, 0.38);
   border-radius: 10px;
-  background-color: rgba(11, 13, 16, 0.9);
+  background-color: rgba(11, 13, 16, 0.94);
   box-shadow: inset 0 1px 0 rgba(255, 226, 178, 0.12);
 }
 
 [data-theme="light"] .lab-outro-strip {
   border-color: rgba(158, 104, 43, 0.42);
-  background-color: rgba(250, 246, 239, 0.94);
+  background-color: rgba(250, 246, 239, 0.96);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
@@ -416,7 +527,11 @@
     filter: none !important;
   }
 
-  .lab-emblem-3d {
+  .lab-emblem-3d,
+  .lab-poster-ambient,
+  .lab-mobile-cloud-bank-low,
+  .lab-mobile-cloud-bank-high {
+    animation: none !important;
     transform: none !important;
     transition: none !important;
   }

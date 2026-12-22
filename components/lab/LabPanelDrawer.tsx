@@ -146,6 +146,7 @@ export function LabPanelDrawer({
 
             <div
               data-lenis-prevent
+              style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
               className="lab-drawer-scroll min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 sm:px-6"
             >
               <div className="flex min-w-0 items-center gap-3">

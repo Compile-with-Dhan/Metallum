@@ -18,7 +18,9 @@ interface LabCinemaHudProps {
   activePanel: PanelId | null;
   isLightTheme: boolean;
   showcaseCleanMode: boolean;
+  effectiveVideoEnabled: boolean;
   onToggleTheme: () => void;
+  onToggleVideo: () => void;
   onToggleShowcase: () => void;
   onSelectHome: () => void;
   onOpenPanel: (panelId: PanelId) => void;
@@ -153,7 +155,9 @@ export function LabCinemaHud({
   activePanel,
   isLightTheme,
   showcaseCleanMode,
+  effectiveVideoEnabled,
   onToggleTheme,
+  onToggleVideo,
   onToggleShowcase,
   onSelectHome,
   onOpenPanel,
@@ -162,7 +166,7 @@ export function LabCinemaHud({
   mobileTriggerRef,
 }: LabCinemaHudProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const mobileDrawerRef = useRef<HTMLDivElement | null>(null);
+  const mobileSheetRef = useRef<HTMLDivElement | null>(null);
   const mobileCloseRef = useRef<HTMLButtonElement | null>(null);
   const activeSocialLinks = socialContent.links.filter(
     (item) => item.href.trim().length > 0
@@ -186,7 +190,7 @@ export function LabCinemaHud({
         mobileTriggerRef?.current?.focus();
         return;
       }
-      trapFocusOnTab(mobileDrawerRef.current, event);
+      trapFocusOnTab(mobileSheetRef.current, event);
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -204,30 +208,91 @@ export function LabCinemaHud({
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 lg:px-6">
-        <div className="pointer-events-auto flex items-center gap-2">
+      <header className="lab-mobile-bar fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between px-3 lg:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            setMobileMenuOpen(false);
+            onSelectHome();
+          }}
+          className="inline-flex min-h-10 items-center gap-2 focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+        >
+          <MetallumLogo variant="metallic" className="h-7 w-7 shrink-0" />
+          <span
+            className={
+              isLightTheme
+                ? "font-mono text-[12px] font-semibold tracking-[0.14em] text-[#9e3e08]"
+                : "font-mono text-[12px] font-semibold tracking-[0.14em] text-[#e2b870]"
+            }
+          >
+            8.0
+          </span>
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={effectiveVideoEnabled}
+            aria-label={siteContent.labStage.controls.videoAriaLabel}
+            onClick={onToggleVideo}
+            className={
+              effectiveVideoEnabled
+                ? "inline-flex min-h-10 items-center rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)]"
+                : "inline-flex min-h-10 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)]"
+            }
+          >
+            {effectiveVideoEnabled ? "VIDEO" : "LITE"}
+          </button>
+
+          <div className="flex min-h-10 min-w-10 items-center justify-center">
+            <SunThemeToggle
+              isLight={isLightTheme}
+              onToggle={onToggleTheme}
+              lightLabel={siteContent.labStage.controls.sunToLightLabel}
+              darkLabel={siteContent.labStage.controls.sunToDarkLabel}
+            />
+          </div>
+
           <button
             ref={mobileTriggerRef}
             type="button"
-            onClick={() => setMobileMenuOpen(true)}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
-            aria-controls="lab-mobile-drawer"
-            aria-label="Open lab navigation menu"
-            className="lab-bronze-pill inline-flex min-h-11 min-w-11 items-center justify-center px-2.5 text-[12px] font-semibold lg:hidden"
+            aria-controls="lab-mobile-sheet"
+            aria-label="Toggle navigation"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] border border-[rgba(218,165,92,0.34)] bg-[var(--color-surface)] text-[var(--color-text)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
           >
-            <svg
-              aria-hidden="true"
-              width="18"
-              height="18"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-            >
-              <path d="M3 5h14M3 10h14M3 15h14" strokeLinecap="round" />
-            </svg>
+            {mobileMenuOpen ? (
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+              >
+                <path d="M5 5l10 10M15 5l-10 10" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+              >
+                <path d="M3 5h14M3 10h14M3 15h14" strokeLinecap="round" />
+              </svg>
+            )}
           </button>
+        </div>
+      </header>
 
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 hidden items-center justify-between gap-2 px-6 pt-[max(0.75rem,env(safe-area-inset-top))] lg:flex">
+        <div className="pointer-events-auto flex items-center gap-2">
           <button
             type="button"
             onClick={onSelectHome}
@@ -299,7 +364,7 @@ export function LabCinemaHud({
           <button
             type="button"
             onClick={() => onOpenPanel("events")}
-            className="lab-bronze-pill lab-explore-cta group hidden min-h-11 items-center gap-1.5 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] sm:inline-flex"
+            className="lab-bronze-pill lab-explore-cta group inline-flex min-h-11 items-center gap-1.5 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
           >
             <span>EXPLORE QUESTS</span>
             <svg
@@ -349,7 +414,7 @@ export function LabCinemaHud({
 
       <aside
         aria-label="Lab quick navigation rail"
-        className="lab-rail-pill fixed left-4 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-1 p-1.5 lg:z-50 lg:flex"
+        className="lab-rail-pill fixed left-4 top-1/2 z-50 hidden -translate-y-1/2 flex-col items-center gap-1 p-1.5 lg:flex"
       >
         {LEFT_RAIL_ITEMS.map((entry) => {
           const isActive =
@@ -457,46 +522,49 @@ export function LabCinemaHud({
       ) : null}
 
       {mobileMenuOpen ? (
-        <div
-          ref={mobileDrawerRef}
-          id="lab-mobile-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Lab navigation menu"
-          data-lenis-prevent
-          className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between overflow-y-auto overscroll-contain bg-[var(--color-bg)] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] lg:hidden"
-        >
-          <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-4">
-            <div className="flex items-center gap-2.5">
-              <MetallumLogo className="h-6 w-6 shrink-0" />
-              <span className="font-mono text-[12px] font-semibold uppercase tracking-widest text-[var(--color-accent)]">
-                METALLUM 8.0
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 top-14 z-30 bg-black/55 lg:hidden"
+          />
+          <div
+            ref={mobileSheetRef}
+            id="lab-mobile-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Lab navigation menu"
+            data-lenis-prevent
+            className="lab-mobile-sheet fixed inset-x-0 top-14 z-40 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain p-4 shadow-2xl lg:hidden"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">
+                NAVIGATION
               </span>
+              <button
+                ref={mobileCloseRef}
+                type="button"
+                aria-label="Close lab navigation menu"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  mobileTriggerRef?.current?.focus();
+                }}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] font-mono text-[12px] font-semibold text-[var(--color-text)]"
+              >
+                CLOSE
+              </button>
             </div>
-            <button
-              ref={mobileCloseRef}
-              type="button"
-              aria-label="Close lab navigation menu"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                mobileTriggerRef?.current?.focus();
-              }}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] font-mono text-[14px] font-semibold text-[var(--color-text)]"
-            >
-              X
-            </button>
-          </div>
 
-          <nav aria-label="Lab mobile sections" className="my-6">
-            <ul className="space-y-2">
-              {NAV_SCENES.map((scene) => {
-                const isSelected =
-                  scene.panel === null
-                    ? activePanel === null
-                    : activePanel === scene.panel;
-                return (
-                  <li key={scene.id}>
+            <nav aria-label="Lab mobile sections">
+              <div className="grid grid-cols-2 gap-2">
+                {NAV_SCENES.map((scene) => {
+                  const isSelected =
+                    scene.panel === null
+                      ? activePanel === null
+                      : activePanel === scene.panel;
+                  return (
                     <button
+                      key={scene.id}
                       type="button"
                       onClick={() => {
                         setMobileMenuOpen(false);
@@ -508,50 +576,65 @@ export function LabCinemaHud({
                       }}
                       className={
                         isSelected
-                          ? "flex min-h-11 w-full items-center justify-between rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-4 py-2 font-display text-[22px] font-bold uppercase text-[var(--color-accent)]"
-                          : "flex min-h-11 w-full items-center justify-between rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 font-display text-[22px] font-bold uppercase text-[var(--color-text)]"
+                          ? "flex min-h-11 items-center justify-between rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-3 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)]"
+                          : "flex min-h-11 items-center justify-between rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-text)]"
                       }
                     >
                       <span>{scene.label}</span>
-                      <span className="font-mono text-[11px] font-semibold text-[var(--color-muted)]">
-                        {scene.tag}
+                      <span className="text-[10px] text-[var(--color-muted)]">
+                        {scene.number}
                       </span>
                     </button>
-                  </li>
-                );
-              })}
-              <li>
+                  );
+                })}
                 <Link
                   href="/merch"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-11 w-full items-center justify-between rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 font-display text-[22px] font-bold uppercase text-[var(--color-text)]"
+                  className="col-span-2 flex min-h-11 items-center justify-between rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-text)]"
                 >
                   <span>MERCH</span>
-                  <span className="font-mono text-[11px] font-semibold text-[var(--color-muted)]">
+                  <span className="text-[10px] text-[var(--color-muted)]">
                     STORE
                   </span>
                 </Link>
-              </li>
-            </ul>
-          </nav>
+              </div>
+            </nav>
 
-          {activeSocialLinks.length > 0 ? (
-            <div className="mt-auto flex flex-wrap justify-center gap-2 border-t border-[var(--color-border)] pt-4">
-              {activeSocialLinks.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={item.label}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
-                >
-                  <SocialIcon platform={item.platform} />
-                </a>
-              ))}
+            {activeSocialLinks.length > 0 ? (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-[var(--color-border)] pt-3">
+                {activeSocialLinks.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={item.label}
+                    className={`group relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] ${SOCIAL_BULGE_BASE_CLASS} ${SOCIAL_BRAND_HOVER_CLASS[item.platform]}`}
+                  >
+                    <SocialIcon platform={item.platform} branded />
+                  </a>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--color-border)] pt-3">
+              <Link
+                href="/admin"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex min-h-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text)]"
+              >
+                BACK TO ADMIN
+              </Link>
+              <Link
+                href="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex min-h-11 items-center justify-center rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-3 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)]"
+              >
+                LIVE SITE
+              </Link>
             </div>
-          ) : null}
-        </div>
+          </div>
+        </>
       ) : null}
     </>
   );

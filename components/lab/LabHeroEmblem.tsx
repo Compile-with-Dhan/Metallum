@@ -66,17 +66,17 @@ export function LabHeroEmblem({
       aria-label={`${eventName} ${editionNumber}`}
       className={
         interactive
-          ? "lab-emblem-stage relative z-20 flex w-full flex-1 flex-col items-center justify-center px-4 pb-1 pt-1 text-center md:px-16 lg:px-28"
-          : "lab-emblem-stage pointer-events-none relative z-20 flex w-full flex-1 flex-col items-center justify-center px-4 pb-1 pt-1 text-center md:px-16 lg:px-28"
+          ? "lab-emblem-stage relative z-20 flex w-full flex-1 flex-col items-center justify-center px-4 pb-6 pt-16 text-center md:px-16 lg:px-28 lg:pb-1 lg:pt-1"
+          : "lab-emblem-stage pointer-events-none relative z-20 flex w-full flex-1 flex-col items-center justify-center px-4 pb-6 pt-16 text-center md:px-16 lg:px-28 lg:pb-1 lg:pt-1"
       }
     >
-      <div className="lab-emblem-3d relative flex w-full min-w-0 max-w-[740px] flex-col items-center gap-2 sm:gap-2.5">
+      <div className="lab-emblem-3d relative flex w-full min-w-0 max-w-[740px] flex-col items-center gap-2.5 sm:gap-4 lg:gap-2.5">
         <div
           aria-hidden="true"
-          className="lab-hero-sky-veil pointer-events-none absolute left-1/2 top-[38%] -z-10 h-[340px] w-[360px] -translate-x-1/2 -translate-y-1/2 sm:h-[460px] sm:w-[680px] lg:h-[520px] lg:w-[820px]"
+          className="lab-hero-sky-veil pointer-events-none absolute left-1/2 top-[38%] -z-10 h-[320px] w-[340px] -translate-x-1/2 -translate-y-1/2 sm:h-[460px] sm:w-[680px] lg:h-[520px] lg:w-[820px]"
         />
 
-        <p className="lab-serif-font lab-hero-eyebrow text-[10px] font-semibold uppercase tracking-[0.34em] sm:text-[12px]">
+        <p className="lab-serif-font lab-hero-eyebrow text-[10px] font-semibold uppercase tracking-[0.28em] sm:text-[12px] sm:tracking-[0.34em]">
           {eyebrow}
         </p>
 
@@ -92,7 +92,7 @@ export function LabHeroEmblem({
             priority
             unoptimized
             onError={() => setImageFailed(true)}
-            className="h-auto w-[min(86vw,340px)] select-none object-contain drop-shadow-[0_10px_26px_rgba(0,0,0,0.82)] sm:w-[460px] lg:w-[560px]"
+            className="h-auto w-[min(84vw,300px)] select-none object-contain drop-shadow-[0_10px_26px_rgba(0,0,0,0.82)] sm:w-[440px] lg:w-[560px]"
           />
         ) : (
           <svg
@@ -239,16 +239,16 @@ export function LabHeroEmblem({
           <span>{editionMeta}</span>
         </div>
 
-        <div className="lab-serif-font flex max-w-[600px] flex-col items-center gap-1">
-          <p className="lab-hero-meta-text text-[10px] font-medium uppercase tracking-[0.22em] sm:text-[12px]">
+        <div className="lab-serif-font flex max-w-[600px] flex-col items-center gap-0.5 sm:gap-1">
+          <p className="lab-hero-meta-text text-[9px] font-medium uppercase tracking-[0.16em] sm:text-[12px] sm:tracking-[0.22em]">
             {disciplineLine}
           </p>
-          <p className="lab-hero-motto text-[10px] font-semibold uppercase tracking-[0.28em] sm:text-[12px]">
+          <p className="lab-hero-motto text-[9px] font-semibold uppercase tracking-[0.24em] sm:text-[12px] sm:tracking-[0.28em]">
             {mottoLine}
           </p>
         </div>
 
-        <div className="lab-countdown-strip mt-1 w-full max-w-[460px] px-3 py-2 sm:px-4 sm:py-2.5">
+        <div className="lab-countdown-strip mt-0.5 w-full max-w-[460px] px-2.5 py-1.5 sm:mt-1 sm:px-4 sm:py-2.5">
           <Countdown
             targetIso={startDateIso}
             heading={countdownCopy.heading}

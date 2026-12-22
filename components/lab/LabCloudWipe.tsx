@@ -6,6 +6,7 @@ import * as THREE from "three";
 interface LabCloudWipeProps {
   progressRef: MutableRefObject<number>;
   isLight: boolean;
+  lowPower?: boolean;
 }
 
 const VERTEX_SHADER = `
@@ -112,10 +113,15 @@ const FRAGMENT_SHADER = `
   }
 `;
 
-export function LabCloudWipe({ progressRef, isLight }: LabCloudWipeProps) {
+export function LabCloudWipe({
+  progressRef,
+  isLight,
+  lowPower = false,
+}: LabCloudWipeProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isLightRef = useRef(isLight);
-  const [fallbackMode, setFallbackMode] = useState(false);
+  const [webglReady, setWebglReady] = useState(false);
+  const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     isLightRef.current = isLight;
@@ -123,11 +129,27 @@ export function LabCloudWipe({ progressRef, isLight }: LabCloudWipeProps) {
 
   useEffect(() => {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionQuery.matches) {
-      const id = window.requestAnimationFrame(() => setFallbackMode(true));
-      return () => window.cancelAnimationFrame(id);
+
+    function syncEligibility() {
+      const desktop = window.innerWidth >= 1024;
+      setWebglReady(desktop && !lowPower && !motionQuery.matches);
     }
 
+    const initRaf = window.requestAnimationFrame(syncEligibility);
+    window.addEventListener("resize", syncEligibility, { passive: true });
+    motionQuery.addEventListener("change", syncEligibility);
+
+    return () => {
+      window.cancelAnimationFrame(initRaf);
+      window.removeEventListener("resize", syncEligibility);
+      motionQuery.removeEventListener("change", syncEligibility);
+    };
+  }, [lowPower]);
+
+  useEffect(() => {
+    if (!webglReady || webglFailed) return;
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const container = containerRef.current;
     if (!container) return;
 
@@ -140,7 +162,7 @@ export function LabCloudWipe({ progressRef, isLight }: LabCloudWipeProps) {
         premultipliedAlpha: false,
       });
     } catch {
-      const id = window.requestAnimationFrame(() => setFallbackMode(true));
+      const id = window.requestAnimationFrame(() => setWebglFailed(true));
       return () => window.cancelAnimationFrame(id);
     }
 
@@ -233,19 +255,6 @@ export function LabCloudWipe({ progressRef, isLight }: LabCloudWipeProps) {
 
     ensureRunning();
 
-    function handleMotionChange() {
-      if (motionQuery.matches) {
-        if (rafId !== 0) {
-          window.cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-        setFallbackMode(true);
-      } else {
-        setFallbackMode(false);
-        ensureRunning();
-      }
-    }
-
     function handleVisibilityChange() {
       if (document.hidden) {
         if (rafId !== 0) {
@@ -260,7 +269,6 @@ export function LabCloudWipe({ progressRef, isLight }: LabCloudWipeProps) {
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("lab-cinema-wake", ensureRunning);
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    motionQuery.addEventListener("change", handleMotionChange);
 
     return () => {
       disposed = true;
@@ -268,7 +276,6 @@ export function LabCloudWipe({ progressRef, isLight }: LabCloudWipeProps) {
       window.removeEventListener("resize", resize);
       window.removeEventListener("lab-cinema-wake", ensureRunning);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      motionQuery.removeEventListener("change", handleMotionChange);
       geometry.dispose();
       material.dispose();
       renderer?.dispose();
@@ -276,19 +283,18 @@ export function LabCloudWipe({ progressRef, isLight }: LabCloudWipeProps) {
         container.removeChild(canvas);
       }
     };
-  }, [progressRef]);
+  }, [progressRef, webglReady, webglFailed]);
 
-  if (fallbackMode) {
+  if (!webglReady || webglFailed) {
     return (
       <div
         aria-hidden="true"
-        style={{ opacity: "var(--lab-wipe-op, 0)" }}
-        className={
-          isLight
-            ? "pointer-events-none fixed inset-0 z-10 bg-[#f2ebe0]"
-            : "pointer-events-none fixed inset-0 z-10 bg-[#1a171e]"
-        }
-      />
+        className="lab-mobile-cloud-wipe pointer-events-none fixed inset-0 z-10 overflow-hidden"
+      >
+        <div className="lab-mobile-cloud-bank-core absolute inset-0" />
+        <div className="lab-mobile-cloud-bank-low absolute -inset-x-[12%] -bottom-[20%] h-[78%]" />
+        <div className="lab-mobile-cloud-bank-high absolute -inset-x-[12%] -top-[20%] h-[72%]" />
+      </div>
     );
   }
 

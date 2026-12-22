@@ -85,8 +85,15 @@ export function LabCinemaStage({
     const video = scene1VideoRef.current;
     if (!video) return;
 
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
     function syncPlayback() {
       if (!video) return;
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
       if (
         !shouldRenderScene1Video ||
         !canPlayVideos ||
@@ -114,8 +121,15 @@ export function LabCinemaStage({
     const video = scene2VideoRef.current;
     if (!video) return;
 
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
     function syncPlayback() {
       if (!video) return;
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
       if (
         !shouldRenderScene2Video ||
         !canPlayVideos ||
@@ -151,6 +165,8 @@ export function LabCinemaStage({
 
   const hasRealScene2Visual =
     scene2VideoReady || (!scene2PosterFailed && shouldLoadScene2);
+  const scene1PosterAmbient = !shouldRenderScene1Video || !scene1Ready;
+  const scene2PosterAmbient = !shouldRenderScene2Video || !scene2VideoReady;
 
   return (
     <div
@@ -172,7 +188,11 @@ export function LabCinemaStage({
             priority
             sizes="100vw"
             onError={handleScene1PosterError}
-            className="object-cover"
+            className={
+              scene1PosterAmbient
+                ? "lab-poster-ambient object-cover"
+                : "object-cover"
+            }
           />
         ) : (
           <div className="h-full w-full bg-[var(--color-surface)]" />
@@ -224,7 +244,11 @@ export function LabCinemaStage({
                 sizes="100vw"
                 loading="lazy"
                 onError={() => setScene2PosterFailed(true)}
-                className="object-cover"
+                className={
+                  scene2PosterAmbient
+                    ? "lab-poster-ambient object-cover"
+                    : "object-cover"
+                }
               />
             ) : null}
 
@@ -232,6 +256,7 @@ export function LabCinemaStage({
               <video
                 ref={scene2VideoRef}
                 src={scene2VideoUrl}
+                autoPlay
                 muted
                 loop
                 playsInline
