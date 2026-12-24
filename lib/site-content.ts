@@ -50,11 +50,17 @@ function getDefaultSiteSections(): Omit<
       heading: sponsorsContent.heading,
       intro: sponsorsContent.intro,
       emptyMessage: sponsorsContent.emptyMessage,
+      pastSponsorsHeading: sponsorsContent.pastSponsorsHeading,
+      pastSponsorsIntro: sponsorsContent.pastSponsorsIntro,
+      pastSponsorsImage: sponsorsContent.pastSponsorsImage,
+      pastSponsorsImageAlt: sponsorsContent.pastSponsorsImageAlt,
       contactHeading: sponsorsContent.contactHeading,
       contactEmailLabel: sponsorsContent.contactEmailLabel,
       contactEmail: sponsorsContent.contactEmail,
       brochureLabel: sponsorsContent.brochureLabel,
       brochureLink: sponsorsContent.brochureLink,
+      brochureViewLabel: sponsorsContent.brochureViewLabel,
+      brochureDownloadLabel: sponsorsContent.brochureDownloadLabel,
       brochureTba: sponsorsContent.brochureTba,
       items: sponsorsContent.items,
     },
@@ -147,12 +153,32 @@ function mergeSponsors(raw: unknown): LiveSponsorsConfig {
       typeof obj.emptyMessage === "string" && obj.emptyMessage.trim()
         ? obj.emptyMessage
         : base.emptyMessage,
+    pastSponsorsHeading:
+      typeof obj.pastSponsorsHeading === "string" &&
+      obj.pastSponsorsHeading.trim()
+        ? obj.pastSponsorsHeading
+        : base.pastSponsorsHeading,
+    pastSponsorsIntro:
+      typeof obj.pastSponsorsIntro === "string" && obj.pastSponsorsIntro.trim()
+        ? obj.pastSponsorsIntro
+        : base.pastSponsorsIntro,
+    pastSponsorsImage:
+      typeof obj.pastSponsorsImage === "string" && obj.pastSponsorsImage.trim()
+        ? obj.pastSponsorsImage
+        : base.pastSponsorsImage,
+    pastSponsorsImageAlt:
+      typeof obj.pastSponsorsImageAlt === "string" &&
+      obj.pastSponsorsImageAlt.trim()
+        ? obj.pastSponsorsImageAlt
+        : base.pastSponsorsImageAlt,
     contactEmail:
       typeof obj.contactEmail === "string" && obj.contactEmail.trim()
         ? obj.contactEmail
         : base.contactEmail,
     brochureLink:
-      typeof obj.brochureLink === "string" ? obj.brochureLink : base.brochureLink,
+      typeof obj.brochureLink === "string" && obj.brochureLink.trim()
+        ? obj.brochureLink
+        : base.brochureLink,
     brochureTba:
       typeof obj.brochureTba === "string" && obj.brochureTba.trim()
         ? obj.brochureTba

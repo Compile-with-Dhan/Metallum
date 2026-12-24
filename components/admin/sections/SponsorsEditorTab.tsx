@@ -136,7 +136,7 @@ export function SponsorsEditorTab({
             id="sponsors-brochure"
             type="text"
             maxLength={500}
-            placeholder="https://..."
+            placeholder="/brochure/file.pdf or https://..."
             value={brochureLink}
             onChange={(e) => setBrochureLink(e.target.value)}
             className="min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 font-mono text-[12px] text-[var(--color-text)]"

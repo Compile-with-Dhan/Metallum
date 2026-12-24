@@ -31,11 +31,17 @@ export interface LiveSponsorsConfig {
   heading: string;
   intro: string;
   emptyMessage: string;
+  pastSponsorsHeading: string;
+  pastSponsorsIntro: string;
+  pastSponsorsImage: string;
+  pastSponsorsImageAlt: string;
   contactHeading: string;
   contactEmailLabel: string;
   contactEmail: string;
   brochureLabel: string;
   brochureLink: string;
+  brochureViewLabel: string;
+  brochureDownloadLabel: string;
   brochureTba: string;
   items: SponsorItem[];
 }

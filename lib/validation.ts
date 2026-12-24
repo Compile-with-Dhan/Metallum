@@ -692,6 +692,43 @@ export function validateAdminEventInput(raw: {
   };
 }
 
+export function getBrochureDownloadUrl(url: string): string | null {
+  if (!url) {
+    return null;
+  }
+  if (url.startsWith("/")) {
+    return !url.startsWith("//") && !url.includes("..") ? url : null;
+  }
+  try {
+    const parsed = new URL(url);
+    if (
+      parsed.protocol === "https:" &&
+      parsed.hostname === "drive.google.com"
+    ) {
+      const match = /^\/file\/d\/([a-zA-Z0-9_-]+)/.exec(parsed.pathname);
+      if (match) {
+        return `https://drive.google.com/uc?export=download&id=${match[1]}`;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function isSafeBrochureUrl(value: string): boolean {
+  if (!value) {
+    return true;
+  }
+  if (value.length > 500 || CONTROL_CHAR_REGEX.test(value)) {
+    return false;
+  }
+  if (value.startsWith("/")) {
+    return !value.startsWith("//") && !value.includes("..");
+  }
+  return isSafeExternalHttpsUrl(value);
+}
+
 export function isSafeExternalHttpsUrl(value: string): boolean {
   if (!value) {
     return true;
@@ -1145,8 +1182,10 @@ export function validateSponsorsSectionInput(
     return { error: "Enter a valid sponsor contact email or TBA." };
   }
 
-  if (!isSafeExternalHttpsUrl(brochureLink)) {
-    return { error: "Brochure link must start with https://." };
+  if (!isSafeBrochureUrl(brochureLink)) {
+    return {
+      error: "Brochure link must start with /brochure/... or https://.",
+    };
   }
 
   if (!Array.isArray(record.items) || record.items.length > 50) {

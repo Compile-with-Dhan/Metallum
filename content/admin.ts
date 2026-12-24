@@ -551,7 +551,8 @@ export const adminContent: AdminContentConfig = {
         intro: "Section Intro",
         emptyMessage: "Empty State Message (shown when no sponsor is visible)",
         contactEmail: "Sponsor Inquiry Email",
-        brochureLink: "Sponsorship Brochure URL (https://... or TBA)",
+        brochureLink:
+          "Sponsorship Brochure Path or URL (/brochure/... or https://...)",
         brochureTba: "Brochure TBA Label",
         itemsHeading: "Sponsors List",
         name: "Sponsor Name",
