@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 
 interface CopyEventLinkButtonProps {
   label: string;
@@ -12,6 +14,7 @@ export function CopyEventLinkButton({
   copiedLabel,
 }: CopyEventLinkButtonProps) {
   const [copied, setCopied] = useState(false);
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (!copied) return;
@@ -23,17 +26,20 @@ export function CopyEventLinkButton({
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
+      showToast({ title: copiedLabel, variant: "success" });
     } catch {
       setCopied(false);
+      showToast({ title: "Could not copy link", variant: "error" });
     }
   }
 
   return (
     <div className="inline-flex items-center gap-2">
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="md"
         onClick={handleCopy}
-        className="btn-3d-secondary inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+        className="font-sans text-[14px] font-semibold normal-case tracking-normal"
       >
         <svg
           aria-hidden="true"
@@ -50,7 +56,7 @@ export function CopyEventLinkButton({
           <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
         </svg>
         <span>{copied ? copiedLabel : label}</span>
-      </button>
+      </Button>
       <span className="sr-only" aria-live="polite">
         {copied ? copiedLabel : ""}
       </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { TabsBar } from "@/components/ui/Tabs";
 import { adminContent } from "@/content/admin";
 
 export type AdminWorkspaceTabId =
@@ -51,33 +52,13 @@ export function AdminTabsShell({
 
   return (
     <div className="space-y-6">
-      <div
-        role="tablist"
-        aria-label="Admin sections"
-        className="flex w-full gap-1.5 overflow-x-auto rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5"
-      >
-        {tabs.map((tab) => {
-          const isSelected = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              id={`admin-tab-${tab.id}`}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              aria-controls={`admin-panel-${tab.id}`}
-              onClick={() => handleSelectTab(tab.id)}
-              className={
-                isSelected
-                  ? "min-h-11 shrink-0 rounded-[4px] bg-[var(--color-accent)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)]"
-                  : "min-h-11 shrink-0 rounded-[4px] border border-transparent px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)] hover:border-[var(--color-border)] hover:text-[var(--color-text)]"
-              }
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      <TabsBar
+        ariaLabel="Admin sections"
+        idPrefix="admin"
+        tabs={tabs}
+        activeTab={activeTab}
+        onSelect={handleSelectTab}
+      />
 
       <div
         id={`admin-panel-${activeTab}`}

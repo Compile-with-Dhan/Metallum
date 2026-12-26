@@ -86,10 +86,18 @@ export default async function EventDetailPage({
         >
           ← {eventsContent.backLinkLabel}
         </Link>
-        <CopyEventLinkButton
-          label={eventsContent.copyLinkLabel}
-          copiedLabel={eventsContent.copiedLinkLabel}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="#register"
+            className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-accent)] px-3.5 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)] hover:opacity-90"
+          >
+            {eventsContent.detailLabels.registerHeading}
+          </a>
+          <CopyEventLinkButton
+            label={eventsContent.copyLinkLabel}
+            copiedLabel={eventsContent.copiedLinkLabel}
+          />
+        </div>
       </div>
 
       <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
@@ -260,7 +268,10 @@ export default async function EventDetailPage({
         </section>
       ) : null}
 
-      <section className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+      <section
+        id="register"
+        className="card-3d scroll-mt-20 space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6"
+      >
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {eventsContent.detailLabels.registerHeading}
         </h2>

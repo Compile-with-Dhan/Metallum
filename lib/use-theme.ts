@@ -55,7 +55,9 @@ export function useTheme(): { isLight: boolean; toggleTheme: () => void } {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    const nextLight = document.documentElement.dataset.theme !== "light";
+    const root = document.documentElement;
+    root.dataset.themeSwitching = "1";
+    const nextLight = root.dataset.theme !== "light";
     applyThemeToDom(nextLight);
     try {
       window.localStorage.setItem(
@@ -66,6 +68,11 @@ export function useTheme(): { isLight: boolean; toggleTheme: () => void } {
     }
     setIsLight(nextLight);
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        delete root.dataset.themeSwitching;
+      });
+    });
   }, []);
 
   return { isLight, toggleTheme };

@@ -3,6 +3,7 @@ import { Barlow_Condensed, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { ToastProvider } from "@/components/ui/Toast";
 import { siteContent } from "@/content/site";
 
 const barlowCondensed = Barlow_Condensed({
@@ -105,14 +106,16 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-screen flex-col bg-[var(--color-bg)] font-sans text-[var(--color-text)] antialiased">
         <SmoothScroll>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[6px] focus:bg-[var(--color-accent)] focus:px-4 focus:py-2 focus:text-[14px] focus:font-semibold focus:text-[var(--color-accent-text)]"
-          >
-            {siteContent.labels.skipToContent}
-          </a>
-          {children}
-          <Footer />
+          <ToastProvider>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[6px] focus:bg-[var(--color-accent)] focus:px-4 focus:py-2 focus:text-[14px] focus:font-semibold focus:text-[var(--color-accent-text)]"
+            >
+              {siteContent.labels.skipToContent}
+            </a>
+            {children}
+            <Footer />
+          </ToastProvider>
         </SmoothScroll>
       </body>
     </html>

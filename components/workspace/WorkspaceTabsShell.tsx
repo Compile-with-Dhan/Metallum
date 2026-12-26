@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TabsBar } from "@/components/ui/Tabs";
 import { workspaceContent } from "@/content/workspace";
 import type {
   SelectedTaskPreset,
@@ -82,44 +83,13 @@ export function WorkspaceTabsShell({
 
   return (
     <div className="space-y-6">
-      <div
-        role="tablist"
-        aria-label="Workspace sections"
-        className="flex w-full gap-1.5 overflow-x-auto rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5"
-      >
-        {tabs.map((tab) => {
-          const isSelected = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              id={`workspace-tab-${tab.id}`}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              aria-controls={`workspace-panel-${tab.id}`}
-              onClick={() => handleSelectTab(tab.id)}
-              className={
-                isSelected
-                  ? "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[4px] bg-[var(--color-accent)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)]"
-                  : "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[4px] border border-transparent px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)] hover:border-[var(--color-border)] hover:text-[var(--color-text)]"
-              }
-            >
-              <span>{tab.label}</span>
-              {typeof tab.badge === "number" ? (
-                <span
-                  className={
-                    isSelected
-                      ? "rounded-[4px] bg-[var(--color-bg)] px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[var(--color-text)]"
-                      : "rounded-[4px] bg-[var(--color-accent)] px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[var(--color-accent-text)]"
-                  }
-                >
-                  {tab.badge}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
+      <TabsBar
+        ariaLabel="Workspace sections"
+        idPrefix="workspace"
+        tabs={tabs}
+        activeTab={activeTab}
+        onSelect={handleSelectTab}
+      />
 
       <div
         id={`workspace-panel-${activeTab}`}

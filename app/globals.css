@@ -13,6 +13,12 @@
   --color-depth: #050608;
   --color-accent: #ff6a1a;
   --color-accent-text: #0b0d10;
+  --badge-success-bg: rgba(52, 211, 153, 0.12);
+  --badge-success-fg: #a7f3d0;
+  --badge-success-border: rgba(52, 211, 153, 0.35);
+  --badge-warning-bg: rgba(251, 191, 36, 0.12);
+  --badge-warning-fg: #fde68a;
+  --badge-warning-border: rgba(251, 191, 36, 0.35);
 }
 
 [data-theme="light"] {
@@ -28,6 +34,12 @@
   --color-depth: #e4e0d8;
   --color-accent: #b83e00;
   --color-accent-text: #ffffff;
+  --badge-success-bg: rgba(4, 120, 87, 0.1);
+  --badge-success-fg: #064e3b;
+  --badge-success-border: rgba(4, 120, 87, 0.4);
+  --badge-warning-bg: rgba(180, 83, 9, 0.1);
+  --badge-warning-fg: #78350f;
+  --badge-warning-border: rgba(180, 83, 9, 0.4);
 }
 
 @theme inline {
@@ -87,6 +99,12 @@ body {
 
 [data-theme="light"] .campus-map-iframe {
   filter: none;
+}
+
+[data-theme-switching] *,
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
