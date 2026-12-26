@@ -4,7 +4,7 @@ export function HudFrame() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-2 z-10 sm:inset-4"
+      className="pointer-events-none fixed inset-2 z-10 sm:inset-4 lg:absolute"
     >
       <div className="relative h-full w-full">
         <span className="absolute left-0 top-0 h-3 w-3 border-l border-t border-[var(--color-muted)]/60 sm:h-6 sm:w-6" />

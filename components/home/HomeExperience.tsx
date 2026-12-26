@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { AuthErrorBanner } from "@/components/AuthErrorBanner";
 import { Countdown } from "@/components/Countdown";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
-import { SunThemeToggle } from "@/components/lab/SunThemeToggle";
+import { SunThemeToggle } from "@/components/SunThemeToggle";
 import { eventsContent, type EventItem } from "@/content/events";
 import { siteContent } from "@/content/site";
 import { sponsorsContent } from "@/content/sponsors";
@@ -652,10 +652,10 @@ export function HomeExperience({
         </div>
       </section>
 
-      <div className="relative z-20 flex w-full flex-col items-center gap-2.5 px-4 pb-2 md:px-16 lg:pl-[240px] lg:pr-20">
+      <div className="relative z-20 flex w-full flex-col items-center gap-2.5 px-4 pb-2 md:px-16 lg:static lg:pl-[240px] lg:pr-20">
         <SocialRail />
 
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] lg:fixed lg:bottom-3 lg:left-20 lg:z-20">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] lg:absolute lg:bottom-3 lg:left-20 lg:z-20">
           <span className="text-[var(--color-muted)] lg:hidden">
             {siteContent.stage.hudVersion}
           </span>

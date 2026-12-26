@@ -92,13 +92,3 @@ export async function adminSignOut(): Promise<void> {
   cookieStore.delete(ADMIN_COOKIE_NAME);
   redirect("/admin-login");
 }
-
-export async function adminSignOutLab(): Promise<void> {
-  const session = await getAdminSession();
-  if (session) {
-    await writeAdminAuditLog(session.email, "admin_logout", "/lab");
-  }
-  const cookieStore = await cookies();
-  cookieStore.delete(ADMIN_COOKIE_NAME);
-  redirect("/admin-login?next=%2Flab");
-}

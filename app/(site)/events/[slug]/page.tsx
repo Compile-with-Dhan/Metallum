@@ -11,6 +11,7 @@ import { isAdminAuthenticated } from "@/lib/admin-session";
 import { getPublicEventBySlug } from "@/lib/events";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
+import { isSafeExternalHttpsUrl } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,11 @@ export default async function EventDetailPage({
     { label: eventsContent.detailLabels.eligibility, value: event.eligibility },
     { label: eventsContent.detailLabels.coordinator, value: event.coordinator },
   ];
+
+  const safeAbstractUrl =
+    event.abstractUrl && isSafeExternalHttpsUrl(event.abstractUrl)
+      ? event.abstractUrl
+      : null;
 
   return (
     <article className="w-full min-w-0 max-w-[780px] space-y-10 hud-wrap-anywhere">
@@ -165,6 +171,94 @@ export default async function EventDetailPage({
           ))}
         </ul>
       </section>
+
+      {event.stages && event.stages.length > 0 ? (
+        <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+            {eventsContent.detailLabels.stages}
+          </h2>
+          <ul className="list-disc space-y-1 pl-5 text-[16px] text-[var(--color-muted)]">
+            {event.stages.map((stage, index) => (
+              <li key={`${index}-${stage}`}>{stage}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {event.judgingCriteria && event.judgingCriteria.length > 0 ? (
+        <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+            {eventsContent.detailLabels.judgingCriteria}
+          </h2>
+          <ul className="list-disc space-y-1 pl-5 text-[16px] text-[var(--color-muted)]">
+            {event.judgingCriteria.map((criterion, index) => (
+              <li key={`${index}-${criterion}`}>{criterion}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {safeAbstractUrl ? (
+        <section className="card-3d flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+          <h2 className="text-[18px] font-semibold text-[var(--color-text)]">
+            {eventsContent.detailLabels.abstractLabel}
+          </h2>
+          <a
+            href={safeAbstractUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-text)]"
+          >
+            {eventsContent.detailLabels.abstractActionLabel}
+          </a>
+        </section>
+      ) : null}
+
+      {event.faqs && event.faqs.length > 0 ? (
+        <section className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+            {eventsContent.detailLabels.faqs}
+          </h2>
+          <div className="space-y-3">
+            {event.faqs.map((faq) => (
+              <div
+                key={faq.question}
+                className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
+              >
+                <p className="text-[15px] font-semibold text-[var(--color-text)]">
+                  {faq.question}
+                </p>
+                <p className="mt-1 text-[14px] text-[var(--color-muted)]">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {event.contacts && event.contacts.length > 0 ? (
+        <section className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+            {eventsContent.detailLabels.contacts}
+          </h2>
+          <ul className="space-y-2 text-[15px] text-[var(--color-muted)]">
+            {event.contacts.map((contact) => (
+              <li
+                key={`${contact.name}-${contact.phone}`}
+                className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-2 last:border-b-0 last:pb-0"
+              >
+                <span className="font-semibold text-[var(--color-text)]">
+                  {contact.name}
+                </span>
+                <span className="font-mono text-[14px] tabular-nums">
+                  {contact.phone}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">

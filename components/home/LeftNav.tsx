@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MetallumLogo } from "@/components/MetallumLogo";
+import Image from "next/image";
 import { trapFocusOnTab } from "@/lib/focus-trap";
 import {
   NAV_SCENES,
@@ -182,10 +182,18 @@ export function LeftNav({
     <>
       <aside
         aria-label="Stage navigation"
-        className="fixed bottom-0 left-0 top-0 z-40 hidden w-[220px] flex-col justify-center px-5 lg:flex"
+        className="absolute bottom-0 left-0 top-0 z-40 hidden w-[220px] flex-col justify-center px-5 lg:flex"
       >
-        <div className="mb-6 flex items-center gap-2.5">
-          <MetallumLogo className="h-6 w-6 shrink-0" />
+        <div className="mb-6 flex flex-col items-start gap-2">
+          <Image
+            src="/images/metallum-2027-logo.webp"
+            alt="Metallum 2027"
+            width={691}
+            height={216}
+            unoptimized
+            priority
+            className="stage-wordmark-logo h-auto w-[178px] select-none object-contain"
+          />
           <span className="font-mono text-[11px] font-semibold tracking-widest text-[var(--color-muted)]">
             MENU
           </span>
@@ -264,9 +272,16 @@ export function LeftNav({
           className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between overflow-y-auto overscroll-contain bg-[var(--color-bg)] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] lg:hidden"
         >
           <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-4">
-            <div className="flex items-center gap-2.5">
-              <MetallumLogo className="h-6 w-6 shrink-0" />
-              <span className="font-mono text-[12px] font-semibold text-[var(--color-accent)]">
+            <div className="flex flex-col items-start gap-1">
+              <Image
+                src="/images/metallum-2027-logo.webp"
+                alt="Metallum 2027"
+                width={691}
+                height={216}
+                unoptimized
+                className="stage-wordmark-logo h-auto w-[140px] select-none object-contain"
+              />
+              <span className="font-mono text-[11px] font-semibold tracking-widest text-[var(--color-accent)]">
                 SECTIONS
               </span>
             </div>

@@ -34,8 +34,7 @@ export default async function AdminLoginPage({
 
   const supabaseConfigured = getSupabaseConfig() !== null;
   const authUser = supabaseConfigured ? await getAuthenticatedUser() : null;
-  const googleNext =
-    nextPath === "/lab" ? "/admin-login?next=%2Flab" : "/admin-login";
+  const googleNext = "/admin-login";
 
   if (!supabaseConfigured || !authUser) {
     return (

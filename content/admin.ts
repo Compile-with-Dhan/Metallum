@@ -29,7 +29,6 @@ export interface AdminContentConfig {
     title: string;
     subtitle: string;
     liveSiteLabel: string;
-    labSandboxLabel: string;
     serviceKeyMissingNotice: string;
     metrics: {
       profilesLabel: string;
@@ -317,7 +316,6 @@ export const adminContent: AdminContentConfig = {
     subtitle:
       "Manage participant registrations, campus accommodation requests, CSV exports, audit logs, and system health.",
     liveSiteLabel: "Live main page",
-    labSandboxLabel: "Lab sandbox",
     serviceKeyMissingNotice:
       "SUPABASE_SECRET_KEY NOT CONFIGURED — SHOWING HEALTH ONLY",
     metrics: {

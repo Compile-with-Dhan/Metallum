@@ -1,6 +1,6 @@
 "use client";
 
-import { SunThemeToggle } from "@/components/lab/SunThemeToggle";
+import { SunThemeToggle } from "@/components/SunThemeToggle";
 import { useTheme } from "@/lib/use-theme";
 
 export function ThemeToggleControl({

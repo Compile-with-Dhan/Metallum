@@ -2,13 +2,13 @@ import { siteContent } from "@/content/site";
 
 export function CampusMap() {
   return (
-    <div className="w-full aspect-[16/10] max-h-[260px] overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]">
+    <div className="h-[200px] w-full overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] sm:h-[220px] lg:h-[244px]">
       <iframe
         src={siteContent.venueMapEmbedUrl}
         title={siteContent.labels.mapTitle}
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
-        className="block h-full w-full border-0 invert-[0.9] hue-rotate-180"
+        className="campus-map-iframe block h-full w-full border-0"
       />
     </div>
   );

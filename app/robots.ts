@@ -14,7 +14,6 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         "/admin",
         "/admin-login",
-        "/lab",
         "/profile",
         "/workspace",
         "/auth",

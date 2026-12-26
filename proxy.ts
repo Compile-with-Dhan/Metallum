@@ -15,8 +15,6 @@ function isNoIndexPath(pathname: string): boolean {
     pathname === "/admin" ||
     pathname.startsWith("/admin/") ||
     pathname === "/admin-login" ||
-    pathname === "/lab" ||
-    pathname.startsWith("/lab/") ||
     pathname === "/profile" ||
     pathname.startsWith("/profile/") ||
     pathname === "/workspace" ||

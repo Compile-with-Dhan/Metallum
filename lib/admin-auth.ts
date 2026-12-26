@@ -269,9 +269,7 @@ export function verifyAdminSessionToken(token: string | undefined): boolean {
   return parseAndVerifyAdminSessionToken(token) !== null;
 }
 
-export function sanitizeAdminNextPath(raw: unknown): "/admin" | "/lab" {
-  if (raw === "/lab") {
-    return "/lab";
-  }
+export function sanitizeAdminNextPath(raw: unknown): "/admin" {
+  void raw;
   return "/admin";
 }

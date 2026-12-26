@@ -138,6 +138,13 @@ export interface SiteConfig {
   about: {
     heading: string;
     intro: string;
+    openBadge: string;
+    pillarsHeading: string;
+    pillars: Array<{
+      code: string;
+      title: string;
+      description: string;
+    }>;
     sections: DetailRow[];
     faqHeading: string;
     faqs: FaqItem[];
@@ -184,51 +191,6 @@ export interface SiteConfig {
     title: string;
     intro: string;
     sections: PrivacySection[];
-  };
-  labStage: {
-    metadataTitle: string;
-    metadataDescription: string;
-    bannerLabel: string;
-    bannerText: string;
-    backToAdminLabel: string;
-    liveHomeLabel: string;
-    heroVideoUrl: string;
-    heroPosterUrl: string;
-    scene1VideoUrl: string;
-    scene1PosterUrl: string;
-    scene2VideoUrl: string;
-    scene2PosterUrl: string;
-    scene1Alt: string;
-    scene2Alt: string;
-    heroKicker: string;
-    heroSubline: string;
-    heroEyebrow: string;
-    heroEditionMeta: string;
-    heroDisciplineLine: string;
-    heroMottoLine: string;
-    tagline: string;
-    ctaLabel: string;
-    scrollCue: string;
-    cardActionLabel: string;
-    controls: {
-      videoOnLabel: string;
-      videoOffLabel: string;
-      videoAriaLabel: string;
-      slowNetworkPosterLabel: string;
-      particlesOnLabel: string;
-      particlesOffLabel: string;
-      particlesAriaLabel: string;
-      sunToLightLabel: string;
-      sunToDarkLabel: string;
-    };
-    cards: Array<{
-      code: string;
-      tag: string;
-      title: string;
-      summary: string;
-      meta: string;
-      panel: "about" | "events" | "accommodation";
-    }>;
   };
 }
 
@@ -382,6 +344,34 @@ export const siteContent: SiteConfig = {
   about: {
     heading: "About",
     intro: "Details about Metallum 8.0, the organising department, and IIEST Shibpur.",
+    openBadge: "Open to All Departments",
+    pillarsHeading: "What to expect",
+    pillars: [
+      {
+        code: "01",
+        title: "Technical Competitions",
+        description:
+          "Core metallurgy, materials testing, coding, quiz, and problem-solving tracks built to test applied engineering skill.",
+      },
+      {
+        code: "02",
+        title: "Hands-On Workshops",
+        description:
+          "Practical laboratory and analytical sessions bridging classroom fundamentals with industrial methods.",
+      },
+      {
+        code: "03",
+        title: "Expert Talks & Panels",
+        description:
+          "Insights from academics, researchers, and industry leaders on emerging materials and manufacturing.",
+      },
+      {
+        code: "04",
+        title: "Industry Networking",
+        description:
+          "Direct interaction with alumni, recruiters, and partner organisations across the metallurgy ecosystem.",
+      },
+    ],
     sections: [
       {
         label: "About the event",
@@ -468,75 +458,6 @@ export const siteContent: SiteConfig = {
       {
         heading: "Data retention and removal",
         body: "Registration data is kept for the duration of the event and removed after post-event wrap-up. To request correction or deletion of your data, write to the official event contact email.",
-      },
-    ],
-  },
-  labStage: {
-    metadataTitle: "Metallum 8.0 Lab",
-    metadataDescription:
-      "Isolated experimental preview for the Metallum 8.0 video stage and theme controls.",
-    bannerLabel: "LAB SANDBOX // ISOLATED PREVIEW",
-    bannerText: "Experimental video stage preview. Public / remains unchanged.",
-    backToAdminLabel: "Admin control",
-    liveHomeLabel: "Live main page",
-    heroVideoUrl: "/videos/lab-scene-1.mp4",
-    heroPosterUrl: "/videos/lab-hero-poster.webp",
-    scene1VideoUrl: "/videos/lab-scene-1.mp4",
-    scene1PosterUrl: "/videos/lab-scene-1-poster.webp",
-    scene2VideoUrl: "/videos/lab-scene-2.mp4",
-    scene2PosterUrl: "/videos/lab-scene-2-poster.webp",
-    scene1Alt:
-      "Floating bronze-and-stone Metallum 8.0 metallurgical citadel above golden sunset clouds",
-    scene2Alt:
-      "Grand arched bronze-and-stone foundry rotunda overlooking sunset clouds and flickering braziers",
-    heroKicker: "VIII EDITION · IIEST SHIBPUR",
-    heroSubline: "DEPT. OF METALLURGY & MATERIALS ENGINEERING",
-    heroEyebrow: "IIEST SHIBPUR PRESENTS",
-    heroEditionMeta: "8TH EDITION",
-    heroDisciplineLine: "ANNUAL TECHNICAL FEST OF METALLURGY & MATERIALS ENGINEERING",
-    heroMottoLine: "FORGING THE FUTURE",
-    tagline: "FORGE PROTOCOL // LAB BUILD",
-    ctaLabel: "EXPLORE QUESTS",
-    scrollCue: "Scroll to ignite the forge",
-    cardActionLabel: "Open panel",
-    controls: {
-      videoOnLabel: "VIDEO: ON",
-      videoOffLabel: "VIDEO: OFF",
-      videoAriaLabel: "Toggle background stage video",
-      slowNetworkPosterLabel: "POSTER MODE (SLOW NET)",
-      particlesOnLabel: "3D: ON",
-      particlesOffLabel: "3D: OFF",
-      particlesAriaLabel: "Toggle 3D ember particle overlay",
-      sunToLightLabel: "Switch lab preview to light mode",
-      sunToDarkLabel: "Switch lab preview to dark mode",
-    },
-    cards: [
-      {
-        code: "02",
-        tag: "INTEL",
-        title: "About",
-        summary:
-          "The Annual Technical Fest of the Department of Metallurgy and Materials Engineering, IIEST Shibpur, where innovation meets industry, culture, and competition.",
-        meta: "IIEST Shibpur · 12 February 2027",
-        panel: "about",
-      },
-      {
-        code: "03",
-        tag: "QUESTS",
-        title: "Events",
-        summary:
-          "Main flagship competitions and Pre-Events at Metallum 8.0. Detailed schedules, rules, and prizes will be updated here.",
-        meta: "Fees & Prizes: TBA",
-        panel: "events",
-      },
-      {
-        code: "06",
-        tag: "BASE CAMP",
-        title: "Accommodation",
-        summary:
-          "Campus stay information for visiting participants. Online requests will open once registration begins.",
-        meta: "Charges & Dates: TBA",
-        panel: "accommodation",
       },
     ],
   },

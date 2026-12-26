@@ -17,7 +17,7 @@ export function SocialRail() {
   return (
     <nav
       aria-label={socialContent.navLabel}
-      className="relative z-20 flex justify-center overflow-visible lg:fixed lg:right-5 lg:top-1/2 lg:z-30 lg:-translate-y-1/2"
+      className="relative z-20 flex justify-center overflow-visible lg:absolute lg:right-5 lg:top-1/2 lg:z-30 lg:-translate-y-1/2"
     >
       <ul className="flex flex-row gap-2 overflow-visible lg:flex-col">
         {activeLinks.map((item) => (

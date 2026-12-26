@@ -45,7 +45,6 @@ function revalidateContentPaths(): void {
   revalidatePath("/accommodation");
   revalidatePath("/sponsors");
   revalidatePath("/team");
-  revalidatePath("/lab");
   revalidatePath("/admin");
 }
 

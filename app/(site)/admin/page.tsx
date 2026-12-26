@@ -514,12 +514,6 @@ export default async function AdminPage({
           >
             {adminContent.adminControl.liveSiteLabel}
           </Link>
-          <Link
-            href="/lab"
-            className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)]"
-          >
-            {adminContent.adminControl.labSandboxLabel}
-          </Link>
           <form action={adminSignOut}>
             <button
               type="submit"

@@ -39,7 +39,6 @@ function revalidateEventPaths(slug: string): void {
   revalidatePath("/");
   revalidatePath("/events");
   revalidatePath(`/events/${slug}`);
-  revalidatePath("/lab");
   revalidatePath("/admin");
   revalidatePath("/sitemap.xml");
 }

@@ -73,6 +73,22 @@ body {
   padding: 2px;
 }
 
+.stage-wordmark-logo {
+  filter: brightness(0) invert(0.92);
+}
+
+[data-theme="light"] .stage-wordmark-logo {
+  filter: none;
+}
+
+.campus-map-iframe {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+[data-theme="light"] .campus-map-iframe {
+  filter: none;
+}
+
 @media (max-height: 500px) and (orientation: landscape) {
   .hud-stage-content {
     padding-top: 2.25rem;

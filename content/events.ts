@@ -1,5 +1,15 @@
 export type EventCategory = "Main Events" | "Pre-Events";
 
+export interface EventFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface EventContactItem {
+  name: string;
+  phone: string;
+}
+
 export interface EventItem {
   name: string;
   slug: string;
@@ -11,6 +21,11 @@ export interface EventItem {
   imageAlt: string;
   imageFit?: "cover" | "contain";
   rules: string[];
+  stages?: string[];
+  judgingCriteria?: string[];
+  abstractUrl?: string;
+  faqs?: EventFaqItem[];
+  contacts?: EventContactItem[];
   dateTime: string;
   venue: string;
   teamSize: string;
@@ -37,6 +52,12 @@ export const eventsContent = {
   detailLabels: {
     description: "Overview",
     rules: "Rules",
+    stages: "Stages",
+    judgingCriteria: "Judging criteria",
+    abstractLabel: "Sample abstract / problem statement",
+    abstractActionLabel: "View document",
+    faqs: "Event FAQs",
+    contacts: "Event contacts",
     dateTime: "Date and time",
     venue: "Venue",
     teamSize: "Team size",

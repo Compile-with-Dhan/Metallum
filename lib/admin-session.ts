@@ -88,11 +88,7 @@ export async function requireAdminSession(options?: {
     if (options?.redirectOnUnauthenticated === false) {
       return null;
     }
-    const target =
-      options?.nextPath === "/lab"
-        ? "/admin-login?next=%2Flab"
-        : "/admin-login";
-    redirect(target);
+    redirect("/admin-login");
   }
   return session;
 }
