@@ -4,6 +4,7 @@ import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { AmbientBackground } from "@/components/effects/AmbientBackground";
+import { SparkCursor } from "@/components/effects/SparkCursor";
 import { ToastProvider } from "@/components/ui/Toast";
 import { siteContent } from "@/content/site";
 
@@ -100,6 +101,7 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-screen flex-col bg-[var(--color-bg)] font-sans text-[var(--color-text)] antialiased">
         <AmbientBackground />
+        <SparkCursor />
         <SmoothScroll>
           <ToastProvider>
             <a

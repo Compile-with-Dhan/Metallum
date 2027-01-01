@@ -14,6 +14,7 @@ import {
 } from "@/components/SocialIcon";
 import { CountUp } from "@/components/effects/CountUp";
 import { HangingFrame } from "@/components/effects/HangingFrame";
+import { LiquidPillButton } from "@/components/effects/LiquidPillButton";
 import { MarqueeStrip, type MarqueeItem } from "@/components/effects/MarqueeStrip";
 import { Reveal } from "@/components/effects/Reveal";
 import { SpotlightCard } from "@/components/effects/SpotlightCard";
@@ -191,7 +192,7 @@ export function HomeShowcase({
             />
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <Link href="/events" className="glass-pill-cta">
+              <LiquidPillButton href="/events">
                 <span className="text-[13px] font-semibold uppercase tracking-[0.22em]">
                   View Events
                 </span>
@@ -209,7 +210,7 @@ export function HomeShowcase({
                     <path d="M5 12h14M13 5l7 7-7 7" />
                   </svg>
                 </span>
-              </Link>
+              </LiquidPillButton>
 
               {supabaseConfigured ? (
                 signedIn ? (
@@ -246,7 +247,7 @@ export function HomeShowcase({
             At a glance
           </p>
           <div className="glass-panel grid grid-cols-1 divide-y divide-[var(--color-border)] overflow-hidden rounded-3xl sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="spotlight-host relative px-6 py-8 text-center">
+            <SpotlightCard bare className="px-6 py-8 text-center">
               <p className="font-display text-[clamp(2.8rem,5vw,4.25rem)] font-black leading-none tracking-[-0.04em] text-[var(--color-text)]">
                 <CountUp value={8} suffix="th" />
               </p>
@@ -257,8 +258,8 @@ export function HomeShowcase({
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
                 Edition at IIEST Shibpur
               </p>
-            </div>
-            <div className="spotlight-host relative px-6 py-8 text-center">
+            </SpotlightCard>
+            <SpotlightCard bare className="px-6 py-8 text-center">
               <p className="font-display text-[clamp(2.8rem,5vw,4.25rem)] font-black leading-none tracking-[-0.04em] text-[var(--color-text)]">
                 <CountUp value={events.length} />
               </p>
@@ -269,8 +270,8 @@ export function HomeShowcase({
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
                 Events &amp; Pre-Events
               </p>
-            </div>
-            <div className="spotlight-host relative px-6 py-8 text-center">
+            </SpotlightCard>
+            <SpotlightCard bare className="px-6 py-8 text-center">
               <p className="font-display text-[clamp(2.8rem,5vw,4.25rem)] font-black leading-none tracking-[-0.04em] text-[var(--color-text)]">
                 12 FEB
               </p>
@@ -281,7 +282,7 @@ export function HomeShowcase({
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
                 Launch Date · 2027
               </p>
-            </div>
+            </SpotlightCard>
           </div>
         </Reveal>
       </section>
@@ -501,7 +502,7 @@ export function HomeShowcase({
 
       <section className="border-t border-[var(--color-border)]/70 py-16 sm:py-20">
         <div className="mx-auto max-w-[1220px] space-y-10 px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="grid-focus grid grid-cols-1 gap-5 md:grid-cols-2">
             <Reveal>
               <Link href="/team" className="group block h-full">
                 <SpotlightCard className="h-full p-6 sm:p-8">

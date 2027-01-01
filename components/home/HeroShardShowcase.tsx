@@ -19,29 +19,34 @@ interface ShardState {
 const SHARD_POLYS: Array<Array<[number, number]>> = [
   [
     [0, 0],
-    [34, 0],
-    [51, 46],
-    [31, 100],
+    [30, 0],
+    [41, 44],
+    [22, 100],
     [0, 100],
   ],
   [
-    [36, 0],
-    [76, 0],
-    [59, 52],
-    [53, 45],
+    [32, 0],
+    [68, 0],
+    [56, 38],
+    [43, 43],
   ],
   [
-    [78, 0],
+    [70, 0],
     [100, 0],
-    [100, 100],
-    [73, 100],
-    [60, 54],
+    [100, 58],
+    [58, 40],
   ],
   [
-    [33, 100],
-    [52, 49],
-    [59, 56],
-    [71, 100],
+    [24, 100],
+    [43, 46],
+    [58, 43],
+    [62, 100],
+  ],
+  [
+    [60, 44],
+    [100, 61],
+    [100, 100],
+    [64, 100],
   ],
 ];
 
@@ -120,12 +125,12 @@ const VIEW_H = 440;
 
 const SHARD_PATHS = SHARD_POLYS.map((poly, idx) => {
   const scaled = poly.map(([x, y]) => [(x / 100) * VIEW_W, (y / 100) * VIEW_H] as [number, number]);
-  const inset = insetPoly(scaled, 4);
+  const inset = insetPoly(scaled, 2.5);
   const cx = inset.reduce((acc, p) => acc + p[0], 0) / inset.length;
   const cy = inset.reduce((acc, p) => acc + p[1], 0) / inset.length;
   return {
     id: `hero-shard-${idx}`,
-    d: roundedPath(inset, 18),
+    d: roundedPath(inset, 14),
     cx,
     cy,
     seed: (idx * 0.37 + 0.19) % 1,
@@ -136,6 +141,8 @@ export function HeroShardShowcase() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<SVGSVGElement | null>(null);
   const groupRefs = useRef<Array<SVGGElement | null>>([]);
+  const glareRef = useRef<SVGRadialGradientElement | null>(null);
+  const lockupRef = useRef<SVGGElement | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -234,7 +241,13 @@ export function HeroShardShowcase() {
         tiltY += (targetNy - tiltY) * 0.06;
 
         if (finePointer) {
-          stage.style.transform = `rotateY(${(tiltX * 7).toFixed(2)}deg) rotateX(${(-tiltY * 6).toFixed(2)}deg)`;
+          stage.style.transform = `rotateY(${(tiltX * 7.5).toFixed(2)}deg) rotateX(${(-tiltY * 6.5).toFixed(2)}deg)`;
+          if (glareRef.current) {
+            const gx = 50 + tiltX * 42;
+            const gy = 40 + tiltY * 38;
+            glareRef.current.setAttribute("cx", `${gx.toFixed(1)}%`);
+            glareRef.current.setAttribute("cy", `${gy.toFixed(1)}%`);
+          }
         }
 
         for (let i = 0; i < states.length; i += 1) {
@@ -247,16 +260,24 @@ export function HeroShardShowcase() {
             s.dx += s.vx;
             s.dy += s.vy;
           }
-          const bob = Math.sin(now / 1100 + i * 1.6) * 2.5;
+          const bob = Math.sin(now / 1100 + i * 1.35) * 2.5;
           const explode = scrollP * scrollP * (3 - 2 * scrollP);
-          const fx = s.cx * 150 + (s.seed - 0.5) * 32;
-          const fy = s.cy * 110 + (s.seed - 0.5) * 22;
-          const tx = s.dx + fx * explode + tiltX * s.cx * 10;
-          const ty = s.dy + fy * explode + bob + tiltY * s.cy * 8;
-          const rot = (s.seed - 0.5) * 14 * explode;
+          const fx = s.cx * 165 + (s.seed - 0.5) * 38;
+          const fy = s.cy * 115 + (s.seed - 0.5) * 26;
+          const tx = s.dx + fx * explode + tiltX * s.cx * 12;
+          const ty = s.dy + fy * explode + bob + tiltY * s.cy * 9;
+          const rot = (s.seed - 0.5) * 16 * explode;
           s.el.style.transformOrigin = `${SHARD_PATHS[i].cx.toFixed(1)}px ${SHARD_PATHS[i].cy.toFixed(1)}px`;
           s.el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
           s.el.style.opacity = String(Math.max(0.2, 1 - explode * 0.65).toFixed(3));
+        }
+
+        if (lockupRef.current) {
+          const explode = scrollP * scrollP * (3 - 2 * scrollP);
+          const lx = tiltX * 6;
+          const ly = tiltY * 5 - explode * 22;
+          lockupRef.current.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0)`;
+          lockupRef.current.style.opacity = String(Math.max(0.15, 1 - explode * 0.85).toFixed(3));
         }
       }
       if (!motionQuery.matches) {
@@ -303,20 +324,30 @@ export function HeroShardShowcase() {
               <path d={shard.d} />
             </clipPath>
           ))}
-          <radialGradient id="forge-shard-bg" cx="50%" cy="42%" r="68%">
-            <stop offset="0%" stopColor="#ff6a1a" stopOpacity="0.92" />
-            <stop offset="34%" stopColor="#8c2b05" stopOpacity="0.92" />
-            <stop offset="72%" stopColor="#1b0e0b" stopOpacity="0.98" />
-            <stop offset="100%" stopColor="#070506" stopOpacity="1" />
+          <radialGradient id="forge-shard-bg" cx="50%" cy="46%" r="70%">
+            <stop offset="0%" stopColor="#ff6a1a" stopOpacity="0.2" />
+            <stop offset="46%" stopColor="#1b0d09" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#050507" stopOpacity="0.88" />
+          </radialGradient>
+          <radialGradient
+            ref={glareRef}
+            id="forge-shard-glare"
+            cx="50%"
+            cy="40%"
+            r="58%"
+          >
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.26" />
+            <stop offset="36%" stopColor="#ff9f68" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="forge-shard-edge" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.58" />
             <stop offset="38%" stopColor="#ffffff" stopOpacity="0.1" />
-            <stop offset="72%" stopColor="#ff853d" stopOpacity="0.45" />
+            <stop offset="72%" stopColor="#ff853d" stopOpacity="0.48" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0.28" />
           </linearGradient>
           <linearGradient id="forge-shard-sheen" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.2" />
             <stop offset="45%" stopColor="#ffffff" stopOpacity="0" />
             <stop offset="100%" stopColor="#ff6a1a" stopOpacity="0.12" />
           </linearGradient>
@@ -330,6 +361,14 @@ export function HeroShardShowcase() {
             }}
           >
             <g clipPath={`url(#${shard.id})`}>
+              <image
+                href="/images/hero-forge-art.webp"
+                x="0"
+                y="0"
+                width={VIEW_W}
+                height={VIEW_H}
+                preserveAspectRatio="xMidYMid slice"
+              />
               <rect
                 x="0"
                 y="0"
@@ -337,33 +376,19 @@ export function HeroShardShowcase() {
                 height={VIEW_H}
                 fill="url(#forge-shard-bg)"
               />
-              <g opacity="0.22" stroke="#ffd4b8" strokeWidth="1" fill="none">
+              <g opacity="0.12" stroke="#ffd4b8" strokeWidth="1" fill="none">
                 <path d="M0 110 L540 110 M0 220 L540 220 M0 330 L540 330" />
                 <path d="M135 0 L135 440 M270 0 L270 440 M405 0 L405 440" />
                 <circle cx="270" cy="220" r="142" />
                 <circle cx="270" cy="220" r="96" />
               </g>
-              <image
-                href="/images/metallum-2027-logo.webp"
-                x="44"
-                y="148"
-                width="452"
-                height="142"
-                preserveAspectRatio="xMidYMid meet"
-                style={{ filter: "brightness(0) invert(1) drop-shadow(0 8px 20px rgba(0,0,0,0.55))" }}
+              <rect
+                x="0"
+                y="0"
+                width={VIEW_W}
+                height={VIEW_H}
+                fill="url(#forge-shard-glare)"
               />
-              <text
-                x="270"
-                y="342"
-                textAnchor="middle"
-                fill="rgba(255,244,236,0.78)"
-                fontSize="13"
-                fontWeight="700"
-                letterSpacing="5"
-                fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-              >
-                8TH EDITION · IIEST SHIBPUR
-              </text>
               <rect
                 x="0"
                 y="0"
@@ -375,11 +400,52 @@ export function HeroShardShowcase() {
             <path
               d={shard.d}
               fill="none"
+              stroke="#ff6a1a"
+              strokeOpacity="0.34"
+              strokeWidth="0.9"
+              transform="translate(1.2, 0)"
+            />
+            <path
+              d={shard.d}
+              fill="none"
+              stroke="#a8d8ff"
+              strokeOpacity="0.22"
+              strokeWidth="0.85"
+              transform="translate(-1.2, 0)"
+            />
+            <path
+              d={shard.d}
+              fill="none"
               stroke="url(#forge-shard-edge)"
-              strokeWidth="1.5"
+              strokeWidth="1.45"
             />
           </g>
         ))}
+
+        <g ref={lockupRef} className="pointer-events-none">
+          <image
+            href="/images/metallum-2027-logo.webp"
+            x="64"
+            y="162"
+            width="412"
+            height="128"
+            preserveAspectRatio="xMidYMid meet"
+            style={{ filter: "brightness(0) invert(1) drop-shadow(0 10px 26px rgba(0,0,0,0.92))" }}
+          />
+          <text
+            x="270"
+            y="330"
+            textAnchor="middle"
+            fill="rgba(255,244,236,0.95)"
+            fontSize="12.5"
+            fontWeight="700"
+            letterSpacing="5"
+            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+            style={{ filter: "drop-shadow(0 2px 8px rgba(0,0,0,0.95))" }}
+          >
+            8TH EDITION · IIEST SHIBPUR
+          </text>
+        </g>
       </svg>
     </div>
   );

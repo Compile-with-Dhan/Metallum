@@ -121,7 +121,7 @@ export function EventsCatalogView({
                 </div>
 
                 {groupItems.length > 0 ? (
-                  <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid-focus grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {groupItems.map((event) => (
                       <EventCard
                         key={event.slug}
@@ -141,7 +141,7 @@ export function EventsCatalogView({
           })}
         </div>
       ) : filteredEvents.length > 0 ? (
-        <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="grid-focus grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredEvents.map((event) => (
             <EventCard
               key={event.slug}

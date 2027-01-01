@@ -415,6 +415,16 @@ body {
   transform: translateY(0) scale(0.98);
 }
 
+.glass-pill-cta[data-liquid="on"],
+.glass-pill-cta[data-liquid="on"]:hover {
+  background: none;
+  box-shadow: none;
+}
+
+.glass-pill-cta[data-liquid="on"]::before {
+  display: none;
+}
+
 .glass-pill-solid {
   border-radius: 9999px;
   background: linear-gradient(145deg, var(--color-accent-hot), var(--color-accent-deep));

@@ -11,12 +11,44 @@ interface EventsRailShowcaseProps {
   cardLinkLabel: string;
 }
 
+const CARD_W = 290;
+const CARD_H = 340;
+const GRID_COUNT = 6;
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.min(Math.max((x - edge0) / Math.max(0.0001, edge1 - edge0), 0), 1);
+  return t * t * (3 - 2 * t);
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function splineSample(u: number): {
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+  rotX: number;
+} {
+  const clamped = Math.max(-3.6, Math.min(3.6, u));
+  const x = clamped * 295;
+  const y = Math.sin(clamped * 0.62) * 34 - clamped * clamped * 6;
+  const z = -(clamped * clamped) * 58;
+  const dxdt = 295;
+  const dzdt = -116 * clamped;
+  const rotY = Math.max(-34, Math.min(34, (Math.atan2(dzdt, dxdt) * 180) / Math.PI * 1.15));
+  const rotX = Math.max(-10, Math.min(10, Math.cos(clamped * 0.62) * 3.5));
+  return { x, y, z, rotY, rotX };
+}
+
 export function EventsRailShowcase({
   events,
   cardLinkLabel,
 }: EventsRailShowcaseProps) {
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const progressRef = useRef<HTMLDivElement | null>(null);
+  const captionRef = useRef<HTMLParagraphElement | null>(null);
   const cardRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const [desktopMotion, setDesktopMotion] = useState(false);
 
@@ -44,6 +76,7 @@ export function EventsRailShowcase({
     if (!section) return;
 
     const total = events.length;
+    const gridTotal = Math.min(total, GRID_COUNT);
     let rafId = 0;
 
     function update() {
@@ -56,22 +89,77 @@ export function EventsRailShowcase({
         progressRef.current.style.transform = `scaleX(${raw.toFixed(4)})`;
       }
 
-      const activeFloat = raw * Math.max(1, total - 1);
+      const railP = Math.min(raw / 0.72, 1);
+      const morph = smoothstep(0.7, 0.96, raw);
+      const activeFloat = railP * Math.max(1, total - 1);
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const maxCardW = Math.min(280, (vw - 140) / 3);
+      const maxCardH = Math.min(264, (vh - 210) / 2);
+      const gridScale = Math.max(0.56, Math.min(0.84, maxCardW / CARD_W, maxCardH / CARD_H));
+      const renderedW = CARD_W * gridScale;
+      const renderedH = CARD_H * gridScale;
+      const colGap = renderedW + 22;
+      const rowGap = renderedH + 20;
+
+      if (captionRef.current) {
+        captionRef.current.textContent =
+          morph > 0.55
+            ? `Showing top ${gridTotal} of ${total} events · Open any card for details`
+            : `Scroll along the arc to browse ${total} events`;
+      }
 
       for (let i = 0; i < total; i += 1) {
         const el = cardRefs.current[i];
         if (!el) continue;
+
         const delta = i - activeFloat;
         const abs = Math.abs(delta);
-        const tx = delta * 310;
-        const tz = -Math.min(abs * 140, 480);
-        const rotY = Math.max(-32, Math.min(32, delta * -14));
-        const scale = Math.max(0.76, 1 - abs * 0.08);
-        const opacity = abs > 3.2 ? 0 : Math.max(0.22, 1 - abs * 0.24);
-        el.style.transform = `translate3d(${tx.toFixed(1)}px, 0, ${tz.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        const s = splineSample(delta);
+        const railScale = Math.max(0.76, 1 - abs * 0.085);
+        const railOpacity = abs > 3.25 ? 0 : Math.max(0.24, 1 - abs * 0.23);
+
+        let tx = s.x;
+        let ty = s.y;
+        let tz = s.z;
+        let rotY = s.rotY;
+        let rotX = s.rotX;
+        let scale = railScale;
+        let opacity = railOpacity;
+        let zIndex = Math.round(50 - abs * 10);
+        let interactive = abs < 2.2;
+
+        if (morph > 0) {
+          if (i < gridTotal) {
+            const col = i % 3;
+            const row = Math.floor(i / 3);
+            const gridRows = Math.ceil(gridTotal / 3);
+            const gx = (col - 1) * colGap;
+            const gy = (row - (gridRows - 1) / 2) * rowGap;
+            tx = lerp(s.x, gx, morph);
+            ty = lerp(s.y, gy, morph);
+            tz = lerp(s.z, 0, morph);
+            rotY = lerp(s.rotY, 0, morph);
+            rotX = lerp(s.rotX, 0, morph);
+            scale = lerp(railScale, gridScale, morph);
+            opacity = lerp(railOpacity, 1, morph);
+            zIndex = morph > 0.5 ? 20 + i : zIndex;
+            interactive = morph > 0.5 ? true : interactive;
+          } else {
+            tx = lerp(s.x, s.x * 1.15, morph);
+            ty = lerp(s.y, s.y + 42, morph);
+            tz = lerp(s.z, -240, morph);
+            scale = lerp(railScale, railScale * 0.85, morph);
+            opacity = lerp(railOpacity, 0, morph);
+            interactive = morph < 0.25 && interactive;
+          }
+        }
+
+        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
-        el.style.zIndex = String(Math.round(50 - abs * 10));
-        el.style.pointerEvents = abs < 2.2 ? "auto" : "none";
+        el.style.zIndex = String(zIndex);
+        el.style.pointerEvents = interactive ? "auto" : "none";
       }
     }
 
@@ -111,14 +199,14 @@ export function EventsRailShowcase({
   }
 
   return (
-    <div ref={sectionRef} className="relative h-[220vh]">
+    <div ref={sectionRef} className="relative h-[300vh]">
       <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden pt-16">
         <div
-          className="relative flex h-[430px] w-full items-center justify-center"
-          style={{ perspective: "1300px" }}
+          className="relative flex w-full flex-1 items-center justify-center"
+          style={{ perspective: "1350px" }}
         >
           <div
-            className="relative h-[390px] w-[290px]"
+            className="relative h-[340px] w-[290px]"
             style={{ transformStyle: "preserve-3d" }}
           >
             {events.map((event, idx) => {
@@ -173,7 +261,7 @@ export function EventsRailShowcase({
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#ff853d]">
                         {event.questCode ?? `Q-${String(idx + 1).padStart(2, "0")}`}
                       </p>
-                      <h3 className="font-display text-[22px] font-black uppercase leading-tight tracking-[-0.02em] text-white">
+                      <h3 className="font-display text-[21px] font-black uppercase leading-tight tracking-[-0.02em] text-white">
                         {event.name}
                       </h3>
                       <p className="font-mono text-[11px] text-neutral-300">
@@ -187,16 +275,19 @@ export function EventsRailShowcase({
           </div>
         </div>
 
-        <div className="mt-8 flex w-full max-w-[280px] flex-col items-center gap-2">
-          <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/15">
+        <div className="mb-6 flex w-full max-w-[360px] flex-col items-center gap-2 px-4">
+          <div className="h-[2px] w-full max-w-[260px] overflow-hidden rounded-full bg-white/15">
             <div
               ref={progressRef}
               className="h-full w-full origin-left rounded-full bg-[var(--color-accent)] shadow-[0_0_10px_var(--color-accent)]"
               style={{ transform: "scaleX(0)" }}
             />
           </div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--color-muted)]">
-            Scroll to browse {events.length} events
+          <p
+            ref={captionRef}
+            className="text-center font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--color-muted)]"
+          >
+            Scroll along the arc to browse {events.length} events
           </p>
         </div>
       </div>

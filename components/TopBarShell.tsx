@@ -27,7 +27,7 @@ export function TopBarShell({ children }: { children: ReactNode }) {
           : "fixed inset-x-0 top-0 z-40 translate-y-0 px-3 pt-3 transition-transform duration-300 ease-out sm:px-5 sm:pt-3.5"
       }
     >
-      <div className="glass-panel pointer-events-auto mx-auto max-w-[1220px] rounded-2xl">
+      <div className="glass-panel pointer-events-auto mx-auto max-w-[1360px] rounded-2xl">
         {children}
       </div>
     </header>

@@ -6,9 +6,14 @@ import { cn } from "@/lib/cn";
 interface SpotlightCardProps {
   children: ReactNode;
   className?: string;
+  bare?: boolean;
 }
 
-export function SpotlightCard({ children, className }: SpotlightCardProps) {
+export function SpotlightCard({
+  children,
+  className,
+  bare = false,
+}: SpotlightCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const rectRef = useRef<{ left: number; top: number } | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -52,7 +57,9 @@ export function SpotlightCard({ children, className }: SpotlightCardProps) {
       onPointerEnter={updateRect}
       onPointerMove={handlePointerMove}
       className={cn(
-        "glass-panel glass-panel-hover spotlight-host overflow-hidden rounded-2xl",
+        bare
+          ? "spotlight-host relative overflow-hidden"
+          : "glass-panel glass-panel-hover spotlight-host overflow-hidden rounded-2xl",
         className
       )}
     >

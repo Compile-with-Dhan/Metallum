@@ -10,13 +10,14 @@ export function DesktopNav({ navItems }: { navItems: NavItem[] }) {
   return (
     <nav
       aria-label="Primary navigation"
-      className="hidden items-center gap-6 lg:flex"
+      className="hidden min-w-0 items-center gap-3.5 lg:flex xl:gap-6"
     >
       {navItems.map((item) => {
         const isActive =
           item.href === "/"
             ? pathname === "/"
             : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const visibilityClass = item.href === "/" ? "hidden xl:inline-flex" : "inline-flex";
 
         return (
           <Link
@@ -25,8 +26,8 @@ export function DesktopNav({ navItems }: { navItems: NavItem[] }) {
             aria-current={isActive ? "page" : undefined}
             className={
               isActive
-                ? "group relative whitespace-nowrap py-1 text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--color-text)]"
-                : "group relative whitespace-nowrap py-1 text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--color-muted)] hover:text-[var(--color-text)]"
+                ? `${visibilityClass} group relative shrink-0 whitespace-nowrap py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-text)] xl:text-[12px] xl:tracking-[0.14em]`
+                : `${visibilityClass} group relative shrink-0 whitespace-nowrap py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-muted)] hover:text-[var(--color-text)] xl:text-[12px] xl:tracking-[0.14em]`
             }
           >
             {item.label}
