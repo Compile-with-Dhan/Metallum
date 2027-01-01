@@ -54,7 +54,7 @@ export function TabsBar<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "glass-panel flex w-full gap-1.5 overflow-x-auto rounded-2xl p-1.5",
+        "flex w-full gap-1.5 overflow-x-auto rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5",
         className
       )}
     >
@@ -72,9 +72,9 @@ export function TabsBar<T extends string>({
             onClick={() => onSelect(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]",
+              "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[4px] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]",
               isSelected
-                ? "glass-pill-solid rounded-xl"
+                ? "bg-[var(--color-accent)] text-[var(--color-accent-text)]"
                 : "border border-transparent text-[var(--color-muted)] hover:border-[var(--color-border)] hover:text-[var(--color-text)]"
             )}
           >

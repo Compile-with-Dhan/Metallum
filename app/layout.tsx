@@ -1,19 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, JetBrains_Mono } from "next/font/google";
+import { Barlow_Condensed, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { AmbientBackground } from "@/components/effects/AmbientBackground";
-import { SparkCursor } from "@/components/effects/SparkCursor";
 import { ToastProvider } from "@/components/ui/Toast";
 import { siteContent } from "@/content/site";
 
-const geist = Geist({
+const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
-  weight: "variable",
+  weight: ["600", "700"],
   display: "swap",
   adjustFontFallback: true,
-  variable: "--font-geist",
+  variable: "--font-barlow-condensed",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  adjustFontFallback: true,
+  variable: "--font-inter",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -82,7 +88,6 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#050507",
 };
 
 export default function RootLayout({
@@ -94,19 +99,17 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geist.variable} ${jetbrainsMono.variable}`}
+      className={`${barlowCondensed.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col bg-[var(--color-bg)] font-sans text-[var(--color-text)] antialiased">
-        <AmbientBackground />
-        <SparkCursor />
         <SmoothScroll>
           <ToastProvider>
             <a
               href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--color-accent)] focus:px-4 focus:py-2 focus:text-[14px] focus:font-semibold focus:text-[var(--color-accent-text)]"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[6px] focus:bg-[var(--color-accent)] focus:px-4 focus:py-2 focus:text-[14px] focus:font-semibold focus:text-[var(--color-accent-text)]"
             >
               {siteContent.labels.skipToContent}
             </a>

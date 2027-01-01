@@ -9,23 +9,20 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <article className="max-w-[720px] space-y-8">
-      <header className="glass-panel space-y-3 rounded-3xl p-6 sm:p-8">
-        <p className="editorial-eyebrow">Legal &amp; Data</p>
-        <h1 className="editorial-heading text-[clamp(2.4rem,5.5vw,3.75rem)]">
+      <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-6">
+        <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {siteContent.privacy.title}
-          <span className="text-[var(--color-accent)]">.</span>
         </h1>
-        <span aria-hidden="true" className="editorial-bar block" />
         <p className="text-[16px] text-[var(--color-muted)]">
           {siteContent.privacy.intro}
         </p>
       </header>
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         {siteContent.privacy.sections.map((section, index) => (
           <section
             key={section.heading}
-            className="glass-panel space-y-2 rounded-2xl p-6"
+            className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-6"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[20px] font-semibold text-[var(--color-text)]">

@@ -48,9 +48,11 @@ export function GoogleSignInButton({
         type="button"
         onClick={handleClick}
         disabled={busy}
-        className="glass-pill-solid inline-flex min-h-[52px] items-center justify-center px-6 py-2.5 text-[13px] font-bold uppercase tracking-[0.12em] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+        className="hud-btn-press inline-flex min-h-11 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
       >
-        {label}
+        <span className="hud-btn-clip inline-flex min-h-11 items-center bg-[var(--color-accent)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)]">
+          {label}
+        </span>
       </button>
     );
   }
@@ -60,7 +62,7 @@ export function GoogleSignInButton({
       type="button"
       onClick={handleClick}
       disabled={busy}
-      className="glass-pill-solid min-h-11 px-5 py-2 text-[13px] font-bold uppercase tracking-[0.08em] disabled:opacity-60"
+      className="btn-3d-primary min-h-11 rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] disabled:opacity-60"
     >
       {label}
     </button>

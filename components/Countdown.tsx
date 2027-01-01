@@ -96,30 +96,32 @@ function CountdownBoxes({
   return (
     <div
       aria-hidden="true"
-      className="grid w-full max-w-[460px] grid-cols-4 gap-2 sm:gap-3"
+      className="mx-auto grid w-full max-w-[310px] grid-cols-4 gap-1.5 sm:max-w-[460px] sm:gap-3"
     >
       {units.map((unit) => (
         <div
           key={unit.key}
           className={
             unit.primary
-              ? "glass-panel relative overflow-hidden rounded-2xl border-[var(--color-border-strong)] px-2 py-2.5 text-center sm:px-3.5 sm:py-3"
-              : "glass-panel relative overflow-hidden rounded-2xl px-2 py-2.5 text-center sm:px-3.5 sm:py-3"
+              ? "hud-card-clip forge-surface-elevated min-w-0 bg-[var(--color-accent)] p-[1px]"
+              : "hud-card-clip forge-surface-elevated min-w-0 bg-[var(--color-border)] p-[1px]"
           }
         >
-          {unit.primary ? (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-3 top-0 h-[2px] rounded-full bg-[var(--color-accent)]"
-            />
-          ) : null}
-          <p className="font-display text-[clamp(1.35rem,4.5vw,2.25rem)] font-black leading-none tracking-[-0.04em] tabular-nums text-[var(--color-text)]">
-            {unit.value}
-          </p>
-          <p className="mt-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
-            <span className="sm:hidden">{COMPACT_LABELS[unit.key]}</span>
-            <span className="hidden sm:inline">{unit.label}</span>
-          </p>
+          <div className="hud-card-clip relative bg-[var(--color-surface)] px-1.5 py-2 text-center shadow-[inset_0_1px_0_var(--color-specular)] sm:px-4 sm:py-3 lg:bg-[var(--color-surface-glass)] lg:backdrop-blur-md">
+            {unit.primary ? (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[var(--color-accent)]"
+              />
+            ) : null}
+            <p className="font-mono text-[clamp(1.2rem,5.8vw,2.5rem)] font-semibold leading-none tabular-nums text-[var(--color-text)]">
+              {unit.value}
+            </p>
+            <p className="mt-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--color-muted)] sm:mt-2 sm:text-xs">
+              <span className="sm:hidden">{COMPACT_LABELS[unit.key]}</span>
+              <span className="hidden sm:inline">{unit.label}</span>
+            </p>
+          </div>
         </div>
       ))}
     </div>

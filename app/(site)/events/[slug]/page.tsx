@@ -89,7 +89,7 @@ export default async function EventDetailPage({
         <div className="flex flex-wrap items-center gap-2">
           <a
             href="#register"
-            className="glass-pill-solid inline-flex min-h-11 items-center px-5 py-2 text-[12px] font-bold uppercase tracking-[0.1em]"
+            className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-accent)] px-3.5 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent-text)] hover:opacity-90"
           >
             {eventsContent.detailLabels.registerHeading}
           </a>
@@ -100,21 +100,21 @@ export default async function EventDetailPage({
         </div>
       </div>
 
-      <header className="glass-panel space-y-3 rounded-3xl p-6 sm:p-8">
-        <p className="editorial-eyebrow">{event.category}</p>
-        <h1 className="editorial-heading text-[clamp(2.2rem,5.2vw,3.5rem)]">
+      <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
+        <p className="text-[14px] font-semibold text-[var(--color-accent)]">
+          {event.category}
+        </p>
+        <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {event.name}
-          <span className="text-[var(--color-accent)]">.</span>
         </h1>
-        <span aria-hidden="true" className="editorial-bar block" />
         <p className="text-[16px] text-[var(--color-muted)]">{event.summary}</p>
       </header>
 
       <div
         className={
           event.imageFit === "contain"
-            ? "glass-panel relative mx-auto aspect-[3/4] w-full max-w-[420px] overflow-hidden rounded-3xl bg-[#050507]"
-            : "glass-panel relative aspect-[16/9] w-full overflow-hidden rounded-3xl bg-[var(--color-surface)]"
+            ? "relative mx-auto aspect-[3/4] w-full max-w-[420px] overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[#1C1917]"
+            : "relative aspect-[16/9] w-full overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]"
         }
       >
         {event.image ? (
@@ -148,20 +148,20 @@ export default async function EventDetailPage({
         {metadataRows.map((row) => (
           <div
             key={row.label}
-            className="glass-panel rounded-2xl p-4 sm:p-5"
+            className="card-3d rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4"
           >
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
+            <p className="text-[14px] font-semibold text-[var(--color-text)]">
               {row.label}
             </p>
-            <p className="mt-1.5 text-[15px] font-semibold text-[var(--color-text)]">
+            <p className="mt-1 text-[14px] text-[var(--color-muted)]">
               {row.value}
             </p>
           </div>
         ))}
       </section>
 
-      <section className="glass-panel space-y-2 rounded-3xl p-5 sm:p-7">
-        <h2 className="font-display text-[22px] font-bold uppercase tracking-[-0.01em] text-[var(--color-text)]">
+      <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+        <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {eventsContent.detailLabels.description}
         </h2>
         <p className="text-[16px] text-[var(--color-muted)]">
@@ -169,8 +169,8 @@ export default async function EventDetailPage({
         </p>
       </section>
 
-      <section className="glass-panel space-y-2 rounded-3xl p-5 sm:p-7">
-        <h2 className="font-display text-[22px] font-bold uppercase tracking-[-0.01em] text-[var(--color-text)]">
+      <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+        <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {eventsContent.detailLabels.rules}
         </h2>
         <ul className="list-disc space-y-1 pl-5 text-[16px] text-[var(--color-muted)]">
@@ -181,8 +181,8 @@ export default async function EventDetailPage({
       </section>
 
       {event.stages && event.stages.length > 0 ? (
-        <section className="glass-panel space-y-2 rounded-3xl p-5 sm:p-7">
-          <h2 className="font-display text-[22px] font-bold uppercase tracking-[-0.01em] text-[var(--color-text)]">
+        <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
             {eventsContent.detailLabels.stages}
           </h2>
           <ul className="list-disc space-y-1 pl-5 text-[16px] text-[var(--color-muted)]">
@@ -194,8 +194,8 @@ export default async function EventDetailPage({
       ) : null}
 
       {event.judgingCriteria && event.judgingCriteria.length > 0 ? (
-        <section className="glass-panel space-y-2 rounded-3xl p-5 sm:p-7">
-          <h2 className="font-display text-[22px] font-bold uppercase tracking-[-0.01em] text-[var(--color-text)]">
+        <section className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
             {eventsContent.detailLabels.judgingCriteria}
           </h2>
           <ul className="list-disc space-y-1 pl-5 text-[16px] text-[var(--color-muted)]">
@@ -207,15 +207,15 @@ export default async function EventDetailPage({
       ) : null}
 
       {safeAbstractUrl ? (
-        <section className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5 sm:p-7">
-          <h2 className="font-display text-[20px] font-bold text-[var(--color-text)]">
+        <section className="card-3d flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+          <h2 className="text-[18px] font-semibold text-[var(--color-text)]">
             {eventsContent.detailLabels.abstractLabel}
           </h2>
           <a
             href={safeAbstractUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-3d-secondary inline-flex min-h-11 items-center rounded-full px-5 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)]"
+            className="inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-text)]"
           >
             {eventsContent.detailLabels.abstractActionLabel}
           </a>
@@ -223,15 +223,15 @@ export default async function EventDetailPage({
       ) : null}
 
       {event.faqs && event.faqs.length > 0 ? (
-        <section className="glass-panel space-y-3 rounded-3xl p-5 sm:p-7">
-          <h2 className="font-display text-[22px] font-bold uppercase tracking-[-0.01em] text-[var(--color-text)]">
+        <section className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
             {eventsContent.detailLabels.faqs}
           </h2>
           <div className="space-y-3">
             {event.faqs.map((faq) => (
               <div
                 key={faq.question}
-                className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)]/60 p-4"
+                className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
               >
                 <p className="text-[15px] font-semibold text-[var(--color-text)]">
                   {faq.question}
@@ -246,8 +246,8 @@ export default async function EventDetailPage({
       ) : null}
 
       {event.contacts && event.contacts.length > 0 ? (
-        <section className="glass-panel space-y-3 rounded-3xl p-5 sm:p-7">
-          <h2 className="font-display text-[22px] font-bold uppercase tracking-[-0.01em] text-[var(--color-text)]">
+        <section className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+          <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
             {eventsContent.detailLabels.contacts}
           </h2>
           <ul className="space-y-2 text-[15px] text-[var(--color-muted)]">
@@ -270,7 +270,7 @@ export default async function EventDetailPage({
 
       <section
         id="register"
-        className="glass-panel scroll-mt-24 space-y-4 rounded-3xl p-5 sm:p-7"
+        className="card-3d scroll-mt-20 space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6"
       >
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {eventsContent.detailLabels.registerHeading}

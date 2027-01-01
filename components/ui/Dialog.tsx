@@ -78,7 +78,7 @@ export function Dialog({
         }
       }}
       className={cn(
-        "m-auto w-[min(calc(100vw-2rem),480px)] rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-0 text-[var(--color-text)] shadow-[var(--shadow-glass)] backdrop:bg-black/75 lg:bg-[var(--color-surface-glass)] lg:backdrop-blur-md",
+        "m-auto w-[min(calc(100vw-2rem),480px)] rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-0 text-[var(--color-text)] shadow-[inset_0_1px_0_var(--color-specular)] backdrop:bg-black/70 lg:bg-[var(--color-surface-glass)] lg:backdrop-blur-md",
         className
       )}
     >

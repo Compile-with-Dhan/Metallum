@@ -42,14 +42,11 @@ export function EventsCatalogView({
 
   return (
     <div className="w-full min-w-0 space-y-10 md:space-y-16">
-      <header className="glass-panel rounded-3xl p-6 sm:p-8">
+      <header className="card-3d rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
         <div className="max-w-[720px] space-y-4">
-          <p className="editorial-eyebrow">Competitions &amp; Lineup</p>
-          <h1 className="editorial-heading text-[clamp(2.4rem,5.5vw,3.75rem)]">
+          <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
             {heading}
-            <span className="text-[var(--color-accent)]">.</span>
           </h1>
-          <span aria-hidden="true" className="editorial-bar block" />
           <p className="text-[16px] text-[var(--color-muted)]">{intro}</p>
 
           {items.length > 0 ? (
@@ -62,8 +59,8 @@ export function EventsCatalogView({
                 aria-current={!activeCategory ? "page" : undefined}
                 className={
                   !activeCategory
-                    ? "glass-pill-solid inline-flex min-h-11 items-center px-5 py-2 text-[12px] font-bold uppercase tracking-[0.1em]"
-                    : "btn-3d-secondary inline-flex min-h-11 items-center rounded-full px-5 py-2 text-[12px] font-bold uppercase tracking-[0.1em]"
+                    ? "btn-3d-primary inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
+                    : "btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
                 }
               >
                 {allCategoriesLabel} ({items.length})
@@ -81,8 +78,8 @@ export function EventsCatalogView({
                     aria-current={isSelected ? "page" : undefined}
                     className={
                       isSelected
-                        ? "glass-pill-solid inline-flex min-h-11 items-center px-5 py-2 text-[12px] font-bold uppercase tracking-[0.1em]"
-                        : "btn-3d-secondary inline-flex min-h-11 items-center rounded-full px-5 py-2 text-[12px] font-bold uppercase tracking-[0.1em]"
+                        ? "btn-3d-primary inline-flex min-h-11 items-center rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)]"
+                        : "btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)]"
                     }
                   >
                     {cat} ({count})
@@ -101,7 +98,7 @@ export function EventsCatalogView({
             return (
               <section
                 key={cat}
-                className="glass-panel space-y-6 rounded-3xl p-5 sm:p-7"
+                className="space-y-5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border)] pb-4">
                   <div className="space-y-1">
@@ -109,7 +106,7 @@ export function EventsCatalogView({
                       <span aria-hidden="true" className="section-index">
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <h2 className="font-display text-[24px] font-black uppercase tracking-[-0.02em] text-[var(--color-text)]">
+                      <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
                         {cat}
                       </h2>
                     </div>
@@ -121,7 +118,7 @@ export function EventsCatalogView({
                 </div>
 
                 {groupItems.length > 0 ? (
-                  <div className="grid-focus grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid gap-5 sm:grid-cols-2">
                     {groupItems.map((event) => (
                       <EventCard
                         key={event.slug}
@@ -141,7 +138,7 @@ export function EventsCatalogView({
           })}
         </div>
       ) : filteredEvents.length > 0 ? (
-        <section className="grid-focus grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="grid gap-5 sm:grid-cols-2">
           {filteredEvents.map((event) => (
             <EventCard
               key={event.slug}

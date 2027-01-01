@@ -16,7 +16,6 @@ interface HeaderUserControlsProps {
   navItems: NavItem[];
   supabaseConfigured: boolean;
   signInLabel: string;
-  compactSignInLabel: string;
   signOutLabel: string;
   profileLabel: string;
   workspaceLabel: string;
@@ -29,7 +28,6 @@ export function HeaderUserControls({
   navItems,
   supabaseConfigured,
   signInLabel,
-  compactSignInLabel,
   signOutLabel,
   profileLabel,
   workspaceLabel,
@@ -79,7 +77,7 @@ export function HeaderUserControls({
   const hasWorkspace = Boolean(authMe?.hasWorkspace);
 
   return (
-    <div className="flex min-h-11 shrink-0 items-center gap-1.5 sm:gap-2">
+    <div className="flex min-h-11 shrink-0 items-center gap-2">
       {hasWorkspace ? (
         <NotificationBell
           initialUnreadCount={authMe?.unreadNotifications ?? 0}
@@ -88,11 +86,11 @@ export function HeaderUserControls({
         />
       ) : null}
 
-      <div className="hidden min-h-10 items-center gap-1.5 lg:flex xl:gap-2">
+      <div className="hidden min-h-11 items-center gap-2 lg:flex">
         {hasWorkspace ? (
           <Link
             href="/workspace"
-            className="btn-3d-secondary inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-accent)] xl:px-3.5 xl:text-[12px]"
+            className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[14px] font-semibold text-[var(--color-accent)]"
           >
             {workspaceLabel}
           </Link>
@@ -100,7 +98,7 @@ export function HeaderUserControls({
         <AuthControls
           userEmail={userEmail}
           isConfigured={supabaseConfigured}
-          signInLabel={compactSignInLabel}
+          signInLabel={signInLabel}
           signOutLabel={signOutLabel}
           profileLabel={profileLabel}
           unavailableLabel={authUnavailableLabel}

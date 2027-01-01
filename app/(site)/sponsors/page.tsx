@@ -40,13 +40,10 @@ export default async function SponsorsPage() {
 
   return (
     <div className="w-full min-w-0 space-y-10 md:space-y-14">
-      <header className="glass-panel max-w-[720px] space-y-3 rounded-3xl p-6 sm:p-8">
-        <p className="editorial-eyebrow">Allies &amp; Partners</p>
-        <h1 className="editorial-heading text-[clamp(2.4rem,5.5vw,3.75rem)]">
+      <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
+        <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
           {liveSponsors.heading}
-          <span className="text-[var(--color-accent)]">.</span>
         </h1>
-        <span aria-hidden="true" className="editorial-bar block" />
         <p className="text-[16px] text-[var(--color-muted)]">
           {liveSponsors.intro}
         </p>
@@ -126,22 +123,20 @@ export default async function SponsorsPage() {
               {liveSponsors.pastSponsorsIntro}
             </p>
           </div>
-          <div className="glass-panel max-w-[780px] overflow-hidden rounded-3xl p-3 sm:p-5">
-            <div className="overflow-hidden rounded-2xl bg-white p-2 sm:p-3">
-              <Image
-                src={liveSponsors.pastSponsorsImage}
-                alt={liveSponsors.pastSponsorsImageAlt}
-                width={1080}
-                height={1086}
-                sizes="(max-width: 780px) 100vw, 760px"
-                className="h-auto w-full rounded-xl object-contain"
-              />
-            </div>
+          <div className="max-w-[780px] overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-white p-2 sm:p-4">
+            <Image
+              src={liveSponsors.pastSponsorsImage}
+              alt={liveSponsors.pastSponsorsImageAlt}
+              width={1080}
+              height={1086}
+              sizes="(max-width: 780px) 100vw, 760px"
+              className="h-auto w-full rounded-[4px] object-contain"
+            />
           </div>
         </section>
       ) : null}
 
-      <section className="glass-panel space-y-4 rounded-3xl p-5 sm:p-7">
+      <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
         <div className="space-y-2">
           <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
             {liveSponsors.contactHeading}

@@ -38,7 +38,6 @@ export interface SiteConfig {
   labels: {
     skipToContent: string;
     signIn: string;
-    signInCompact: string;
     signOut: string;
     profile: string;
     adminLogin: string;
@@ -226,7 +225,6 @@ export const siteContent: SiteConfig = {
   labels: {
     skipToContent: "Skip to content",
     signIn: "Sign in with Google",
-    signInCompact: "Sign in",
     signOut: "Sign out",
     profile: "Profile",
     adminLogin: "Admin login",

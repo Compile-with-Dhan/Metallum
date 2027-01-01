@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavItem } from "@/content/site";
 import { trapFocusOnTab } from "@/lib/focus-trap";
 import { AuthControls } from "./AuthControls";
+import { MetallumLogo } from "./MetallumLogo";
 
 interface MobileNavProps {
   navItems: NavItem[];
@@ -80,18 +80,18 @@ export function MobileNav({
         aria-expanded={open}
         aria-controls="mobile-navigation"
         aria-label={openMenuLabel}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-solid)] text-[var(--color-text)] hover:border-[var(--color-border-strong)]"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
       >
         <svg
           aria-hidden="true"
-          width="18"
-          height="18"
+          width="20"
+          height="20"
           viewBox="0 0 20 20"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.9"
+          strokeWidth="1.75"
         >
-          <path d="M3 5.5h14M3 10h14M3 14.5h14" strokeLinecap="round" />
+          <path d="M3 5h14M3 10h14M3 15h14" strokeLinecap="round" />
         </svg>
       </button>
 
@@ -103,22 +103,16 @@ export function MobileNav({
           aria-modal="true"
           aria-label="Mobile navigation"
           data-lenis-prevent
-          className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between overflow-y-auto overscroll-contain bg-[var(--color-bg)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] lg:hidden"
+          className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col justify-between overflow-y-auto overscroll-contain bg-[var(--color-bg)] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] lg:hidden"
         >
-          <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-4">
+          <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
             <Link
               href="/"
               onClick={() => setOpen(false)}
-              className="inline-flex items-center"
+              className="inline-flex items-center gap-2 font-display text-[22px] font-bold uppercase tracking-wide text-[var(--color-text)]"
             >
-              <Image
-                src="/images/metallum-2027-logo.webp"
-                alt="Metallum 2027"
-                width={691}
-                height={216}
-                unoptimized
-                className="stage-wordmark-logo h-auto w-[148px] select-none object-contain"
-              />
+              <MetallumLogo className="h-6 w-6 shrink-0" />
+              <span>Metallum</span>
             </Link>
             <button
               ref={closeRef}
@@ -128,7 +122,7 @@ export function MobileNav({
                 triggerRef.current?.focus();
               }}
               aria-label={closeMenuLabel}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
             >
               <svg
                 aria-hidden="true"
@@ -137,16 +131,16 @@ export function MobileNav({
                 viewBox="0 0 20 20"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="1.75"
               >
                 <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
               </svg>
             </button>
           </div>
 
-          <nav aria-label="Mobile navigation" className="my-8">
+          <nav aria-label="Mobile navigation" className="my-6">
             <ul className="flex flex-col gap-2">
-              {navItems.map((item, idx) => {
+              {navItems.map((item) => {
                 const isActive =
                   item.href === "/"
                     ? pathname === "/"
@@ -160,14 +154,11 @@ export function MobileNav({
                       aria-current={isActive ? "page" : undefined}
                       className={
                         isActive
-                          ? "flex min-h-12 items-center gap-3 rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-4 py-3 font-display text-[22px] font-black uppercase tracking-[-0.02em] text-[var(--color-accent)]"
-                          : "flex min-h-12 items-center gap-3 rounded-2xl border border-transparent px-4 py-3 font-display text-[22px] font-bold uppercase tracking-[-0.02em] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-surface)]"
+                          ? "block min-h-11 rounded-[6px] bg-[var(--color-surface)] px-3 py-2.5 font-mono text-[15px] font-semibold text-[var(--color-accent)]"
+                          : "block min-h-11 rounded-[6px] px-3 py-2.5 font-mono text-[15px] font-normal text-[var(--color-text)] hover:bg-[var(--color-surface)]"
                       }
                     >
-                      <span className="font-mono text-[11px] font-semibold text-[var(--color-muted)]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span>{item.label}</span>
+                      {item.label}
                     </Link>
                   </li>
                 );
@@ -175,12 +166,12 @@ export function MobileNav({
             </ul>
           </nav>
 
-          <div className="mt-auto flex flex-col gap-3 border-t border-[var(--color-border)] pt-5">
+          <div className="mt-auto flex flex-col gap-3 border-t border-[var(--color-border)] pt-4">
             {workspaceHref && workspaceLabel ? (
               <Link
                 href={workspaceHref}
                 onClick={() => setOpen(false)}
-                className="btn-3d-secondary block w-full rounded-full px-4 py-2.5 text-center text-[13px] font-bold uppercase tracking-wider text-[var(--color-accent)]"
+                className="btn-3d-secondary block w-full rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-surface)] px-4 py-2 text-center text-[14px] font-semibold text-[var(--color-accent)]"
               >
                 {workspaceLabel}
               </Link>
