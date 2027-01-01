@@ -97,7 +97,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             className={cn(
-              "pointer-events-auto flex items-start justify-between gap-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] bg-[var(--color-surface)] p-3.5 shadow-[inset_0_1px_0_var(--color-specular)] lg:bg-[var(--color-surface-glass)] lg:backdrop-blur-md",
+              "pointer-events-auto flex items-start justify-between gap-3 rounded-2xl border border-[var(--color-border)] border-l-[3px] bg-[var(--color-surface)] p-3.5 shadow-[var(--shadow-glass)] lg:bg-[var(--color-surface-glass)] lg:backdrop-blur-md",
               VARIANT_BORDER[item.variant]
             )}
           >

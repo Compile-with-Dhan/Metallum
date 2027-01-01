@@ -17,10 +17,13 @@ export default async function MerchPage() {
 
   return (
     <div className="w-full min-w-0 space-y-10 md:space-y-16">
-      <header className="card-3d max-w-[720px] space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
-        <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
+      <header className="glass-panel max-w-[720px] space-y-3 rounded-3xl p-6 sm:p-8">
+        <p className="editorial-eyebrow">Official Gear</p>
+        <h1 className="editorial-heading text-[clamp(2.4rem,5.5vw,3.75rem)]">
           {liveMerch.heading}
+          <span className="text-[var(--color-accent)]">.</span>
         </h1>
+        <span aria-hidden="true" className="editorial-bar block" />
         <p className="text-[16px] text-[var(--color-muted)]">
           {liveMerch.intro}
         </p>
@@ -30,7 +33,7 @@ export default async function MerchPage() {
         {liveMerch.items.map((item) => (
           <article
             key={item.slug}
-            className="card-3d grid gap-6 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6 md:grid-cols-[minmax(0,360px)_1fr]"
+            className="glass-panel grid gap-6 overflow-hidden rounded-3xl p-5 sm:p-7 md:grid-cols-[minmax(0,360px)_1fr]"
           >
             <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]">
               {item.image ? (

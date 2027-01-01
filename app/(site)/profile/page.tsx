@@ -87,12 +87,15 @@ export default async function ProfilePage() {
   return (
     <div className="w-full min-w-0 max-w-[780px] space-y-10 md:space-y-16">
       <header className="space-y-2">
-        <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
+        <p className="editorial-eyebrow">Participant Hub</p>
+        <h1 className="editorial-heading text-[clamp(2.2rem,5vw,3.5rem)]">
           {siteContent.profile.heading}
+          <span className="text-[var(--color-accent)]">.</span>
         </h1>
+        <span aria-hidden="true" className="editorial-bar block" />
       </header>
 
-      <section className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5">
+      <section className="glass-panel space-y-3 rounded-3xl p-5 sm:p-7">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {siteContent.profile.accountHeading}
         </h2>

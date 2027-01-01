@@ -86,11 +86,11 @@ export function HeaderUserControls({
         />
       ) : null}
 
-      <div className="hidden min-h-11 items-center gap-2 lg:flex">
+      <div className="hidden min-h-10 items-center gap-2 lg:flex">
         {hasWorkspace ? (
           <Link
             href="/workspace"
-            className="btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[14px] font-semibold text-[var(--color-accent)]"
+            className="btn-3d-secondary inline-flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-wider text-[var(--color-accent)]"
           >
             {workspaceLabel}
           </Link>

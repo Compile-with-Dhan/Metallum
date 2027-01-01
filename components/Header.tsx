@@ -13,14 +13,21 @@ export function Header() {
 
   return (
     <TopBarShell>
-      <div className="mx-auto flex h-14 max-w-[1100px] items-center justify-between gap-2 px-4">
+      <div className="flex h-14 items-center justify-between gap-2 px-3.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
           <Link
             href="/"
-            className="inline-flex min-w-0 items-center gap-2 font-display text-[22px] font-bold uppercase tracking-wide text-[var(--color-text)] sm:text-[24px]"
+            className="group inline-flex min-w-0 items-center gap-2.5 font-display text-[20px] font-black uppercase tracking-[-0.02em] text-[var(--color-text)] sm:text-[22px]"
           >
             <MetallumLogo className="h-7 w-7 shrink-0" />
-            <span className="truncate">{siteContent.eventName}</span>
+            <span className="truncate">
+              <span className="text-[var(--color-accent)]">
+                {siteContent.eventName.slice(0, 1)}
+              </span>
+              <span className="transition-colors group-hover:text-[var(--color-accent)]">
+                {siteContent.eventName.slice(1)}
+              </span>
+            </span>
           </Link>
         </div>
 

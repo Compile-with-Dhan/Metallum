@@ -9,30 +9,32 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="w-full min-w-0 max-w-[780px] space-y-10 md:space-y-16">
-      <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
-        <span className="inline-flex items-center border border-[var(--color-accent)] bg-[var(--color-surface)] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
+      <header className="glass-panel space-y-4 rounded-3xl p-6 sm:p-8">
+        <span className="inline-flex items-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-accent)]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">
           {siteContent.about.openBadge}
         </span>
-        <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
+        <h1 className="editorial-heading text-[clamp(2.4rem,5.5vw,3.75rem)]">
           {siteContent.about.heading}
+          <span className="text-[var(--color-accent)]">.</span>
         </h1>
+        <span aria-hidden="true" className="editorial-bar block" />
         <p className="text-[16px] text-[var(--color-muted)]">
           {siteContent.about.intro}
         </p>
       </header>
 
       <section className="space-y-4">
-        <h2 className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+        <h2 className="editorial-eyebrow">
           {siteContent.about.pillarsHeading}
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid-focus grid gap-4 sm:grid-cols-2">
           {siteContent.about.pillars.map((pillar) => (
             <div
               key={pillar.code}
-              className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5"
+              className="glass-panel glass-panel-hover space-y-2 rounded-2xl p-5 sm:p-6"
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-[18px] font-semibold text-[var(--color-text)]">
+                <h3 className="font-display text-[20px] font-bold text-[var(--color-text)]">
                   {pillar.title}
                 </h3>
                 <span aria-hidden="true" className="section-index">
@@ -47,14 +49,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         {siteContent.about.sections.map((section, index) => (
           <section
             key={section.label}
-            className="card-3d space-y-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6"
+            className="glass-panel space-y-2 rounded-2xl p-5 sm:p-6"
           >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+              <h2 className="font-display text-[20px] font-bold text-[var(--color-text)]">
                 {section.label}
               </h2>
               <span aria-hidden="true" className="section-index">
@@ -68,15 +70,15 @@ export default function AboutPage() {
         ))}
       </div>
 
-      <section className="space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
-        <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
+      <section className="glass-panel space-y-4 rounded-3xl p-5 sm:p-7">
+        <h2 className="font-display text-[22px] font-bold uppercase tracking-[-0.01em] text-[var(--color-text)]">
           {siteContent.about.faqHeading}
         </h2>
-        <div className="space-y-4">
+        <div className="space-y-3">
           {siteContent.about.faqs.map((faq) => (
             <div
               key={faq.question}
-              className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
+              className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)]/60 p-4"
             >
               <p className="text-[16px] font-semibold text-[var(--color-text)]">
                 {faq.question}
