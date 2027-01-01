@@ -2,7 +2,7 @@ import { siteContent } from "@/content/site";
 
 export function CampusMap() {
   return (
-    <div className="h-[200px] w-full overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)] sm:h-[220px] lg:h-[244px]">
+    <div className="h-[200px] w-full overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] sm:h-[220px] lg:h-[248px]">
       <iframe
         src={siteContent.venueMapEmbedUrl}
         title={siteContent.labels.mapTitle}

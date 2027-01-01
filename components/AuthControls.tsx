@@ -78,13 +78,13 @@ export function AuthControls({
         }
       >
         {!hideProfileLink ? (
-          <Link
+        <Link
             href="/profile"
             onClick={onAction}
             className={
               fullWidth
-                ? "btn-3d-secondary block w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-center text-[14px] font-semibold text-[var(--color-text)]"
-                : "btn-3d-secondary inline-flex min-h-11 items-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[14px] font-semibold text-[var(--color-text)]"
+                ? "btn-3d-secondary block w-full rounded-full px-4 py-2.5 text-center text-[12px] font-bold uppercase tracking-wider text-[var(--color-text)]"
+                : "btn-3d-secondary inline-flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-wider text-[var(--color-text)]"
             }
           >
             {profileLabel}
@@ -96,8 +96,8 @@ export function AuthControls({
           disabled={busy}
           className={
             fullWidth
-              ? "btn-3d-secondary min-h-11 w-full rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-[14px] font-semibold text-[var(--color-text)] disabled:opacity-60"
-              : "btn-3d-secondary min-h-11 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[14px] font-semibold text-[var(--color-text)] disabled:opacity-60"
+              ? "btn-3d-secondary min-h-11 w-full rounded-full px-4 py-2 text-[12px] font-bold uppercase tracking-wider text-[var(--color-text)] disabled:opacity-60"
+              : "btn-3d-secondary min-h-10 rounded-full px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-wider text-[var(--color-text)] disabled:opacity-60"
           }
         >
           {signOutLabel}
@@ -121,8 +121,8 @@ export function AuthControls({
       disabled={busy}
       className={
         fullWidth
-          ? "btn-3d-primary min-h-11 w-full rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] disabled:opacity-60"
-          : "btn-3d-primary min-h-11 rounded-[6px] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--color-accent-text)] disabled:opacity-60"
+          ? "glass-pill-solid min-h-11 w-full px-5 py-2 text-[12px] font-bold uppercase tracking-[0.08em] disabled:opacity-60"
+          : "glass-pill-solid min-h-10 whitespace-nowrap px-4 py-1.5 text-[12px] font-bold uppercase tracking-[0.08em] disabled:opacity-60"
       }
     >
       {signInLabel}

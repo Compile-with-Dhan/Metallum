@@ -54,16 +54,19 @@ export default async function AccommodationPage() {
 
   return (
     <div className="w-full min-w-0 max-w-[780px] space-y-10 md:space-y-16">
-      <header className="card-3d space-y-3 rounded-[6px] border border-[var(--color-border)] border-l-[3px] border-l-[var(--color-accent)] bg-[var(--color-bg)] p-4 sm:p-6">
-        <h1 className="text-[28px] font-semibold leading-tight text-[var(--color-text)] md:text-[40px]">
+      <header className="glass-panel space-y-3 rounded-3xl p-6 sm:p-8">
+        <p className="editorial-eyebrow">Campus Stay</p>
+        <h1 className="editorial-heading break-words text-[clamp(1.72rem,5.5vw,3.75rem)]">
           {liveAccommodation.heading}
+          <span className="text-[var(--color-accent)]">.</span>
         </h1>
+        <span aria-hidden="true" className="editorial-bar block" />
         <p className="text-[16px] text-[var(--color-muted)]">
           {liveAccommodation.intro}
         </p>
       </header>
 
-      <section className="card-3d divide-y divide-[var(--color-border)] rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)]">
+      <section className="glass-panel divide-y divide-[var(--color-border)] rounded-3xl">
         {liveAccommodation.details.map((row) => (
           <div
             key={row.label}
@@ -79,7 +82,7 @@ export default async function AccommodationPage() {
         ))}
       </section>
 
-      <section className="card-3d space-y-4 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5">
+      <section className="glass-panel space-y-4 rounded-3xl p-5 sm:p-7">
         <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
           {liveAccommodation.formPlaceholderHeading}
         </h2>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeExperience } from "@/components/home/HomeExperience";
+import { HomeShowcase } from "@/components/home/HomeShowcase";
 import { siteContent } from "@/content/site";
 import { getPublicEvents } from "@/lib/events";
 import { getAllLiveSiteSections } from "@/lib/site-content";
@@ -46,14 +46,11 @@ export default async function HomePage() {
   ]);
 
   return (
-    <HomeExperience
+    <HomeShowcase
       supabaseConfigured={supabaseConfigured}
       events={events}
-      siteSections={{
-        accommodation: liveSections.accommodation,
-        sponsors: liveSections.sponsors,
-        team: liveSections.team,
-      }}
+      sponsors={liveSections.sponsors}
+      team={liveSections.team}
     />
   );
 }
