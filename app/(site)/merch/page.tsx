@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { merchContent } from "@/content/merch";
+import { MERCH_COMING_SOON, merchContent } from "@/content/merch";
 import { siteContent } from "@/content/site";
 import { getMerchConfig } from "@/lib/site-content";
 
@@ -9,10 +9,55 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: merchContent.heading,
-  description: merchContent.intro,
+  description: MERCH_COMING_SOON
+    ? merchContent.comingSoonText
+    : merchContent.intro,
 };
 
 export default async function MerchPage() {
+  if (MERCH_COMING_SOON) {
+    return (
+      <div className="w-full min-w-0 max-w-[780px] space-y-10 md:space-y-14">
+        <header className="glass-panel space-y-4 rounded-3xl p-6 sm:p-8">
+          <span className="inline-flex items-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-accent)]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">
+            {merchContent.comingSoonBadge}
+          </span>
+          <h1 className="editorial-heading text-[clamp(2.4rem,5.5vw,3.75rem)]">
+            {merchContent.heading}
+            <span className="text-[var(--color-accent)]">.</span>
+          </h1>
+          <span aria-hidden="true" className="editorial-bar block" />
+          <p className="text-[16px] text-[var(--color-muted)]">
+            {merchContent.comingSoonText}
+          </p>
+        </header>
+
+        <section className="glass-panel space-y-5 rounded-3xl p-6 sm:p-8">
+          <h2 className="font-display text-[24px] font-bold uppercase tracking-[-0.01em] text-[var(--color-text)]">
+            {merchContent.comingSoonHeading}
+          </h2>
+          <p className="text-[15px] text-[var(--color-muted)]">
+            {merchContent.noteText}
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Link
+              href="/events"
+              className="glass-pill-solid inline-flex min-h-11 items-center px-5 py-2 text-[12px] font-bold uppercase tracking-[0.12em]"
+            >
+              {siteContent.home.viewAllEventsLabel}
+            </Link>
+            <Link
+              href="/"
+              className="btn-3d-secondary inline-flex min-h-11 items-center rounded-full px-5 py-2 text-[12px] font-bold uppercase tracking-[0.12em]"
+            >
+              {siteContent.errors.backHomeLabel}
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   const liveMerch = await getMerchConfig();
 
   return (

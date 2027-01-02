@@ -153,6 +153,9 @@ export interface SiteConfig {
   accommodation: {
     heading: string;
     intro: string;
+    comingSoonBadge: string;
+    comingSoonHeading: string;
+    comingSoonText: string;
     details: DetailRow[];
     formPlaceholderHeading: string;
     formPlaceholderText: string;
@@ -194,6 +197,8 @@ export interface SiteConfig {
     sections: PrivacySection[];
   };
 }
+
+export const ACCOMMODATION_COMING_SOON = true;
 
 export const siteContent: SiteConfig = {
   eventName: "Metallum",
@@ -394,6 +399,10 @@ export const siteContent: SiteConfig = {
     heading: "Accommodation",
     intro:
       "Campus stay information for visiting participants. Online requests will open once registration begins.",
+    comingSoonBadge: "Coming Soon",
+    comingSoonHeading: "Accommodation coming soon",
+    comingSoonText:
+      "Campus stay details, charges, and online accommodation requests will open soon.",
     details: [
       { label: "Available for", value: "TBA" },
       { label: "Location", value: "TBA" },

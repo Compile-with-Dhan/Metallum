@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { TeamCarousel } from "@/components/team/TeamCarousel";
 import { teamContent } from "@/content/team";
 import { getTeamConfig } from "@/lib/site-content";
-import { isSafeExternalHttpsUrl } from "@/lib/validation";
 
 export const revalidate = 60;
 
@@ -40,67 +39,28 @@ export default async function TeamPage() {
           return (
             <section
               key={group.id}
-              className="glass-panel space-y-5 rounded-3xl p-5 sm:p-7"
+              className="glass-panel space-y-6 rounded-3xl p-5 sm:p-7"
             >
-              <div className="flex items-center gap-3 border-b border-[var(--color-border)] pb-3">
-                <span aria-hidden="true" className="section-index">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h2 className="text-[20px] font-semibold text-[var(--color-text)]">
-                  {group.title}
-                </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-3">
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className="section-index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="font-display text-[22px] font-bold uppercase tracking-[-0.01em] text-[var(--color-text)]">
+                    {group.title}
+                  </h2>
+                </div>
+                {members.length > 0 ? (
+                  <span className="section-index">{members.length}</span>
+                ) : null}
               </div>
 
               {members.length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {members.map((member) => {
-                    const safeLinkedin =
-                      member.linkedin && isSafeExternalHttpsUrl(member.linkedin)
-                        ? member.linkedin
-                        : "";
-
-                    return (
-                      <div
-                        key={`${member.group}-${member.name}`}
-                        className="flex items-start gap-4 rounded-[6px] border border-[var(--color-border)] p-4"
-                      >
-                        {member.photoPath ? (
-                          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]">
-                            <Image
-                              src={member.photoPath}
-                              alt={member.name}
-                              fill
-                              sizes="56px"
-                              unoptimized={
-                                member.photoPath.endsWith(".svg") ||
-                                !member.photoPath.startsWith("/")
-                              }
-                              className="object-cover"
-                            />
-                          </div>
-                        ) : null}
-                        <div className="min-w-0">
-                          <p className="hud-wrap-anywhere text-[16px] font-semibold text-[var(--color-text)]">
-                            {member.name}
-                          </p>
-                          <p className="hud-wrap-anywhere mt-1 text-[14px] text-[var(--color-muted)]">
-                            {member.role}
-                          </p>
-                          {safeLinkedin ? (
-                            <a
-                              href={safeLinkedin}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="mt-2 inline-block text-[14px] text-[var(--color-accent)] underline-offset-4 hover:underline"
-                            >
-                              {liveTeam.linkedinLabel}
-                            </a>
-                          ) : null}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                <TeamCarousel
+                  groupTitle={group.title}
+                  members={members}
+                  linkedinLabel={liveTeam.linkedinLabel}
+                />
               ) : (
                 <p className="text-[14px] text-[var(--color-muted)]">
                   {group.emptyMessage}

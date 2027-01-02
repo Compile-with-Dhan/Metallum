@@ -19,7 +19,7 @@ import { MarqueeStrip, type MarqueeItem } from "@/components/effects/MarqueeStri
 import { Reveal } from "@/components/effects/Reveal";
 import { SpotlightCard } from "@/components/effects/SpotlightCard";
 import { eventsContent, type EventItem } from "@/content/events";
-import { siteContent } from "@/content/site";
+import { ACCOMMODATION_COMING_SOON, siteContent } from "@/content/site";
 import { socialContent } from "@/content/social";
 import {
   fetchClientAuthMe,
@@ -534,16 +534,24 @@ export function HomeShowcase({
                 <SpotlightCard className="h-full p-6 sm:p-8">
                   <div className="flex h-full flex-col justify-between gap-4">
                     <div className="space-y-2">
-                      <p className="editorial-eyebrow">Campus Stay</p>
+                      <p className="editorial-eyebrow">
+                        {ACCOMMODATION_COMING_SOON
+                          ? siteContent.accommodation.comingSoonBadge
+                          : "Campus Stay"}
+                      </p>
                       <h2 className="editorial-heading text-[32px] sm:text-[40px]">
                         Stay<span className="text-[var(--color-accent)]">.</span>
                       </h2>
                       <p className="text-[14px] text-[var(--color-muted)]">
-                        {siteContent.accommodation.intro}
+                        {ACCOMMODATION_COMING_SOON
+                          ? siteContent.accommodation.comingSoonText
+                          : siteContent.accommodation.intro}
                       </p>
                     </div>
                     <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
-                      Accommodation Details →
+                      {ACCOMMODATION_COMING_SOON
+                        ? `${siteContent.accommodation.comingSoonBadge} →`
+                        : "Accommodation Details →"}
                     </span>
                   </div>
                 </SpotlightCard>

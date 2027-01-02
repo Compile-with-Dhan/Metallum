@@ -15,9 +15,15 @@ export interface MerchItem {
   specs: MerchSpec[];
 }
 
+export const MERCH_COMING_SOON = true;
+
 export const merchContent = {
   heading: "Merchs",
   intro: "Official Metallum 8.0 apparel from the Department of Metallurgy and Materials Engineering, IIEST Shibpur.",
+  comingSoonBadge: "Coming Soon",
+  comingSoonHeading: "Merch coming soon",
+  comingSoonText:
+    "Official Metallum 8.0 apparel, sizing details, and pre-orders will open soon.",
   priceLabel: "Price",
   statusLabel: "Availability",
   noteHeading: "Ordering details",

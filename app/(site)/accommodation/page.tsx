@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AccommodationForm } from "@/components/AccommodationForm";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
-import { siteContent } from "@/content/site";
+import { ACCOMMODATION_COMING_SOON, siteContent } from "@/content/site";
 import { getAccommodationConfig } from "@/lib/site-content";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
@@ -11,7 +11,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: siteContent.accommodation.heading,
-  description: siteContent.accommodation.intro,
+  description: ACCOMMODATION_COMING_SOON
+    ? siteContent.accommodation.comingSoonText
+    : siteContent.accommodation.intro,
 };
 
 type RequestStatus = "pending" | "approved" | "rejected";
@@ -23,6 +25,49 @@ function formatStatusLabel(status: string): string {
 }
 
 export default async function AccommodationPage() {
+  if (ACCOMMODATION_COMING_SOON) {
+    return (
+      <div className="w-full min-w-0 max-w-[780px] space-y-10 md:space-y-14">
+        <header className="glass-panel space-y-4 rounded-3xl p-6 sm:p-8">
+          <span className="inline-flex items-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-accent)]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">
+            {siteContent.accommodation.comingSoonBadge}
+          </span>
+          <h1 className="editorial-heading break-words text-[clamp(1.72rem,5.5vw,3.75rem)]">
+            {siteContent.accommodation.heading}
+            <span className="text-[var(--color-accent)]">.</span>
+          </h1>
+          <span aria-hidden="true" className="editorial-bar block" />
+          <p className="text-[16px] text-[var(--color-muted)]">
+            {siteContent.accommodation.comingSoonText}
+          </p>
+        </header>
+
+        <section className="glass-panel space-y-5 rounded-3xl p-6 sm:p-8">
+          <h2 className="font-display text-[24px] font-bold uppercase tracking-[-0.01em] text-[var(--color-text)]">
+            {siteContent.accommodation.comingSoonHeading}
+          </h2>
+          <p className="text-[15px] text-[var(--color-muted)]">
+            {siteContent.accommodation.formPlaceholderText}
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Link
+              href="/events"
+              className="glass-pill-solid inline-flex min-h-11 items-center px-5 py-2 text-[12px] font-bold uppercase tracking-[0.12em]"
+            >
+              {siteContent.home.viewAllEventsLabel}
+            </Link>
+            <Link
+              href="/"
+              className="btn-3d-secondary inline-flex min-h-11 items-center rounded-full px-5 py-2 text-[12px] font-bold uppercase tracking-[0.12em]"
+            >
+              {siteContent.errors.backHomeLabel}
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   const supabaseConfigured = getSupabaseConfig() !== null;
   const [liveAccommodation, supabase] = await Promise.all([
     getAccommodationConfig(),

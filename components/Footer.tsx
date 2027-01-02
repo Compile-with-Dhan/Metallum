@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CampusMap } from "@/components/CampusMap";
+import { MERCH_COMING_SOON, merchContent } from "@/content/merch";
 import { siteContent } from "@/content/site";
 import { getMerchConfig } from "@/lib/site-content";
 
 export async function Footer() {
-  const merchConfig = await getMerchConfig();
-  const featuredMerch = merchConfig.items[0];
+  const merchConfig = MERCH_COMING_SOON ? null : await getMerchConfig();
+  const featuredMerch = merchConfig?.items[0] ?? null;
 
   return (
     <footer
@@ -77,7 +78,24 @@ export async function Footer() {
               </div>
             </section>
 
-            {featuredMerch ? (
+            {MERCH_COMING_SOON ? (
+              <section className="flex min-w-0 flex-col gap-2.5">
+                <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-muted)]">
+                  {siteContent.labels.merchandiseHeading}
+                </h2>
+                <Link
+                  href="/merch"
+                  className="glass-panel glass-panel-hover flex flex-1 flex-col justify-center gap-1.5 rounded-2xl p-4 sm:p-5"
+                >
+                  <span className="font-bold text-[var(--color-text)]">
+                    {merchContent.comingSoonHeading}
+                  </span>
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
+                    {merchContent.comingSoonBadge} →
+                  </span>
+                </Link>
+              </section>
+            ) : featuredMerch && merchConfig ? (
               <section className="flex min-w-0 flex-col gap-2.5">
                 <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-muted)]">
                   {siteContent.labels.merchandiseHeading}
